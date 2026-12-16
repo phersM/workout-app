@@ -2413,22 +2413,10 @@ const PULL_CORE = [
     rail: 'var(--rail-pull)',
     name: 'Pull-ups',
     alternates: [
-      { name: 'Pull-ups', cue: 'Full hang. Pull chin over bar. Slow negative.', sets: 5, reps: '4-10', bwDefault: true },
-      { name: 'Assisted Pull-ups', cue: 'Use band or assist machine. Same form, less load.', sets: 5, reps: '6-10', bwDefault: false },
+      { name: 'Pull-ups', cue: 'Full hang. Pull chin over bar. Slow negative.', sets: 4, reps: '6-8', bwDefault: true },
+      { name: 'Assisted Pull-ups', cue: 'Use band or assist machine. Same form, less load.', sets: 4, reps: '6-8', bwDefault: false },
       { name: 'TRX Aussie Rows', cue: 'Body straight. Pull chest to handles. Squeeze shoulder blades.', sets: 5, reps: '8-12', bwDefault: true },
       { name: 'Doorframe Rows', cue: 'Home option. Lean back, pull chest forward. Heels anchored.', sets: 5, reps: '10-15', bwDefault: true }
-    ]
-  },
-  {
-    id: 'latpull',
-    block: 'Secondary Pulls',
-    blockRail: 'var(--rail-pull)',
-    rail: 'var(--rail-pull)',
-    name: 'Lat Pulldown',
-    alternates: [
-      { name: 'Assisted Pull-ups', cue: 'Machine assist. Full ROM. Control the negative.', sets: 3, reps: '8-10', bwDefault: false },
-      { name: 'Lat Pulldown', cue: 'Slight back lean. Pull bar to upper chest. Squeeze lats.', sets: 3, reps: '8-10', bwDefault: false },
-      { name: 'Banded Lat Pulldown', cue: 'Anchor band overhead. Pull elbows down and back.', sets: 3, reps: '10-12', bwDefault: false }
     ]
   },
   {
@@ -2437,11 +2425,36 @@ const PULL_CORE = [
     blockRail: 'var(--rail-pull)',
     rail: 'var(--rail-pull)',
     name: 'Seated Row',
+    start: 2,
     alternates: [
       { name: 'Inverted Row (Smith/Bar)', cue: 'Body straight. Pull chest to bar.', sets: 3, reps: '8-12', bwDefault: true },
-      { name: 'Banded Row', cue: 'Anchor band. Pull elbows back. Squeeze shoulder blades.', sets: 3, reps: '12-15', bwDefault: false },
-      { name: 'Seated Row', cue: 'Chest up. Pull handle to belly. Pause and squeeze.', sets: 3, reps: '10', bwDefault: false },
-      { name: 'Single-arm DB Row', cue: 'Knee on bench. Pull DB to hip. Squeeze.', sets: 3, reps: '10', bwDefault: false }
+      { name: 'Banded Row', cue: 'Anchor band. Pull elbows back. Squeeze shoulder blades.', sets: 3, reps: '8-12', bwDefault: false },
+      { name: 'Seated Row', cue: 'Chest up. Pull handle to belly. Pause and squeeze.', sets: 3, reps: '8-12', bwDefault: false },
+      { name: 'Single-arm DB Row', cue: 'Knee on bench. Pull DB to hip. Squeeze.', sets: 3, reps: '8-12', bwDefault: false }
+    ]
+  },
+  {
+    id: 'latpull',
+    block: 'Secondary Pulls',
+    blockRail: 'var(--rail-pull)',
+    rail: 'var(--rail-pull)',
+    name: 'Lat Pulldown',
+    start: 1,
+    alternates: [
+      { name: 'Assisted Pull-ups', cue: 'Machine assist. Full ROM. Control the negative.', sets: 3, reps: '10-12', bwDefault: false },
+      { name: 'Lat Pulldown', cue: 'Slight back lean. Pull bar to upper chest. Squeeze lats.', sets: 3, reps: '10-12', bwDefault: false },
+      { name: 'Banded Lat Pulldown', cue: 'Anchor band overhead. Pull elbows down and back.', sets: 3, reps: '10-12', bwDefault: false }
+    ]
+  },
+  {
+    id: 'facepull',
+    block: 'Secondary Pulls',
+    blockRail: 'var(--rail-pull)',
+    rail: 'var(--rail-pull)',
+    name: 'Face Pulls',
+    alternates: [
+      { name: 'Face Pulls', cue: 'Rope at face height. Pull to forehead, elbows high. Pause.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Banded Face Pulls', cue: 'Anchor band at face height. Same path. Pause and squeeze.', sets: 3, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2451,10 +2464,10 @@ const PULL_CORE = [
     rail: 'var(--rail-bicep)',
     name: 'Incline DB Curls',
     alternates: [
-      { name: 'Incline DB Curls', cue: 'Bench at 45°. Full stretch at bottom. Controlled. No swinging.', sets: 3, reps: '10-12', bwDefault: false },
-      { name: 'Standing DB Curls', cue: 'Elbows pinned to sides. Don\'t swing the torso.', sets: 3, reps: '10-12', bwDefault: false },
-      { name: 'Cable Curls', cue: 'Elbows steady. Constant tension. Don\'t lock out.', sets: 3, reps: '10-12', bwDefault: false },
-      { name: 'Backpack Curls', cue: 'Home option. Load a backpack. Same form rules.', sets: 3, reps: '12-15', bwDefault: false }
+      { name: 'Incline DB Curls', cue: 'Bench at 45°. Full stretch at bottom. Controlled. No swinging.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Standing DB Curls', cue: 'Elbows pinned to sides. Don\'t swing the torso.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Cable Curls', cue: 'Elbows steady. Constant tension. Don\'t lock out.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Backpack Curls', cue: 'Home option. Load a backpack. Same form rules.', sets: 3, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2464,10 +2477,10 @@ const PULL_CORE = [
     rail: 'var(--rail-bicep)',
     name: 'Hammer Curls',
     alternates: [
-      { name: 'Hammer Curls', cue: 'Neutral grip. Slow up, slow down. Brachialis focus.', sets: 2, reps: '10-12', bwDefault: false },
-      { name: 'Cross-body Hammer Curls', cue: 'Curl DB across body toward opposite shoulder. Controlled.', sets: 2, reps: '10-12', bwDefault: false },
-      { name: 'Rope Hammer Curls', cue: 'Cable + rope. Neutral grip. Squeeze at the top.', sets: 2, reps: '10-12', bwDefault: false },
-      { name: 'Reverse-grip Curls', cue: 'Overhand grip. Lighter load. Forearm and brachialis work.', sets: 2, reps: '10-12', bwDefault: false }
+      { name: 'Hammer Curls', cue: 'Neutral grip. Slow up, slow down. Brachialis focus.', sets: 2, reps: '10-15', bwDefault: false },
+      { name: 'Cross-body Hammer Curls', cue: 'Curl DB across body toward opposite shoulder. Controlled.', sets: 2, reps: '10-15', bwDefault: false },
+      { name: 'Rope Hammer Curls', cue: 'Cable + rope. Neutral grip. Squeeze at the top.', sets: 2, reps: '10-15', bwDefault: false },
+      { name: 'Reverse-grip Curls', cue: 'Overhand grip. Lighter load. Forearm and brachialis work.', sets: 2, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2476,23 +2489,12 @@ const PULL_CORE = [
     blockRail: 'var(--rail-core)',
     rail: 'var(--rail-core)',
     name: 'Cable Crunch',
+    start: 2,
     alternates: [
       { name: 'Hanging Knee Raises', cue: 'Curl pelvis up. No swinging. Slow down.', sets: 3, reps: '8-12', bwDefault: true },
       { name: 'Dead Bugs', cue: 'Back flat. Opposite arm and leg. Slow.', sets: 3, reps: '10/side', bwDefault: true },
-      { name: 'Cable Crunch', cue: 'Kneel. Rope at forehead. Crunch ribs to hips. Pause.', sets: 3, reps: '12', bwDefault: false },
+      { name: 'Cable Crunch', cue: 'Kneel. Rope at forehead. Crunch ribs to hips. Pause.', sets: 3, reps: '10-15', bwDefault: false },
       { name: 'Weighted Sit-ups', cue: 'Plate on chest. Controlled. Don\'t yank the neck.', sets: 3, reps: '10-15', bwDefault: false }
-    ]
-  },
-  {
-    id: 'twists',
-    block: 'Core',
-    blockRail: 'var(--rail-core)',
-    rail: 'var(--rail-core)',
-    name: 'Russian Twists',
-    alternates: [
-      { name: 'Russian Twists', cue: 'Lean back 45°. Controlled rotation. No flopping.', sets: 3, reps: '20', bwDefault: true },
-      { name: 'Pallof Press', cue: 'Cable or band at chest. Press out. Resist rotation.', sets: 3, reps: '10/side', bwDefault: false },
-      { name: 'Bicycle Crunches', cue: 'Slow. Opposite elbow to knee. Don\'t yank the neck.', sets: 3, reps: '20', bwDefault: true }
     ]
   }
 ];
@@ -2504,11 +2506,12 @@ const LOWER_BODY = [
     blockRail: '#3aa0ff',
     rail: '#3aa0ff',
     name: 'Squats',
+    start: 2,
     alternates: [
       { name: 'Bodyweight Squats', cue: 'Slow tempo. Pause at bottom. Drive through mid-foot.', sets: 4, reps: '15-20', bwDefault: true },
-      { name: 'Goblet Squats', cue: 'DB or kettlebell at chest. Elbows track inside knees. Deep.', sets: 4, reps: '10-15', bwDefault: false },
-      { name: 'Barbell Squats', cue: 'Sit between hips. Chest tall. Drive through mid-foot.', sets: 4, reps: '8-10', bwDefault: false },
-      { name: 'Smith Machine Squats', cue: 'Feet slightly forward. Chest tall. Controlled descent.', sets: 4, reps: '8-10', bwDefault: false }
+      { name: 'Goblet Squats', cue: 'DB or kettlebell at chest. Elbows track inside knees. Deep.', sets: 4, reps: '6-8', bwDefault: false },
+      { name: 'Barbell Squats', cue: 'Sit between hips. Chest tall. Drive through mid-foot.', sets: 4, reps: '6-8', bwDefault: false },
+      { name: 'Smith Machine Squats', cue: 'Feet slightly forward. Chest tall. Controlled descent.', sets: 4, reps: '6-8', bwDefault: false }
     ]
   },
   {
@@ -2517,11 +2520,12 @@ const LOWER_BODY = [
     blockRail: '#3aa0ff',
     rail: '#3aa0ff',
     name: 'Romanian Deadlift',
+    start: 2,
     alternates: [
-      { name: 'Single-leg RDL', cue: 'One leg back, hinge forward. Slow. Balance over the standing foot.', sets: 3, reps: '8/side', bwDefault: false },
-      { name: 'DB Romanian Deadlift', cue: 'DBs at thighs. Hinge at hips. Slow eccentric.', sets: 3, reps: '8-10', bwDefault: false },
-      { name: 'Romanian Deadlift', cue: 'Soft knees. Push hips back. Feel hamstrings stretch. Bar close.', sets: 3, reps: '8-10', bwDefault: false },
-      { name: 'Good Mornings', cue: 'Bar on traps. Hinge forward. Hamstrings stretch. Light load.', sets: 3, reps: '10-12', bwDefault: false }
+      { name: 'Single-leg RDL', cue: 'One leg back, hinge forward. Slow. Balance over the standing foot.', sets: 3, reps: '6-8', bwDefault: false },
+      { name: 'DB Romanian Deadlift', cue: 'DBs at thighs. Hinge at hips. Slow eccentric.', sets: 3, reps: '6-8', bwDefault: false },
+      { name: 'Romanian Deadlift', cue: 'Soft knees. Push hips back. Feel hamstrings stretch. Bar close.', sets: 3, reps: '6-8', bwDefault: false },
+      { name: 'Good Mornings', cue: 'Bar on traps. Hinge forward. Hamstrings stretch. Light load.', sets: 3, reps: '6-8', bwDefault: false }
     ]
   },
   {
@@ -2530,24 +2534,22 @@ const LOWER_BODY = [
     blockRail: '#3aa0ff',
     rail: '#3aa0ff',
     name: 'Walking Lunges',
+    start: 2,
     alternates: [
       { name: 'Walking Lunges', cue: 'Long step. Back knee kisses the floor. Drive through front heel.', sets: 3, reps: '10/leg', bwDefault: true },
       { name: 'Reverse Lunges', cue: 'Step back, lower under control. Easier on the knees.', sets: 3, reps: '10/leg', bwDefault: true },
       { name: 'Bulgarian Split Squats', cue: 'Rear foot elevated. Vertical torso. Slow descent.', sets: 3, reps: '8-10/leg', bwDefault: true },
-      { name: 'Goblet Reverse Lunges', cue: 'DB at chest. Step back, controlled. Stand tall.', sets: 3, reps: '10/leg', bwDefault: false }
+      { name: 'Goblet Reverse Lunges', cue: 'DB at chest. Step back, controlled. Stand tall.', sets: 3, reps: '8-10/leg', bwDefault: false }
     ]
   },
   {
-    id: 'kickback',
-    block: 'Glutes',
-    blockRail: '#ff8c3a',
-    rail: '#ff8c3a',
-    name: 'Cable Kickbacks',
+    id: 'legcurl',
+    block: 'Strength',
+    blockRail: 'var(--rail-lower)',
+    rail: 'var(--rail-lower)',
+    name: 'Leg Curl',
     alternates: [
-      { name: 'Quadruped Donkey Kicks', cue: 'On all fours. Drive heel up. Squeeze. No lower-back arch.', sets: 2, reps: '15/side', bwDefault: true },
-      { name: 'Banded Kickbacks', cue: 'Band above knee or ankle. Slow extension. Squeeze.', sets: 2, reps: '15/side', bwDefault: true },
-      { name: 'Standing Banded Abductions', cue: 'Band around ankles. Side step. Slow and steady.', sets: 2, reps: '15/side', bwDefault: true },
-      { name: 'Cable Kickbacks', cue: 'Slow. Controlled. No swinging. Squeeze the glute at the top.', sets: 2, reps: '15/side', bwDefault: false }
+      { name: 'Leg Curl', cue: 'Hips down. Curl all the way. Slow return.', sets: 3, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2556,11 +2558,22 @@ const LOWER_BODY = [
     blockRail: '#ff8c3a',
     rail: '#ff8c3a',
     name: 'Hip Thrusts',
+    start: 2,
     alternates: [
       { name: 'Glute Bridges', cue: 'Floor version. Squeeze hard at the top. Slow down.', sets: 3, reps: '12-15', bwDefault: true },
       { name: 'Single-leg Glute Bridge', cue: 'One leg straight, drive through planted heel. Pause at top.', sets: 3, reps: '10/side', bwDefault: true },
-      { name: 'Hip Thrusts', cue: 'Shoulders on bench. Chin tucked. Pause and squeeze at the top.', sets: 3, reps: '10-12', bwDefault: false },
-      { name: 'B-Stance Hip Thrust', cue: 'One heel slightly forward, weight on rear leg. Pause at top.', sets: 3, reps: '10-12', bwDefault: false }
+      { name: 'Hip Thrusts', cue: 'Shoulders on bench. Chin tucked. Pause and squeeze at the top.', sets: 3, reps: '8-12', bwDefault: false },
+      { name: 'B-Stance Hip Thrust', cue: 'One heel slightly forward, weight on rear leg. Pause at top.', sets: 3, reps: '8-12', bwDefault: false }
+    ]
+  },
+  {
+    id: 'calfraise',
+    block: 'Calves',
+    blockRail: 'var(--rail-lower)',
+    rail: 'var(--rail-lower)',
+    name: 'Calf Raise',
+    alternates: [
+      { name: 'Calf Raise', cue: 'Full stretch at the bottom. Pause at the top. No bouncing.', sets: 4, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2575,36 +2588,10 @@ const LOWER_BODY = [
       { name: 'Lying Leg Raises', cue: 'Back flat on floor. Slow lower. Don\'t let feet touch down.', sets: 3, reps: '12-15', bwDefault: true },
       { name: 'Dead Bugs', cue: 'Back flat. Opposite arm and leg. Slow.', sets: 3, reps: '10/side', bwDefault: true }
     ]
-  },
-  {
-    id: 'pallof',
-    block: 'Core',
-    blockRail: 'var(--rail-core)',
-    rail: 'var(--rail-core)',
-    name: 'Pallof Press',
-    alternates: [
-      { name: 'Plank', cue: 'Forearms down. Squeeze glutes. Ribs tucked. Don\'t let hips drop.', sets: 3, reps: '30-45s', bwDefault: true, kind: 'hold' },
-      { name: 'Banded Pallof Press', cue: 'Anchor band side-on. Same resistance principle. Don\'t let torso twist.', sets: 3, reps: '10/side', bwDefault: false },
-      { name: 'Pallof Press', cue: 'Cable or band at chest height. Press out. Resist rotation. Brace like a plank.', sets: 3, reps: '10/side', bwDefault: false },
-      { name: 'Side Plank', cue: 'Stack feet. Lift hips. Hold strong line shoulder to ankle.', sets: 3, reps: '20-30s/side', bwDefault: true, kind: 'hold' }
-    ]
   }
 ];
 
 const PUSH = [
-  {
-    id: 'pushups',
-    block: 'Strength',
-    blockRail: 'var(--rail-push)',
-    rail: 'var(--rail-push)',
-    name: 'Push-ups',
-    alternates: [
-      { name: 'Push-ups', cue: 'Body straight. Chest to floor. Exhale as you push.', sets: 4, reps: '6-10', bwDefault: true },
-      { name: 'Knee Push-ups', cue: 'Bad day? Drop to knees. Same line shoulder to knee. Pride is not hypertrophy.', sets: 4, reps: '8-12', bwDefault: true },
-      { name: 'Decline Push-ups (couch)', cue: 'Home option. Feet on couch or bench. Chest to floor. Harder than flat.', sets: 4, reps: '6-10', bwDefault: true },
-      { name: 'Incline Push-ups', cue: 'Hands on bench. Easier angle. Same form rules. Slow eccentric.', sets: 4, reps: '8-12', bwDefault: true }
-    ]
-  },
   {
     id: 'chestpress',
     block: 'Strength',
@@ -2612,10 +2599,21 @@ const PUSH = [
     rail: 'var(--rail-push)',
     name: 'Barbell Press',
     alternates: [
-      { name: 'Barbell Bench Press', cue: 'Lower under control to mid-chest. Press smoothly — no bouncing. Feet planted.', sets: 3, reps: '8-10', bwDefault: false },
-      { name: 'DB Bench Press', cue: 'DBs at chest. Press up and slightly in. Slow lower. Don\'t flare elbows.', sets: 3, reps: '8-10', bwDefault: false },
-      { name: 'DB Floor Press', cue: 'Home option. Lie on floor. Elbows touch down. Press up. ROM limited but safe.', sets: 3, reps: '8-10', bwDefault: false },
-      { name: 'Smith Machine Press', cue: 'Bar tracks fixed. Lower to chest. Press smoothly. Feet flat.', sets: 3, reps: '8-10', bwDefault: false }
+      { name: 'Barbell Bench Press', cue: 'Lower under control to mid-chest. Press smoothly — no bouncing. Feet planted.', sets: 4, reps: '6-8', bwDefault: false },
+      { name: 'DB Bench Press', cue: 'DBs at chest. Press up and slightly in. Slow lower. Don\'t flare elbows.', sets: 4, reps: '6-8', bwDefault: false },
+      { name: 'DB Floor Press', cue: 'Home option. Lie on floor. Elbows touch down. Press up. ROM limited but safe.', sets: 4, reps: '6-8', bwDefault: false },
+      { name: 'Smith Machine Press', cue: 'Bar tracks fixed. Lower to chest. Press smoothly. Feet flat.', sets: 4, reps: '6-8', bwDefault: false }
+    ]
+  },
+  {
+    id: 'inclinepress',
+    block: 'Strength',
+    blockRail: 'var(--rail-push)',
+    rail: 'var(--rail-push)',
+    name: 'Incline DB Press',
+    alternates: [
+      { name: 'Incline DB Press', cue: 'Bench at 30°. Lower to upper chest. Press up and slightly in.', sets: 3, reps: '8-12', bwDefault: false },
+      { name: 'Machine Chest Press', cue: 'Handles at mid-chest. Press smoothly. Slow return.', sets: 3, reps: '8-12', bwDefault: false }
     ]
   },
   {
@@ -2624,24 +2622,23 @@ const PUSH = [
     blockRail: 'var(--rail-push)',
     rail: 'var(--rail-push)',
     name: 'Pike Press',
+    start: 2,
     alternates: [
       { name: 'Pike Push-ups', cue: 'Hips high. Head travels forward, not straight down. Build the shoulder press strength.', sets: 3, reps: '6-8', bwDefault: true },
       { name: 'Elevated Pike Push-ups', cue: 'Feet on bench or couch. Steeper angle. More shoulder load.', sets: 3, reps: '6-8', bwDefault: true },
-      { name: 'DB Shoulder Press', cue: 'Seated or standing. Press DBs overhead. Don\'t arch the back.', sets: 3, reps: '8-10', bwDefault: false },
+      { name: 'DB Shoulder Press', cue: 'Seated or standing. Press DBs overhead. Don\'t arch the back.', sets: 3, reps: '6-8', bwDefault: false },
       { name: 'Wall Handstand Hold', cue: 'Kick up to wall. Stack shoulders over wrists. Hollow body. Breathe.', sets: 3, reps: '20-30s', bwDefault: true, kind: 'hold' }
     ]
   },
   {
-    id: 'dips',
-    block: 'Triceps',
-    blockRail: 'var(--rail-triceps)',
-    rail: 'var(--rail-triceps)',
-    name: 'Bench Dips',
+    id: 'lateralraise',
+    block: 'Shoulders',
+    blockRail: 'var(--rail-push)',
+    rail: 'var(--rail-push)',
+    name: 'Lateral Raise',
     alternates: [
-      { name: 'Bench Dips', cue: 'Shoulders stay down. Bend elbows, not shoulders. Slow descent.', sets: 3, reps: '8-10', bwDefault: true },
-      { name: 'Chair Dips', cue: 'Home option. Stable chair edge. Knees bent for less load. Slow tempo.', sets: 3, reps: '8-12', bwDefault: true },
-      { name: 'Parallel Bar Dips', cue: 'Slight forward lean for tris. Lower until shoulders meet elbows. Press up.', sets: 3, reps: '6-10', bwDefault: true },
-      { name: 'Banded Tricep Extensions', cue: 'Anchor band overhead. Elbows pinned. Only forearms move.', sets: 3, reps: '10-12', bwDefault: false }
+      { name: 'DB Lateral Raise', cue: 'Slight elbow bend. Lift to shoulder height. No swinging.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Cable Lateral Raise', cue: 'Cable at hip height. Lead with the elbow. Slow lower.', sets: 3, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2651,10 +2648,20 @@ const PUSH = [
     rail: 'var(--rail-triceps)',
     name: 'Triceps Pushdowns',
     alternates: [
-      { name: 'Cable Pushdowns', cue: 'Elbows pinned. Only forearms move. Squeeze at the bottom.', sets: 2, reps: '12-15', bwDefault: false },
+      { name: 'Cable Pushdowns', cue: 'Elbows pinned. Only forearms move. Squeeze at the bottom.', sets: 3, reps: '10-15', bwDefault: false },
       { name: 'Diamond Push-ups', cue: 'Home BW option. Hands together under chest. Slow. Triceps burn.', sets: 2, reps: '8-12', bwDefault: true },
-      { name: 'Banded Pushdowns', cue: 'Anchor band overhead. Same form as cable. Constant tension.', sets: 2, reps: '12-15', bwDefault: false },
-      { name: 'Overhead Tricep Extension', cue: 'DB or cable overhead. Elbows close. Slow stretch. Press up.', sets: 2, reps: '10-12', bwDefault: false }
+      { name: 'Banded Pushdowns', cue: 'Anchor band overhead. Same form as cable. Constant tension.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Overhead Tricep Extension', cue: 'DB or cable overhead. Elbows close. Slow stretch. Press up.', sets: 3, reps: '10-15', bwDefault: false }
+    ]
+  },
+  {
+    id: 'overheadext',
+    block: 'Triceps',
+    blockRail: 'var(--rail-push)',
+    rail: 'var(--rail-push)',
+    name: 'Overhead Tricep Extension',
+    alternates: [
+      { name: 'Overhead Tricep Extension', cue: 'DB or cable overhead. Elbows close. Slow stretch. Press up.', sets: 2, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2668,19 +2675,6 @@ const PUSH = [
       { name: 'Side Plank', cue: 'Stack feet. Lift hips. Hold strong line shoulder to ankle.', sets: 3, reps: '20-30s/side', bwDefault: true, kind: 'hold' },
       { name: 'Forearm Plank with Reach', cue: 'From plank, reach one arm forward. Resist rotation. Slow alternation.', sets: 3, reps: '10/side', bwDefault: true },
       { name: 'Hollow Hold', cue: 'Lie flat. Lift shoulders and legs. Lower back pressed down. Breathe.', sets: 3, reps: '20-30s', bwDefault: true, kind: 'hold' }
-    ]
-  },
-  {
-    id: 'pushdeadbug',
-    block: 'Core',
-    blockRail: 'var(--rail-core)',
-    rail: 'var(--rail-core)',
-    name: 'Dead Bugs',
-    alternates: [
-      { name: 'Dead Bugs', cue: 'Back flat on floor. Opposite arm and leg. Slow. Don\'t let lower back arch.', sets: 3, reps: '10/side', bwDefault: true },
-      { name: 'Bird Dogs', cue: 'On all fours. Opposite arm and leg. Hold one beat. Slow return.', sets: 3, reps: '10/side', bwDefault: true },
-      { name: 'Hollow Hold', cue: 'Lie flat. Lift shoulders and legs. Lower back pressed down. Breathe.', sets: 3, reps: '20-30s', bwDefault: true, kind: 'hold' },
-      { name: 'Bicycle Crunches', cue: 'Slow. Opposite elbow to knee. Don\'t yank the neck.', sets: 3, reps: '20', bwDefault: true }
     ]
   }
 ];
@@ -3332,6 +3326,23 @@ function loadState() {
     console.warn('Load failed', e);
   }
   validateExerciseState();
+  applyProgramUpdate();
+}
+
+// One-time: move untouched cards to the redesigned sets and default exercises.
+// Cards with anything logged or ticked are left alone; notes and history are kept.
+function applyProgramUpdate() {
+  if (state.programVersion >= 2) return;
+  [...PULL_CORE, ...PUSH, ...LOWER_BODY].forEach(ex => {
+    const exState = state.exercises && state.exercises[ex.id];
+    if (!exState || exState.sets.some(s => s.reps || s.weight || s.done)) return;
+    const variant = ex.alternates[ex.start || 0];
+    exState.altIdx = ex.start || 0;
+    exState.sets = Array.from({ length: variant.sets }, () => ({
+      reps: '', weight: '', bw: variant.bwDefault, done: false, hold: isHoldVariant(variant)
+    }));
+  });
+  state.programVersion = 2;
 }
 
 // Defensive: if a stored altIdx points beyond the current alternates length,
@@ -3383,10 +3394,10 @@ function ensureExerciseState(exId) {
   const ex = findExerciseDef(exId);
   if (!ex) return null;
   if (!state.exercises[exId]) {
-    const firstVariant = ex.alternates[0];
+    const firstVariant = ex.alternates[ex.start || 0];
     const isHold = isHoldVariant(firstVariant);
     state.exercises[exId] = {
-      altIdx: 0,
+      altIdx: ex.start || 0,
       sets: Array.from({ length: firstVariant.sets }, () => ({
         reps: '',
         weight: '',
@@ -3678,6 +3689,9 @@ function bindWorkoutEvents() {
       const nowDone = !state.exercises[ex].sets[set].done;
       state.exercises[ex].sets[set].done = nowDone;
       if (nowDone) autoStartSessionTimer();
+      // Default rest: 90s on the strength days. Tap a preset to change it.
+      if (nowDone && ['pull', 'push', 'lower'].includes(activeWorkout)
+          && getActiveExercises().some(x => x.id === ex)) startTimer(90);
       hapticTick();
       saveState();
       btn.classList.toggle('done');
