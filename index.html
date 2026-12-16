@@ -2443,7 +2443,8 @@ const PULL_CORE = [
     alternates: [
       { name: 'Assisted Pull-ups', cue: 'Machine assist. Full ROM. Control the negative.', sets: 3, reps: '10-12', bwDefault: false },
       { name: 'Lat Pulldown', cue: 'Slight back lean. Pull bar to upper chest. Squeeze lats.', sets: 3, reps: '10-12', bwDefault: false },
-      { name: 'Banded Lat Pulldown', cue: 'Anchor band overhead. Pull elbows down and back.', sets: 3, reps: '10-12', bwDefault: false }
+      { name: 'Banded Lat Pulldown', cue: 'Anchor band overhead. Pull elbows down and back.', sets: 3, reps: '10-12', bwDefault: false },
+      { name: 'Straight-arm Pulldown', cue: 'Arms nearly straight. Pull the bar to your thighs. Squeeze lats.', sets: 3, reps: '10-12', bwDefault: false }
     ]
   },
   {
@@ -2454,7 +2455,9 @@ const PULL_CORE = [
     name: 'Face Pulls',
     alternates: [
       { name: 'Face Pulls', cue: 'Rope at face height. Pull to forehead, elbows high. Pause.', sets: 3, reps: '10-15', bwDefault: false },
-      { name: 'Banded Face Pulls', cue: 'Anchor band at face height. Same path. Pause and squeeze.', sets: 3, reps: '10-15', bwDefault: false }
+      { name: 'Banded Face Pulls', cue: 'Anchor band at face height. Same path. Pause and squeeze.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'DB Rear Delt Fly', cue: 'Hinge forward, soft elbows. Raise out to the sides. Squeeze.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Reverse Pec Deck', cue: 'Chest on the pad. Open the arms wide. Slow return.', sets: 3, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2549,7 +2552,10 @@ const LOWER_BODY = [
     rail: 'var(--rail-lower)',
     name: 'Leg Curl',
     alternates: [
-      { name: 'Leg Curl', cue: 'Hips down. Curl all the way. Slow return.', sets: 3, reps: '10-15', bwDefault: false }
+      { name: 'Leg Curl', cue: 'Hips down. Curl all the way. Slow return.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Seated Leg Curl', cue: 'Thigh pad snug. Curl under. Slow return.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Swiss Ball Leg Curl', cue: 'Hips up. Roll the ball in with your heels. Slow out.', sets: 3, reps: '10-15', bwDefault: true },
+      { name: 'Sliding Leg Curl', cue: 'Heels on towels, hips up. Slide out slowly, curl back.', sets: 3, reps: '10-15', bwDefault: true }
     ]
   },
   {
@@ -2573,7 +2579,10 @@ const LOWER_BODY = [
     rail: 'var(--rail-lower)',
     name: 'Calf Raise',
     alternates: [
-      { name: 'Calf Raise', cue: 'Full stretch at the bottom. Pause at the top. No bouncing.', sets: 4, reps: '10-15', bwDefault: false }
+      { name: 'Calf Raise', cue: 'Full stretch at the bottom. Pause at the top. No bouncing.', sets: 4, reps: '10-15', bwDefault: false },
+      { name: 'Seated Calf Raise', cue: 'Pad over the knees. Full stretch, pause at the top.', sets: 4, reps: '10-15', bwDefault: false },
+      { name: 'Single-leg Calf Raise', cue: 'Stand on a step. Full range. Hold something for balance.', sets: 4, reps: '10-15', bwDefault: true },
+      { name: 'Leg Press Calf Raise', cue: 'Balls of feet on the plate edge. Knees soft. Full stretch.', sets: 4, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2613,7 +2622,9 @@ const PUSH = [
     name: 'Incline DB Press',
     alternates: [
       { name: 'Incline DB Press', cue: 'Bench at 30°. Lower to upper chest. Press up and slightly in.', sets: 3, reps: '8-12', bwDefault: false },
-      { name: 'Machine Chest Press', cue: 'Handles at mid-chest. Press smoothly. Slow return.', sets: 3, reps: '8-12', bwDefault: false }
+      { name: 'Machine Chest Press', cue: 'Handles at mid-chest. Press smoothly. Slow return.', sets: 3, reps: '8-12', bwDefault: false },
+      { name: 'Incline Smith Press', cue: 'Bench at 30°. Lower to upper chest. Press smoothly.', sets: 3, reps: '8-12', bwDefault: false },
+      { name: 'Incline Push-ups', cue: 'Hands on bench. Chest to edge. Slow lower.', sets: 3, reps: '8-12', bwDefault: true }
     ]
   },
   {
@@ -2638,7 +2649,9 @@ const PUSH = [
     name: 'Lateral Raise',
     alternates: [
       { name: 'DB Lateral Raise', cue: 'Slight elbow bend. Lift to shoulder height. No swinging.', sets: 3, reps: '10-15', bwDefault: false },
-      { name: 'Cable Lateral Raise', cue: 'Cable at hip height. Lead with the elbow. Slow lower.', sets: 3, reps: '10-15', bwDefault: false }
+      { name: 'Cable Lateral Raise', cue: 'Cable at hip height. Lead with the elbow. Slow lower.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Machine Lateral Raise', cue: 'Pads above the elbows. Lift to shoulder height. Slow lower.', sets: 3, reps: '10-15', bwDefault: false },
+      { name: 'Banded Lateral Raise', cue: 'Stand on the band. Lift to shoulder height. No shrugging.', sets: 3, reps: '10-15', bwDefault: false }
     ]
   },
   {
@@ -2661,7 +2674,10 @@ const PUSH = [
     rail: 'var(--rail-push)',
     name: 'Overhead Tricep Extension',
     alternates: [
-      { name: 'Overhead Tricep Extension', cue: 'DB or cable overhead. Elbows close. Slow stretch. Press up.', sets: 2, reps: '10-15', bwDefault: false }
+      { name: 'Overhead Tricep Extension', cue: 'DB or cable overhead. Elbows close. Slow stretch. Press up.', sets: 2, reps: '10-15', bwDefault: false },
+      { name: 'Cable Overhead Extension', cue: 'Rope behind head, face away. Elbows close. Full stretch.', sets: 2, reps: '10-15', bwDefault: false },
+      { name: 'Banded Overhead Extension', cue: 'Anchor band low behind you. Only forearms move.', sets: 2, reps: '10-15', bwDefault: false },
+      { name: 'EZ Bar Overhead Extension', cue: 'Elbows in. Lower behind the head. Press up.', sets: 2, reps: '10-15', bwDefault: false }
     ]
   },
   {
