@@ -681,6 +681,31 @@
   .ci-foot a { display: inline-block; padding: 6px 0; }
   .tab { letter-spacing: 0.06em; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* 90-day check-ins, photos and habits */
+  .tr-marks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
+  .tr-mark b { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 5px; border-radius: 50%; border: 2px solid var(--border-strong); font-size: 16px; font-weight: 600; color: var(--text-dim); }
+  .tr-mark span { font-size: 13px; color: var(--text-dim); }
+  .tr-mark.now b { border-color: var(--accent); color: var(--accent); } .tr-mark.now span { color: var(--text); }
+  .tr-mark.done b { background: var(--accent); border-color: var(--accent); color: #000; }
+  .tr-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+  .tr-two figure { margin: 0; } .tr-two img { display: block; width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 10px; }
+  .tr-two figcaption { margin-top: 6px; font-size: 14px; text-align: center; color: var(--text-dim); }
+  .tr-more { margin-top: 10px; border-top: 1px solid var(--border); }
+  .tr-more summary { min-height: 48px; padding: 13px 0; font-size: 16px; font-weight: 500; cursor: pointer; }
+  .tr-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .tr-shot { position: relative; display: grid; place-content: center; text-align: center; aspect-ratio: 3/4; padding: 0; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--bg-elevated); color: var(--text); font: inherit; overflow: hidden; cursor: pointer; }
+  .tr-shot b { font-size: 30px; font-weight: 400; line-height: 1.1; } .tr-shot span { font-size: 15px; text-transform: capitalize; }
+  .tr-shot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .tr-shot.has { border-style: solid; } .tr-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .tr-shot.has span { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px; background: rgba(10,10,10,0.78); color: #fff; }
+  .tr-shot:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tr-tape { display: grid; gap: 4px; }
+  .ph-full { display: block; max-width: 100%; max-height: 55vh; margin: 0 auto 12px; border-radius: 12px; }
+  .hb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 52px; gap: 12px; align-items: center; min-height: 38px; font-size: 15px; }
+  .hb-row span:last-child { font-size: 14px; color: var(--text-dim); text-align: right; }
+  .hb-dots { display: flex; gap: 5px; } .hb-dots i { width: 11px; height: 11px; border-radius: 50%; background: #45413a; } .hb-dots i.on { background: var(--accent); }
+  .hb-focus { margin-top: 12px; }
+  .plan-line ~ .up-next + .up-next { margin-top: 8px; }
   /* Coaching on the Progress tab */
   .nx-head { font-size: 17px; margin-bottom: 6px; color: var(--text-dim); }
   .nx-head b { font-size: 21px; font-weight: 600; color: var(--text); }
@@ -2091,6 +2116,12 @@
     <div class="heatmap-title">Next session</div>
     <div class="week-block" id="nextBlock"></div>
 
+    <div class="heatmap-title">Your 90 days</div>
+    <div class="week-block" id="transBlock"></div>
+
+    <div class="heatmap-title">Daily habits, last 7 days</div>
+    <div class="week-block" id="habitBlock"></div>
+
     <div class="heatmap-title">Your lifts</div>
     <div class="week-block" id="liftBlock"></div>
 
@@ -3104,6 +3135,9 @@ function cleanBackup(b) {
     if (c.note) r.note = cleanText(c.note, 500);
     return r;
   });
+  const tape = {};
+  MARKS.forEach(m => { const t = b.tape && b.tape[m.day], got = {}; if (t && typeof t === 'object') TAPE.forEach(([k]) => { const n = num(cleanDigits(t[k])); if (n && n < 300) got[k] = String(n); }); if (Object.keys(got).length) tape[m.day] = got; });
+  if (Object.keys(tape).length) out.tape = tape;
   out.myFoods = cleanList(b.myFoods).slice(0, 500).map(f => ({ name: cleanText(f.name), custom: true, unit: 'serve', g: 0, p: f.p === null ? null : cleanNum(f.p, 1e4), kj: f.kj === null ? null : cleanNum(f.kj, 1e5) }));
   out.myMeals = cleanList(b.myMeals).slice(0, 200).map(m => ({ name: cleanText(m.name), meal: MEALS.includes(m.meal) ? m.meal : 'Lunch', items: cleanList(m.items).slice(0, 40).map(cleanFood) }));
   if (Array.isArray(b.hiddenMeals)) out.hiddenMeals = b.hiddenMeals.map(x => cleanText(x));
@@ -4560,6 +4594,7 @@ function renderProgress() {
   document.getElementById('statStreak').textContent = calcWeekStreak(sessions);
   renderWeek();
   renderCoach();
+  renderTransform();
 
   if (sessions.length === 0) {
     list.innerHTML = '<div class="empty-state">No sessions logged yet.<br>Complete a workout and log it.</div>';
@@ -5602,6 +5637,149 @@ function showDebrief(session) {
     ${next.length ? `<div class="sheet-lbl">Go up next time</div>${next.map(t => `<div class="db db-up"><span>${escapeHtml(t)}</span></div>`).join('')}` : ''}`, () => {});
 }
 
+// ===== TRANSFORMATION =====
+// Day 1, 30, 60 and 90: three photos and a tape measure, then the daily habits
+// that move them. Photos are kept in this browser's own storage, are never
+// uploaded, and are left out of backups and reports.
+const MARKS = [{ day: 1, label: 'Day 1' }, { day: 30, label: 'Day 30' }, { day: 60, label: 'Day 60' }, { day: 90, label: 'Day 90' }];
+const VIEWS = ['front', 'side', 'back'];
+const TAPE = [['waist', 'Waist, at the navel'], ['chest', 'Chest, at the nipples'], ['arm', 'Right arm, flexed'], ['thigh', 'Right thigh, halfway up'], ['hips', 'Hips, at the widest']];
+let photoUrls = {}, compareView = 'front', checkinOpen = null;
+
+function photoStore(mode, run) {
+  return new Promise((ok, no) => {
+    const open = indexedDB.open('ascent_photos', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('photos');
+    open.onerror = () => no(open.error);
+    open.onsuccess = () => {
+      const db = open.result, tx = db.transaction('photos', mode), req = run(tx.objectStore('photos'));
+      tx.oncomplete = () => { db.close(); ok(req.result); };
+      tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+    };
+  });
+}
+async function loadPhotos() {
+  try {
+    const keys = await photoStore('readonly', s => s.getAllKeys()), files = await photoStore('readonly', s => s.getAll());
+    Object.values(photoUrls).forEach(u => URL.revokeObjectURL(u));
+    photoUrls = Object.fromEntries(keys.map((k, i) => [k, URL.createObjectURL(new Blob([files[i]], { type: 'image/jpeg' }))]));
+  } catch (e) { photoUrls = {}; }
+  renderTransform();
+}
+// Shrunk to 1000 px on the way in, which also drops the location data phones add
+async function addPhoto(input, day, view) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85)), bytes = await blob.arrayBuffer();
+    await photoStore('readwrite', s => s.put(bytes, `${day}-${view}`));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    compareView = view;
+    await loadPhotos();
+    showToast('Photo saved on this phone only');
+  } catch (e) { showToast('That photo could not be saved'); }
+  finally { URL.revokeObjectURL(url); }
+}
+function photoOptions(day, view) {
+  openSheet(`Day ${day}, ${view}`, `<img class="ph-full" src="${photoUrls[`${day}-${view}`]}" alt="Day ${day}, ${view}"><button class="sheet-opt" data-pick="drop"><span>Delete this photo</span></button>`, async pick => {
+    if (pick !== 'drop') return;
+    closeSheet();
+    try { await photoStore('readwrite', s => s.delete(`${day}-${view}`)); } catch (e) { showToast('That photo could not be deleted'); }
+    loadPhotos();
+  });
+}
+
+const tapeFor = day => (state.tape && state.tape[day]) || {};
+function setTape(day, part, value) {
+  const n = num(value);
+  state.tape = state.tape || {};
+  const t = { ...tapeFor(day) };
+  if (n && n < 300) t[part] = String(n); else delete t[part];
+  if (Object.keys(t).length) state.tape[day] = t; else delete state.tape[day];
+  saveState();
+  renderTransform(true); // leave the form alone while numbers are being typed
+}
+// The check-in now due, and the one after it
+function markNow() {
+  const day = Math.max(1, planDay());
+  const at = [...MARKS].reverse().find(m => day >= m.day) || MARKS[0];
+  return { day, at, next: MARKS.find(m => m.day > day) || null };
+}
+const markDone = m => VIEWS.every(v => photoUrls[`${m.day}-${v}`]) && !!tapeFor(m.day).waist;
+
+// Habits over the last 7 days, never reaching back before day 1
+function habits() {
+  const n = Math.min(7, Math.max(1, planDay())), t = targets(), w = thisWeek();
+  const dates = Array.from({ length: n }, (_, i) => dateAgo(i)), hit = f => dates.filter(f).length;
+  const due = w.items.filter(i => i.day <= w.today).length;
+  return [
+    { k: 'Training this week', got: w.items.filter(i => i.done && i.day <= w.today).length, of: due, tip: 'Put the next session in your calendar now, like an appointment.' },
+    { k: 'Protein', got: hit(d => foodTotals(d).p >= t.protein * 0.9), of: n, tip: `Aim for ${t.protein} g. Start with breakfast, because it's the easiest meal to get right.` },
+    { k: 'Steps', got: hit(d => (num(getCheckin(d).steps) || 0) >= stepGoal()), of: n, tip: `Take a 15 minute walk at lunch to get closer to ${fmt(stepGoal())}.` },
+    { k: 'Water', got: hit(d => (num(getCheckin(d).water) || 0) + drinksMl(d) >= FLUID_GOAL_ML * 0.9), of: n, tip: 'Fill a bottle before work and finish it by lunch.' },
+    { k: 'In bed by 10.30', got: hit(d => getCheckin(d).bed === true), of: n, tip: 'Set an alarm for 10 pm that means phone down.' }
+  ].filter(h => h.of);
+}
+function habitsHtml() {
+  const list = habits(), any = list.some(h => h.got);
+  const worst = [...list].sort((a, b) => a.got / a.of - b.got / b.of)[0];
+  return list.map(h => `<div class="hb-row"><span>${h.k}</span><div class="hb-dots" aria-hidden="true">${Array.from({ length: h.of }, (_, i) => `<i class="${i < h.got ? 'on' : ''}"></i>`).join('')}</div><span>${h.got} of ${h.of}</span></div>`).join('')
+    + (any && worst.got < worst.of ? `<div class="pt pt-hold hb-focus"><b>Your one focus: ${worst.k.toLowerCase()}</b><span>${worst.tip}</span></div>`
+      : any ? '<div class="pt pt-up hb-focus"><b>Full marks</b><span>Do the same again next week.</span></div>'
+      : '<div class="ci-foot">Log your day on the Home tab and these fill in.</div>');
+}
+
+function bodyRows() {
+  const days = Object.keys(state.checkins || {}).filter(d => daysAgo(d) >= 0 && d >= PLAN.start && num(getCheckin(d).weight)).sort();
+  const mean = list => avg(list.map(d => num(getCheckin(d).weight)));
+  const rows = [];
+  // Weekly averages, because one weigh-in can swing with food and water
+  if (days.length) {
+    const a = mean(days.filter(d => daysAgo(days[0]) - daysAgo(d) < 7)), z = mean(days.filter(d => daysAgo(d) - daysAgo(days[days.length - 1]) < 7));
+    const moved = daysAgo(days[0]) - daysAgo(days[days.length - 1]) >= 7;
+    rows.push(['Weight, weekly average', a, moved ? z : null, 'kg']);
+  }
+  TAPE.forEach(([k, label]) => {
+    const got = MARKS.filter(m => num(tapeFor(m.day)[k]));
+    if (got.length) rows.push([label.split(',')[0], num(tapeFor(got[0].day)[k]), got.length > 1 ? num(tapeFor(got[got.length - 1].day)[k]) : null, 'cm']);
+  });
+  return rows;
+}
+function renderTransform(topOnly) {
+  const el = document.getElementById('transBlock');
+  if (!el) return;
+  const { day, at, next } = markNow(), done = markDone(at), t = tapeFor(at.day);
+  const shots = MARKS.filter(m => photoUrls[`${m.day}-${compareView}`]);
+  const two = shots.length > 1 ? [shots[0], shots[shots.length - 1]] : null;
+  const rows = bodyRows();
+  if (!el.firstElementChild) el.innerHTML = '<div id="transTop"></div><div id="transForm"></div>';
+  document.getElementById('transTop').innerHTML = `
+    <div class="tr-marks">${MARKS.map(m => `<div class="tr-mark${markDone(m) ? ' done' : m === at ? ' now' : ''}"><b>${markDone(m) ? '✓' : m.day}</b><span>${m.label}</span></div>`).join('')}</div>
+    ${two ? `<div class="ci-btns">${VIEWS.map(v => `<button class="ci-btn ${v === compareView ? 'on' : ''}" aria-pressed="${v === compareView}" onclick="compareView='${v}';renderTransform()">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div>
+      <div class="tr-two">${two.map(m => `<figure><img src="${photoUrls[`${m.day}-${compareView}`]}" alt="${m.label}, ${compareView}"><figcaption>${m.label}</figcaption></figure>`).join('')}</div>` : ''}
+    ${rows.length ? rows.map(([k, a, z, u]) => `<div class="week-line"><span>${k}</span><span>${a.toFixed(1)}${z !== null ? ` → ${z.toFixed(1)} ${u} (${z - a > 0 ? '+' : z - a < 0 ? '−' : ''}${Math.abs(z - a).toFixed(1)})` : ` ${u}`}</span></div>`).join('') : ''}`;
+  const head = done ? `${at.label} check-in is done${next ? `. Next is ${next.label}, ${dateLabel(dateAgo(day - next.day))}` : ''}` : `${at.label} check-in${day > at.day + 7 ? ' is late, but still worth doing' : ' is due'}`;
+  if (topOnly) { const s = el.querySelector('summary'); if (s) s.textContent = head; return; }
+  document.getElementById('transForm').innerHTML = `
+    <details class="tr-more" ${(checkinOpen === null ? !done : checkinOpen) ? 'open' : ''} ontoggle="checkinOpen=this.open">
+      <summary>${head}</summary>
+      <div class="ci-foot">Same spot, same light, same shorts, relaxed. Photos stay on this phone. They are not in your backup, so keep copies in your Photos app too.</div>
+      <div class="tr-shots">${VIEWS.map(v => { const u = photoUrls[`${at.day}-${v}`]; return u
+        ? `<button class="tr-shot has" onclick="photoOptions(${at.day}, '${v}')"><img src="${u}" alt="${at.label}, ${v}"><span>${v}</span></button>`
+        : `<label class="tr-shot"><b>+</b><span>${v}</span><input type="file" accept="image/*" aria-label="Add ${v} photo" onchange="addPhoto(this, ${at.day}, '${v}')"></label>`; }).join('')}</div>
+      <div class="tr-tape">${TAPE.map(([k, l]) => `<label class="ci-row"><span class="ci-lbl">${l} (cm)</span><input class="ci-input" inputmode="decimal" value="${escapeHtml(t[k] || '')}" onchange="setTape(${at.day}, '${k}', this.value)"></label>`).join('')}</div>
+    </details>`;
+  document.getElementById('habitBlock').innerHTML = habitsHtml();
+}
+
 // ----- Home: plan card -----
 function renderPlan() {
   const el = document.getElementById('planContainer');
@@ -5624,6 +5802,7 @@ function renderPlan() {
       const it = w.items.find(x => x.day === i);
       return `<div class="ws-day${i === w.today ? ' today' : ''}${it ? ' plan' : ''}${it && it.done ? ' done' : ''}"><span>${n}</span><b>${it ? (it.done ? '✓' : WORKOUTS[it.key].short) : '·'}</b></div>`;
     }).join('')}</div>
+    ${(m => day >= 1 && day <= PLAN.days && !markDone(m.at) && day <= m.at.day + 7 ? `<button class="up-next" onclick="switchTab('progress');setTimeout(()=>document.getElementById('transBlock').scrollIntoView({block:'center'}),400)"><span>${m.at.label} photos and tape measure</span><span>→</span></button>` : '')(markNow())}
     ${key ? `<button class="up-next" onclick="openWorkout('${key}')"><span>${line}</span><span>→</span></button>` : `<div class="up-next">${line}</div>`}
     <div class="plan-foot"><span>${restDay ? 'Rest day. Get your walk in.' : `${WEEKS[weekType()].label}`}</span><button class="text-btn" onclick="switchWeek()">Switch to ${WEEKS[weekType() === 'four' ? 'three' : 'four'].label}</button></div>`;
 }
@@ -6269,6 +6448,9 @@ function reportText() {
   periodLines(w).forEach(([k, v]) => out.push(`${k}: ${v}`));
   const partial = w.foodDays.length - w.fullFood.length;
   if (partial) out.push(`Food days left out of the averages because some items have no numbers: ${partial}`);
+  out.push('', 'HABITS, LAST 7 DAYS', habits().map(x => `${x.k} ${x.got} of ${x.of}`).join(', '));
+  const tapes = MARKS.filter(m => state.tape && state.tape[m.day]);
+  if (tapes.length) { out.push('', 'TAPE MEASURE (cm)'); tapes.forEach(m => out.push(`${m.label}: ${TAPE.filter(([k]) => tapeFor(m.day)[k]).map(([k]) => `${k} ${tapeFor(m.day)[k]}`).join(', ')}`)); }
   const sets = setsByMuscle(7);
   out.push('', 'DIRECT SETS, LAST 7 DAYS', Object.keys(sets).length ? Object.entries(sets).map(([m, x]) => `${m} ${x}`).join(', ') : 'None');
   out.push('', 'DAY BY DAY');
@@ -6471,6 +6653,7 @@ COOLDOWN_PULL.forEach(ex => ensureExerciseState(ex.id));
 COOLDOWN_PUSH.forEach(ex => ensureExerciseState(ex.id));
 restoreTimers();
 saveState();
+loadPhotos().then(renderPlan);
 
 // ===== SPLASH =====
 // Everything above has now run synchronously, so Home is already rendered

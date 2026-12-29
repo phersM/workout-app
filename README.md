@@ -64,6 +64,8 @@ Phases: Rebuild (days 1 to 14), Build (to 42), Lighter week (to 49), Progress (t
 - **Session cards** — tap to expand full detail: exercises, sets, weights, reps, warmup, energy, duration
 - **What to change**: up to four pointers drawn from your log, such as lifts ready for more weight, stuck lifts, missed sessions and low protein
 - **Next session**: a target for every exercise, marked Add weight, Add a rep, Same, Drop or Light, with the reason
+- **Your 90 days**: photos and tape measurements on days 1, 30, 60 and 90, shown side by side. Photos stay in this browser's storage. They are never uploaded and are not in the backup or the coach report
+- **Daily habits**: training, protein, steps, water and bedtime over the last 7 days, with one thing to focus on
 - **Your lifts**: first and latest best set, change, and whether each lift is improving, steady, stuck or down. Light sessions are left out
 - **Debrief** after logging, comparing each lift with last time
 - **Editable notes** — felt / next time fields are editable directly in the expanded card
