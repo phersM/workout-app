@@ -751,6 +751,19 @@
   .ws-day b { display: block; font-size: 13px; font-weight: 500; margin-top: 3px; color: var(--text-faint); }
   .ws-day.plan b { color: var(--text); }
   .ws-day.today { border-color: var(--accent); }
+  .supp-btn { display: flex; width: 100%; min-height: 52px; margin-bottom: 8px; padding: 8px 14px; align-items: center; justify-content: space-between; gap: 12px; text-align: left; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: 10px; color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+  .supp-btn span { overflow-wrap: anywhere; }
+  .supp-btn i { flex: none; font-style: normal; font-size: 14px; color: var(--text-dim); }
+  .supp-btn.on { border-color: var(--accent); }
+  .supp-btn.on i { color: var(--accent); }
+  .supp-row { display: flex; align-items: flex-end; gap: 8px; }
+  .supp-row .ci-row { flex: 1; min-width: 0; }
+  .supp-x { flex: none; width: 48px; height: 48px; border: 1px solid var(--border-strong); border-radius: 10px; background: transparent; color: var(--text); font-size: 22px; cursor: pointer; }
+  .supp-ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sheet-text.supp-note { margin: 12px 0; }
+  .plan-where { display: flex; gap: 8px; margin: 8px 0 0; padding: 0; background: none; border: 0; }
+  .plan-where .where-btn { flex: 1; min-height: 50px; border: 1px solid var(--border-strong); border-radius: 12px; font-size: 16px; }
+  .plan-where .where-btn.active { border: 2px solid var(--accent); color: var(--accent); background: rgba(212,255,58,0.08); }
   .ws-day.done b { color: var(--accent); }
   .plan-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--text-dim); padding: 0 2px; }
   .text-btn { background: none; border: 0; min-height: 44px; padding: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer; }
@@ -2698,6 +2711,7 @@ const CONDITIONING = [
     blockRail: 'var(--rail-conditioning)',
     rail: 'var(--rail-conditioning)',
     name: 'Easy Rower',
+    home: 3,
     alternates: [
       { name: 'Easy Rower', cue: 'Long, light strokes. Build the breath. This is a warm-up, not the work.', sets: 1, reps: '180s', bwDefault: true, kind: 'hold' },
       { name: 'Skipping (Easy)', cue: 'Light bounce. Relaxed wrists. Find a steady rhythm before the real work.', sets: 1, reps: '45s', bwDefault: true, kind: 'hold' },
@@ -2714,11 +2728,12 @@ const CONDITIONING = [
     rail: 'var(--rail-conditioning)',
     name: 'Sled Pushes',
     start: 2,
+    home: 3,
     alternates: [
       { name: 'Sled Pushes', cue: 'Moderate load, steady drive. Rest fully between sets. Leave plenty in the tank.', sets: 4, reps: '8-10', bwDefault: false },
       { name: 'Sled Drags', cue: 'Walk backward, low and steady. Drive through the heels.', sets: 4, reps: '8-10', bwDefault: false },
       { name: 'Farmer\'s Carry', cue: 'Moderate DBs or kettlebells. Tall posture. Smooth steps.', sets: 3, reps: '40-60m', bwDefault: false },
-      { name: 'Suitcase Carry', cue: 'One weight at your side. Stand tall, slow steps. Swap hands each length.', sets: 3, reps: '30-40m', bwDefault: false }
+      { name: 'Suitcase Carry', cue: 'One weight or a loaded backpack at your side. Stand tall, slow steps. Swap hands each length.', sets: 3, reps: '30-40m', bwDefault: false }
     ]
   },
   {
@@ -2727,6 +2742,7 @@ const CONDITIONING = [
     blockRail: 'var(--rail-conditioning)',
     rail: 'var(--rail-conditioning)',
     name: 'Rower Intervals',
+    home: 3,
     alternates: [
       { name: 'Steady Rower', cue: 'Easy enough to talk in full sentences. Hold one pace.', sets: 1, reps: '15-20 min', bwDefault: true, kind: 'hold' },
       { name: 'Steady Bike', cue: 'Light resistance, even pace. Kind on sore feet.', sets: 1, reps: '20-30 min', bwDefault: true, kind: 'hold' },
@@ -3132,6 +3148,7 @@ function cleanFood(f) {
   const n = v => v === null || v === undefined || v === '' ? null : cleanNum(v, 1e5);
   return withTotals({ id: Math.floor(cleanNum(f.id, 1e15)) || foodId(), meal: MEALS.includes(f.meal) ? f.meal : 'Snack', text: cleanText(f.text), q: cleanNum(f.q, 1e5), unit: cleanText(f.unit || 'serve', 20), ug: cleanNum(f.ug, 1e5), kj1: n(f.kj1), p1: n(f.p1) });
 }
+const cleanSupps = v => cleanList(v).slice(0, 12).map(x => ({ n: cleanText(x.n, 40).trim(), d: cleanText(x.d, 30).trim() })).filter(x => x.n);
 function cleanBackup(b) {
   const days = (o, fn) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([d]) => isDay(d)).map(([d, v]) => [d, fn(v || {})]));
   const out = { exercises: {}, checklist: {}, sessionNotes: { felt: '', nextTime: '' }, history: cleanSessions(b.history) };
@@ -3141,6 +3158,7 @@ function cleanBackup(b) {
     ['breakfast', 'lunch', 'dinner', 'sweets', 'bed'].forEach(k => { if (typeof c[k] === 'boolean') r[k] = c[k]; });
     ['steps', 'weight', 'waist'].forEach(k => { if (c[k]) r[k] = String(c[k]).replace(/[^\d.,]/g, '').slice(0, 8); });
     if (cleanNum(c.water, 20000)) r.water = cleanNum(c.water, 20000);
+    if (Array.isArray(c.supps)) { const got = cleanSupps(c.supps); if (got.length) r.supps = got; }
     if (c.note) r.note = cleanText(c.note, 500);
     return r;
   });
@@ -3151,7 +3169,9 @@ function cleanBackup(b) {
   out.myMeals = cleanList(b.myMeals).slice(0, 200).map(m => ({ name: cleanText(m.name), meal: MEALS.includes(m.meal) ? m.meal : 'Lunch', items: cleanList(m.items).slice(0, 40).map(cleanFood) }));
   if (Array.isArray(b.hiddenMeals)) out.hiddenMeals = b.hiddenMeals.map(x => cleanText(x));
   if (b.targets && typeof b.targets === 'object') out.targets = Object.fromEntries(['protein', 'cal'].filter(k => cleanNum(b.targets[k], 20000)).map(k => [k, cleanNum(b.targets[k], 20000)]));
-  ['useKJ', 'hidePics', 'weekFlip'].forEach(k => { if (typeof b[k] === 'boolean') out[k] = b[k]; });
+  ['useKJ', 'hidePics', 'weekSwap'].forEach(k => { if (typeof b[k] === 'boolean') out[k] = b[k]; });
+  if (Array.isArray(b.supps)) out.supps = cleanSupps(b.supps);
+  if (isDay(b.whereOn)) out.whereOn = b.whereOn;
   if (REST_CHOICES.includes(b.restSec)) out.restSec = b.restSec;
   out.where = b.where === 'home' ? 'home' : 'gym';
   if (WARMUPS.includes(b.warmupType)) out.warmupType = b.warmupType;
@@ -3225,8 +3245,8 @@ function isUntouched(exState) {
   return !exState.sets.some(s => s.reps || s.weight || s.done) && !Object.keys(exState.stash || {}).length;
 }
 // Plan sessions start on the no-gym option (always last) when Where is Home
-function defaultAlt(ex) {
-  return ex.muscle !== undefined && state.where === 'home' ? ex.alternates.length - 1 : (ex.start || 0);
+function defaultAlt(ex, where = state.where) {
+  return where === 'home' ? (ex.muscle !== undefined ? ex.alternates.length - 1 : ex.home ?? ex.start ?? 0) : (ex.start || 0);
 }
 function ensureExerciseState(exId) {
   const ex = findExerciseDef(exId);
@@ -3242,7 +3262,7 @@ function ensureExerciseState(exId) {
   return state.exercises[exId];
 }
 function applyWhere() {
-  PLAN_KEYS.forEach(k => WORKOUTS[k].exercises.forEach(ex => {
+  [...PLAN_KEYS, 'conditioning'].forEach(k => WORKOUTS[k].exercises.forEach(ex => {
     const cur = state.exercises[ex.id];
     if (cur && isUntouched(cur)) delete state.exercises[ex.id];
   }));
@@ -4392,11 +4412,7 @@ function bindHomeEvents() {
 
   document.querySelectorAll('.where-btn').forEach(btn => {
     btn.addEventListener('click', e => {
-      state.where = btn.dataset.where;
-      applyWhere();
-      document.querySelectorAll('.where-btn').forEach(b => b.classList.toggle('active', b.dataset.where === state.where));
-      hapticTick();
-      saveState();
+      setWhere(btn.dataset.where);
     });
   });
 }
@@ -4421,7 +4437,7 @@ function renderHomeState() {
     item.classList.toggle('done', state.checklist[item.dataset.check]);
   });
   // Where
-  document.querySelectorAll('.where-btn').forEach(b => b.classList.toggle('active', b.dataset.where === state.where));
+  markWhere();
   // Date + quote
   const today = new Date();
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -4520,6 +4536,7 @@ function openWorkout(workoutKey) {
   if (WORKOUTS[workoutKey]) {
     activeWorkout = workoutKey;
     state.activeWorkout = workoutKey;
+    autoWhere();
     // Pre-init state for new exercises
     WORKOUTS[workoutKey].exercises.forEach(ex => ensureExerciseState(ex.id));
     saveState();
@@ -5298,7 +5315,7 @@ const WEEKS = {
   three: { label: '3-day week', days: { 1: 'upperA', 2: 'lowerA', 5: 'full' } }
 };
 const PHASES = [
-  { to: 14, name: 'Rebuild', light: true, load: 0.85, note: 'Two sets per exercise. Finish every set with 3 to 4 good reps left.' },
+  { to: 7, name: 'Rebuild', light: true, load: 1, note: 'Your usual weights, two sets per exercise. Finish every set with 2 to 3 good reps left.' },
   { to: 42, name: 'Build', note: 'Full sets. Finish every set with 2 good reps left.' },
   { to: 49, name: 'Lighter week', light: true, load: 0.85, note: 'Two sets per exercise so you recover. Finish with 3 to 4 good reps left.' },
   { to: 84, name: 'Progress', note: 'Full sets, adding weight when prompted. Finish with 2 good reps left.' },
@@ -5344,12 +5361,43 @@ function targets() { return { ...DEFAULT_TARGETS, ...(state.targets || {}) }; }
 function weekIndex(date = new Date()) { // whole weeks since a fixed Monday
   return Math.floor(Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12) - new Date(2026, 11, 28, 12)) / 86400000) / 7);
 }
+// Gym fortnight from Monday 4 January 2027: a 3-day week, then a 4-day pay week.
+// The opening week (28 December) is a 3-day week too.
+const GYM_FROM = '2027-01-04';
 function weekType(index = weekIndex()) {
-  const flip = state.weekFlip ? 1 : 0; // the plan opens on a 3-day week unless switched
-  return ((index + flip) % 2 + 2) % 2 === 0 ? 'three' : 'four';
+  const pay = index > 0 && index % 2 === 0;
+  return pay !== !!state.weekSwap ? 'four' : 'three';
+}
+// What to do at home on the days without a gym session. Gentle on purpose, so
+// muscles still recover between lifting days. Index 0 = Monday.
+const HOME_DAYS = {
+  four: { 1: 'conditioning', 4: 'conditioning', 6: 'splits' },
+  three: { 0: 'conditioning', 3: 'conditioning', 4: 'splits', 6: 'splits' }
+};
+const HOME_SHORT = { conditioning: 'Walk', splits: 'Flex' };
+// Where today's workout happens: the gym on gym days, home on the others. A tap
+// on Gym or Home wins for the rest of that day, and a session under way is left alone.
+function autoWhere() {
+  const today = localDateStr();
+  if (today < GYM_FROM || state.whereOn === today) return;
+  if (Object.values(state.exercises || {}).some(e => e.sets.some(x => x.done))) return;
+  const want = WEEKS[weekType()].days[(new Date().getDay() + 6) % 7] ? 'gym' : 'home';
+  if (state.where !== want) { state.where = want; saveState(); applyWhere(); markWhere(); }
+}
+function markWhere() {
+  document.querySelectorAll('.where-btn').forEach(b => { const on = b.dataset.where === state.where; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+}
+function setWhere(where) {
+  state.where = where;
+  state.whereOn = localDateStr();
+  applyWhere();
+  hapticTick();
+  saveState();
+  renderPlan();
+  markWhere();
 }
 function switchWeek() {
-  state.weekFlip = !state.weekFlip;
+  state.weekSwap = !state.weekSwap;
   saveState();
   renderPlan();
   showToast(`This is now a ${WEEKS[weekType()].label}`);
@@ -5380,6 +5428,10 @@ function isEasyWeek() {
   }
   return false;
 }
+// Starting the plan uses his usual weights with fewer sets. A break later on
+// still drops the weight.
+function usualStart() { return planDay() <= 14; }
+function lightLoad() { return isEasyWeek() ? (usualStart() ? 1 : 0.75) : phase().load; }
 function isLight() { return isEasyWeek() || !!phase().light; }
 function isPlanWorkout(key = activeWorkout) { return PLAN_KEYS.includes(key); }
 
@@ -5419,7 +5471,9 @@ function renderEffortNote() {
   el.style.display = show ? '' : 'none';
   if (!show) return;
   const p = phase();
-  el.innerHTML = (isEasyWeek()
+  el.innerHTML = (isEasyWeek() && usualStart()
+    ? `<strong>First week back.</strong> ${PHASES[0].note}`
+    : isEasyWeek()
     ? '<strong>Easy week back.</strong> Lighter weights, two sets per exercise. Finish every set with 3 to 4 good reps left.'
     : `<strong>${p.name}.</strong> ${p.note}`)
     + ' No sets to failure. Warm up your first lift with two light sets.'
@@ -5460,12 +5514,12 @@ function nextStep(ex, variant, { light: lightDay = isLight(), any = false } = {}
   const setWord = planned === 1 ? '1 set' : `${planned} sets`;
 
   if (lightDay) {
-    const why = isEasyWeek() ? 'Lighter on purpose after your break.' : 'Lighter on purpose this week.';
+    const load = lightLoad(), why = load === 1 ? 'Usual weight, fewer sets this week.' : isEasyWeek() ? 'Lighter on purpose after your break.' : 'Lighter on purpose this week.';
     if (full) {
       const top = topWeight(full);
-      if (assisted) return { move: 'light', text: `${setWord} with more assistance than usual.`, kg: top ? loadable(name, top * 1.2) : null, reps: [lo] };
+      if (assisted) return { move: 'light', text: `${setWord} with ${load === 1 ? 'your usual assistance' : 'more assistance than usual'}.`, kg: top ? (load === 1 ? top : loadable(name, top * 1.2)) : null, reps: [lo] };
       if (!top) return { move: 'light', text: `${setWord}, a rep or two fewer than last time.`, reps: [Math.max(1, Math.min(...full.map(s => num(s.reps))) - 1)] };
-      const kg = Math.min(top, loadable(name, top * (isEasyWeek() ? 0.75 : phase().load)));
+      const kg = load === 1 ? top : Math.min(top, loadable(name, top * load));
       return { move: 'light', text: `${kg} kg for ${setWord}. ${why}`, kg, reps: [lo] };
     }
     const lightKg = light && topWeight(light);
@@ -5616,8 +5670,10 @@ function nextSession() {
 }
 // Card targets for a session. Uses the option already picked on each card.
 function targetsFor(key, light = isLight()) {
+  const it = thisWeek().items.find(i => i.key === key && !i.done);
+  const where = it && it.day === thisWeek().today ? state.where : dateAgo(0) >= GYM_FROM ? 'gym' : state.where;
   return WORKOUTS[key].exercises.filter(ex => ex.muscle).map(ex => {
-    const cur = state.exercises[ex.id], variant = ex.alternates[cur ? cur.altIdx : defaultAlt(ex)];
+    const cur = state.exercises[ex.id], variant = ex.alternates[cur && (where === state.where || !isUntouched(cur)) ? cur.altIdx : defaultAlt(ex, where)];
     const t = nextStep(ex, variant, { light, any: true });
     const sets = targetSets(ex, variant, light);
     if (!t) return { name: variant.name, move: 'hold', goal: `${sets} × ${variant.reps}`, why: 'Hold with good form.' };
@@ -5637,9 +5693,10 @@ function pointers() {
   if (isRundown()) add('down', 'Hold your weights', 'You logged your last two full sessions as cooked. Repeat the same weights until you feel average again, and get to bed earlier.');
   if (isLight()) {
     const p = phase();
-    add('light', 'Don\'t push yet', isEasyWeek() && !p.light
+    if (lightLoad() === 1) add('light', 'Usual weights, fewer sets', `Two sets per exercise this week, with 2 to 3 reps left in each.${p.name === 'Rebuild' && !isEasyWeek() ? ` Full sets start ${dateLabel(dateAgo(planDay() - p.to - 1))}.` : ' Full sets start once you have been back a week.'}`);
+    else add('light', 'Don\'t push yet', isEasyWeek() && !p.light
       ? 'You had a week or more off, so this week is lighter. Leave 3 to 4 reps in every set.'
-      : `These two weeks rebuild your base. Leave 3 to 4 reps in every set.${p.to < PLAN.days ? ` Full weights start ${dateLabel(dateAgo(planDay() - p.to - 1))}.` : ''}`.replace('These two weeks rebuild your base', p.name === 'Rebuild' ? 'These two weeks rebuild your base' : 'This week is for recovery'));
+      : `This week is for recovery. Leave 3 to 4 reps in every set.${p.to < PLAN.days ? ` Full weights start ${dateLabel(dateAgo(planDay() - p.to - 1))}.` : ''}`);
   }
   if (missed.length) add('down', `Catch up ${WORKOUTS[missed[0].key].name}`, `${missed.length === 1 ? 'It was' : `${missed.length} sessions were`} due earlier this week. Do ${missed.length === 1 ? 'it' : 'the first one'} next. Don't squeeze two into one day.`);
 
@@ -5865,8 +5922,11 @@ function renderTransform(topOnly) {
 function renderPlan() {
   const el = document.getElementById('planContainer');
   if (!el) return;
+  autoWhere();
   const day = planDay();
   const w = thisWeek();
+  const homeDays = HOME_DAYS[weekType()], homeKey = homeDays[w.today];
+  const homeDone = d => (state.history || []).some(s => s.category === WORKOUTS[homeDays[d]].name && daysAgo(sessionDate(s)) === w.today - d);
   const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const label = day < 1 ? 'Starts tomorrow' : day > PLAN.days ? '90 days done: time to review' : `Day <strong>${day}</strong> of ${PLAN.days}`;
   let line = 'All sessions done this week. Walk and recover.', key = null;
@@ -5875,18 +5935,25 @@ function renderPlan() {
     const when = w.trainedToday ? 'Done today. Next' : w.next.day === w.today ? 'Today' : w.next.day < w.today ? 'Catch up' : names[w.next.day];
     line = `${when}: <b>${WORKOUTS[key].name}</b>`;
   }
-  const restDay = !w.trainedToday && w.next && w.next.day > w.today;
+  const restDay = homeKey && !w.trainedToday && w.next && w.next.day > w.today;
   el.innerHTML = `
     <div class="plan-line"><span>${label}</span><span>${phase().name}</span></div>
     <div class="plan-bar"><div style="width:${Math.min(100, Math.max(0, day / PLAN.days * 100))}%"></div></div>
     <div class="week-strip">${names.map((n, i) => {
       const it = w.items.find(x => x.day === i);
+      if (!it) { const done = i <= w.today && homeDone(i); return `<div class="ws-day${i === w.today ? ' today' : ''}${done ? ' done' : ''}"><span>${n}</span><b>${done ? '✓' : HOME_SHORT[homeDays[i]]}</b></div>`; }
       return `<div class="ws-day${i === w.today ? ' today' : ''}${it ? ' plan' : ''}${it && it.done ? ' done' : ''}"><span>${n}</span><b>${it ? (it.done ? '✓' : WORKOUTS[it.key].short) : '·'}</b></div>`;
     }).join('')}</div>
     ${(m => day >= 1 && day <= PLAN.days && !markDone(m.at) && day <= m.at.day + 7 ? `<button class="up-next" onclick="switchTab('progress');setTimeout(()=>document.getElementById('transBlock').scrollIntoView({block:'center'}),400)"><span>${m.at.label} photos and tape measure</span><span>→</span></button>` : '')(markNow())}
+    ${homeKey && !homeDone(w.today) && !w.trainedToday ? `<button class="up-next" onclick="openWorkout('${homeKey}')"><span>Today at home: <b>${WORKOUTS[homeKey].name}</b></span><span>→</span></button>` : ''}
     ${key ? `<button class="up-next" onclick="openWorkout('${key}')"><span>${line}</span><span>→</span></button>` : `<div class="up-next">${line}</div>`}
+    <div class="where-row plan-where" role="group" aria-label="Where are you training today?">
+      <button class="where-btn" data-where="gym" onclick="setWhere('gym')">🏋️ Gym</button>
+      <button class="where-btn" data-where="home" onclick="setWhere('home')">🏠 Home</button>
+    </div>
     <button class="skip-btn" onclick="skipToWorkouts()">All workouts <span aria-hidden="true">↓</span></button>
-    <div class="plan-foot"><span>${restDay ? 'Rest day. Get your walk in.' : `${WEEKS[weekType()].label}`}</span><button class="text-btn" onclick="switchWeek()">Switch to ${WEEKS[weekType() === 'four' ? 'three' : 'four'].label}</button></div>`;
+    <div class="plan-foot"><span>${WEEKS[weekType()].label}${restDay ? '. Keep today easy.' : ''}</span><button class="text-btn" onclick="switchWeek()">Switch to ${WEEKS[weekType() === 'four' ? 'three' : 'four'].label}</button></div>`;
+  markWhere();
 }
 
 // ----- Daily check-in -----
@@ -5989,6 +6056,7 @@ function renderCheckin() {
         <div id="sweetsBox"></div></div>
       <div class="ci-row"><span class="ci-lbl">In bed by 10.30 the night before?</span><div class="ci-btns">
         ${btn('bed', true, 'Yes')}${btn('bed', false, 'No')}</div></div>
+      <div class="ci-row"><span class="ci-lbl">Supplements taken</span><div id="suppBox"></div></div>
       ${input('steps', `Steps (goal ${fmt(stepGoal())})`, 'From the Health app', 'numeric')}
       <div class="ci-two">
         ${input('weight', 'Weight, 3 a week', 'kg', 'decimal')}
@@ -6015,8 +6083,67 @@ function renderCheckin() {
     hapticTick();
   });
   el.querySelectorAll('[data-ci-input]').forEach(i => i.oninput = () => setCheckin(date, i.dataset.ciInput, i.value.trim()));
+  renderSupps();
   renderFood();
   renderFold();
+}
+
+// ----- Supplements -----
+// state.supps is the list he takes. Each day keeps its own copy of what was
+// ticked, so changing a dose later leaves past days as they were.
+const SUPP_IDEAS = ['Creatine', 'Magnesium', 'Vitamin D', 'Fish oil', 'Multivitamin', 'Pre-workout'];
+const SUPP_NOTES = {
+  creatine: 'The Australian Institute of Sport suggests 3 to 5 g of creatine monohydrate a day. It can add 1 to 2 kg of water weight, so trust the tape measure as well as the scales. See your GP first if you have ever had a kidney problem or muscle breakdown (rhabdo), or if you take regular medicine. Tell them you use it before any blood test.',
+  'pre-workout': 'Check the label for caffeine and count your coffees too. Skip it in the afternoon if it hurts your sleep.'
+};
+function supps() { return state.supps || [{ n: 'Creatine', d: '' }]; }
+function suppsOn(date) { return getCheckin(date).supps || []; }
+const suppText = x => `${x.n}${x.d ? `, ${x.d}` : ''}`;
+function renderSupps() {
+  const box = document.getElementById('suppBox');
+  if (!box) return;
+  const date = dateAgo(checkinOffset), taken = suppsOn(date), mine = supps();
+  const all = [...mine, ...taken.filter(t => !mine.some(m => m.n === t.n))];
+  box.innerHTML = `${all.map((x, i) => { const got = taken.find(t => t.n === x.n); return `<button class="supp-btn${got ? ' on' : ''}" aria-pressed="${!!got}" data-supp="${i}"><span>${escapeHtml(suppText(got || x))}</span><i>${got ? '✓ Taken' : 'Tap when taken'}</i></button>`; }).join('')}
+    <button class="text-btn" id="suppEdit">Add or change supplements</button>`;
+  box.querySelectorAll('[data-supp]').forEach(b => b.onclick = () => {
+    const x = all[Number(b.dataset.supp)], now = suppsOn(date), had = now.some(t => t.n === x.n);
+    const next = had ? now.filter(t => t.n !== x.n) : [...now, { n: x.n, d: x.d }];
+    setCheckin(date, 'supps', next.length ? next : null);
+    renderSupps();
+    hapticTick();
+  });
+  document.getElementById('suppEdit').onclick = editSupps;
+}
+function editSupps() {
+  const mine = supps(), ideas = SUPP_IDEAS.filter(n => !mine.some(m => m.n.toLowerCase() === n.toLowerCase()));
+  const notes = mine.map(m => SUPP_NOTES[m.n.toLowerCase()]).filter(Boolean);
+  openSheet('Your supplements', `
+    ${mine.map((m, i) => `<div class="supp-row"><label class="ci-row"><span class="ci-lbl">${escapeHtml(m.n)}: dose</span><input class="ci-input" data-supp-dose="${i}" maxlength="30" placeholder="As on the label" value="${escapeHtml(m.d)}"></label><button class="supp-x" data-pick="del:${i}" aria-label="Remove ${escapeHtml(m.n)}">×</button></div>`).join('')}
+    ${notes.map(n => `<div class="sheet-text supp-note">${n}</div>`).join('')}
+    ${ideas.length ? `<div class="sheet-lbl">Add one</div><div class="supp-ideas">${ideas.map(n => `<button class="ci-btn" data-pick="add:${n}">+ ${n}</button>`).join('')}</div>` : ''}
+    <label class="ci-row"><span class="ci-lbl">Something else</span><input class="ci-input" id="suppNew" maxlength="40" placeholder="Name"></label>
+    <button class="sheet-opt" style="margin-top:10px" data-pick="new"><span>Add it</span></button>
+    <div class="sheet-text supp-note">Log protein powder under Food, so it counts toward your protein.</div>`, pick => {
+    const [kind, v] = pick.split(':'), list = supps().map(x => ({ ...x }));
+    if (kind === 'del') list.splice(Number(v), 1);
+    else {
+      const name = (kind === 'add' ? v : document.getElementById('suppNew').value).trim();
+      if (!name) { showToast('Type a name first'); return; }
+      if (list.length >= 12) { showToast('That\'s the most the list can hold'); return; }
+      if (list.some(x => x.n.toLowerCase() === name.toLowerCase())) { showToast('That\'s already on your list'); return; }
+      list.push({ n: name, d: '' });
+    }
+    state.supps = list;
+    saveState();
+    renderSupps();
+    editSupps();
+  });
+  document.querySelectorAll('[data-supp-dose]').forEach(i => i.oninput = () => {
+    state.supps = supps().map((x, k) => k === Number(i.dataset.suppDose) ? { ...x, d: i.value.trim() } : x);
+    saveState();
+    renderSupps();
+  });
 }
 
 // ----- Food log -----
@@ -6486,6 +6613,7 @@ function periodStats(n) {
     weight: avg(days.map(c => num(c.weight)).filter(Boolean)),
     prevWeight: avg(range(n).map(d => num(getCheckin(d).weight)).filter(Boolean)),
     proteinMeals: days.reduce((t, c) => t + ['breakfast', 'lunch', 'dinner'].filter(m => c[m]).length, 0),
+    supps: Object.entries(days.reduce((o, c) => { (c.supps || []).forEach(x => { o[x.n] = (o[x.n] || 0) + 1; }); return o; }, {})),
     sweets: count(days, 'sweets', true), bed: count(days, 'bed', true),
     waist: waists[waists.length - 1] || null, firstWaist: waists.length > 1 ? waists[0] : null,
     sessions: (state.history || []).filter(s => { const a = daysAgo(sessionDate(s)); return a >= 0 && a < n; })
@@ -6505,6 +6633,7 @@ function periodLines(w) {
     ['Calories from sweets', w.sweetCal ? fmt(w.sweetCal) : none],
     ['Average water', w.water ? `${fmt(w.water)} ml` : none],
     ['In bed by 10.30', w.bed.known ? `${w.bed.yes} of ${w.bed.known}` : none],
+    ['Supplements', w.supps.length ? w.supps.map(([k, v]) => `${k} ${v} of ${w.n}`).join(', ') : none],
     ['Average steps', w.steps ? fmt(w.steps) : none],
     ['Average weight', w.weight ? `${w.weight.toFixed(1)} kg${w.prevWeight ? ` (${signed(w.weight - w.prevWeight)})` : ''}` : none],
     ['Latest waist', w.waist ? `${w.waist.cm} cm${w.firstWaist ? ` (${signed(w.waist.cm - w.firstWaist.cm)} overall)` : ''}` : none]
@@ -6514,7 +6643,7 @@ function periodLines(w) {
 function renderWeek() {
   const el = document.getElementById('weekBlock');
   if (!el) return;
-  el.innerHTML = periodLines(periodStats(7)).map(([k, v]) => `<div class="week-line"><span>${k}</span><span>${v}</span></div>`).join('');
+  el.innerHTML = periodLines(periodStats(7)).map(([k, v]) => `<div class="week-line"><span>${k}</span><span>${escapeHtml(v)}</span></div>`).join('');
 
   const sets = setsByMuscle(7);
   document.getElementById('muscleBlock').innerHTML = ['Chest', 'Back', 'Shoulders', 'Quads', 'Hamstrings', 'Glutes', 'Calves', 'Triceps', 'Abs', 'Biceps'].map(m => {
@@ -6587,6 +6716,7 @@ function reportText() {
     if (meals.length) bits.push(`protein at ${meals.join(', ')}`);
     if (c.sweets !== undefined) bits.push(`sweets ${c.sweets ? 'yes' : 'no'}`);
     if (c.bed !== undefined) bits.push(`bed by 10.30 ${c.bed ? 'yes' : 'no'}`);
+    if (c.supps && c.supps.length) bits.push(`supplements ${c.supps.map(x => `${x.n}${x.d ? ` (${x.d})` : ''}`).join(', ')}`);
     if (!bits.length && !f.count && !c.note) { if (n <= 7) out.push(`${dateLabel(d)}: nothing logged`); continue; }
     out.push(`${dateLabel(d)}: ${bits.join('; ') || 'no check-in'}`);
     if (f.count) { out.push(`  Food ${fmt(f.p)} g protein, ${fmt(f.c)} Cal${f.missing ? `, ${f.missing} without numbers` : ''}`); foodLines(d).forEach(l => out.push(`    ${l}`)); }

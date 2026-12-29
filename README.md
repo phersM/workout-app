@@ -12,7 +12,7 @@ Tracks your training across five workout types, logs every session to your devic
 
 ## The 90-day program
 
-Runs 29 December 2026 to 28 March 2027 on alternating 4-day and 3-day weeks.
+Runs 29 December 2026 to 28 March 2027 on a fortnight: a 3-day gym week (Tue, Wed, Sat), then a 4-day one (Mon, Wed, Thu, Sat), starting 4 January. Other days get an easy home session.
 
 | Session | Focus |
 |---|---|
@@ -24,7 +24,7 @@ Runs 29 December 2026 to 28 March 2027 on alternating 4-day and 3-day weeks.
 
 Cardio and Splits + Flex are optional extras. Every exercise has four options, and the last always works at home without equipment.
 
-Phases: Rebuild (days 1 to 14), Build (to 42), Lighter week (to 49), Progress (to 84), Review week (to 90).
+Phases: Rebuild (days 1 to 7, usual weights and two sets), Build (to 42), Lighter week (to 49), Progress (to 84), Review week (to 90).
 
 `classic.html` is an exact copy of the app before this program. It keeps its own data.
 
@@ -77,6 +77,8 @@ Phases: Rebuild (days 1 to 14), Build (to 42), Lighter week (to 49), Progress (t
 - **Week plan**: shows which session is due, and catches up missed ones
 - **All workouts** button on Home jumps past the food form, which folds to one line once the meals due so far are logged or after "Done for now"
 - **Food log**: search and add items to each meal, adjust amounts, save meals, repeat last time's. Values per 100 g come from the Australian Food Composition Database Release 3, © Food Standards Australia New Zealand, [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/). Names are shortened and serve sizes are rough guides added here
+- **Gym or Home**: picked from the day's plan, and one tap on Home changes it. Home swaps every exercise to its no-gym version
+- **Supplements**: your own list with doses, ticked off each day and included in the coach report
 - **Water and drinks**: tap to add water. Coffee, milk, juice and soft drink from the food log count toward the day's fluids
 - **Daily check-in**: sweets (with one-tap logging of what they were), bedtime, steps, weight, waist and notes, for today or the last 6 days
 - **Coach report**: 7 days, 28 days or the whole plan, copied as text or saved as a file
