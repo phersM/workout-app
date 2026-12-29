@@ -10,29 +10,36 @@ Tracks your training across five workout types, logs every session to your devic
 
 ---
 
-## Workout programs
+## The 90-day program
 
-| Program | Focus |
+Runs 29 December 2026 to 28 March 2027 on alternating 4-day and 3-day weeks.
+
+| Session | Focus |
 |---|---|
-| **Pull + Core** | Back, Biceps, Posture |
-| **Push** | Chest, Shoulders, Triceps |
-| **Lower Body** | Glutes, Hamstrings, Core |
-| **Splits + Flex** | Toward full front split |
-| **Conditioning** | Sled, Rower, Mobility |
+| **Upper A** | Bench, row, pulldown, shoulders, arms |
+| **Lower A** | Squat, hinge, quads, calves, abs |
+| **Upper B** | Pull-ups, incline press, row, shoulders, arms |
+| **Lower B** | Leg press, hip thrust, split squat, hamstrings, abs |
+| **Full Body** | The Saturday session in 3-day weeks |
 
-Every exercise has **3–4 swap alternatives** — gym machine, home bodyweight, band-only — so you always have an option regardless of what equipment is available.
+Cardio and Splits + Flex are optional extras. Every exercise has four options, and the last always works at home without equipment.
+
+Phases: Rebuild (days 1 to 14), Build (to 42), Lighter week (to 49), Progress (to 84), Review week (to 90).
+
+`classic.html` is an exact copy of the app before this program. It keeps its own data.
 
 ---
 
 ## Features
 
 ### Workout tracking
-- Log sets with reps, weight (kg), or bodyweight
-- **Hold timer** for plank, stretch, and isometric exercises — tap to start, tap to stop, seconds logged automatically
-- **BW / kg toggle** per set — flick between bodyweight and weighted versions mid-workout
-- **Swap alternates** on any exercise with one tap
-- **Rest timer** — 0:45 / 1:00 / 1:30 / 2:00 presets with a large pop-out countdown
-- **Session timer** — auto-starts on first input, shows total workout duration
+- **One tap per set**: planned weight and reps are filled in, and nothing is saved until you tap Done
+- **Large controls**: 58 px minus and plus buttons, and a changed weight carries to the sets after it
+- **Change exercise** lists all four options by name, with undo. Sets already done are kept
+- **Timed sets**: tap to start, tap to stop and save
+- **Rest timer**: one bar at the bottom with the next set, -15, +15, Pause and Skip. Choose 0:45, 1:00, 1:30, 2:00 or off
+- **Session timer** starts with your first set. Both timers carry on if the phone closes the app
+- The screen stays on during a session where the phone allows it. Locking the phone silences the timer
 
 ### Home screen
 - Today's date displayed large with a daily rotating motivational quote
@@ -52,13 +59,26 @@ Every exercise has **3–4 swap alternatives** — gym machine, home bodyweight,
 - Hold timers on every stretch, logged with the session if completed
 
 ### Progress & history
-- **Stats bar** — total sessions, sessions this month, current consecutive-day streak
+- **Stats bar** — total sessions, sessions this month, weeks in a row with 2 or more sessions
 - **4-week heatmap** — calendar grid showing training days
 - **Session cards** — tap to expand full detail: exercises, sets, weights, reps, warmup, energy, duration
 - **Editable notes** — felt / next time fields are editable directly in the expanded card
 - **Delete sessions** — remove a mistaken or duplicate log with confirmation
 - **PB tracking** — personal best detected automatically per exercise; badge shown on session card and exercise header
 - Multiple sessions on the same day are fully supported and clearly labelled by workout type
+
+### Coaching
+- **Week plan**: shows which session is due, and catches up missed ones
+- **Food log**: search and add items to each meal, adjust amounts, save meals, repeat last time's. Values per 100 g come from the Australian Food Composition Database Release 3, © Food Standards Australia New Zealand, [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/). Names are shortened and serve sizes are rough guides added here
+- **Water and drinks**: tap to add water. Coffee, milk, juice and soft drink from the food log count toward the day's fluids
+- **Daily check-in**: sweets (with one-tap logging of what they were), bedtime, steps, weight, waist and notes, for today or the last 6 days
+- **Coach report**: 7 days, 28 days or the whole plan, copied as text or saved as a file
+- **Today prompts**: when to add weight, add a rep or hold steady
+- **Light weeks**: planned ones, plus automatic ones after 7 or more days off
+- **Biceps limit**: never more than 5 direct sets in any 7 days
+- **Exercise pictures**: start and finish positions, drawn in code from the `POSES` table. Main muscles light up orange and helpers amber, from the `WORKS` table. Each training day has its own outfit with fitted tights: half length on Upper and Lower days, full length for Full Body and cardio, from `FIG_OUTFITS`
+- **Session photos**: `images/kit-*.jpg`, computer-rendered gym equipment made for this app as one matched set. The home photo changes daily between `images/home-hero.jpg`, `home-hero-2.jpg` and `home-hero-3.jpg`
+- **Swap keeps your sets**, and logged exercises can be renamed
 
 ### Audio cues
 | Moment | Sound |
@@ -69,8 +89,10 @@ Every exercise has **3–4 swap alternatives** — gym machine, home bodyweight,
 
 ### Data
 - **Export** — downloads your full session history as a `.json` backup file
-- **Import** — restores from a backup file
+- **Import**: restores a backup, or adds sessions from an old-version backup, with undo
 - All data lives in `localStorage` on your device — nothing leaves it
+- A content security policy blocks the app from sending data anywhere. The only outside connection is Google Fonts
+- Imported backups are rebuilt field by field, so a damaged file can only bring in numbers, dates and plain text
 
 ---
 
@@ -79,11 +101,11 @@ Every exercise has **3–4 swap alternatives** — gym machine, home bodyweight,
 No build step. No dependencies. Open the file and go.
 
 ```
-index-2.html
+index.html
 ```
 
 **To use as a home screen app on iPhone:**
-1. Open `index-2.html` in Safari
+1. Open `index.html` in Safari
 2. Tap the Share button
 3. Tap **Add to Home Screen**
 4. Tap **Add**
@@ -98,7 +120,8 @@ The app runs full-screen without the browser chrome, just like a native app.
 
 ```
 fitness-app/
-├── index-2.html          ← the entire app (HTML + CSS + JS)
+├── index.html          ← the entire app (HTML + CSS + JS)
+├── classic.html         ← the app before the 90-day program
 ├── audio-demo.html       ← standalone preview of the three audio cues
 ├── images/
 │   ├── home-banner.jpg
@@ -144,4 +167,4 @@ Your data is stored only on your device. Export regularly.
 - Designed for iPhone but works on any modern browser
 - Dark theme only
 - All weights in kilograms
-- Location toggle: City Gym / Home — logged with each session for context
+- Location toggle: Gym / Home — logged with each session for context

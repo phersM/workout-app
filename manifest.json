@@ -1,7 +1,7 @@
 {
   "name": "Workout",
   "short_name": "Workout",
-  "description": "Personal gym tracking — Pull, Push, Lower, Splits, Conditioning",
+  "description": "90-day training plan, food log and gym tracking",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
