@@ -77,7 +77,7 @@ Phases: Rebuild (days 1 to 14), Build (to 42), Lighter week (to 49), Progress (t
 - **Light weeks**: planned ones, plus automatic ones after 7 or more days off
 - **Biceps limit**: never more than 5 direct sets in any 7 days
 - **Exercise pictures**: start and finish positions, drawn in code from the `POSES` table. Main muscles light up orange and helpers amber, from the `WORKS` table. Each training day has its own outfit with fitted tights: half length on Upper and Lower days, full length for Full Body and cardio, from `FIG_OUTFITS`
-- **Session photos**: `images/kit-*.jpg`, computer-rendered gym equipment made for this app as one matched set. The home photo changes daily between `images/home-hero.jpg`, `home-hero-2.jpg` and `home-hero-3.jpg`
+- **Session photos**: `images/kit-*.jpg`, computer-rendered gym equipment made for this app as one matched set. The home photo changes daily between the `images/home-hero*.jpg` files
 - **Swap keeps your sets**, and logged exercises can be renamed
 
 ### Audio cues
