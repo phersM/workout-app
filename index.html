@@ -681,6 +681,39 @@
   .ci-foot a { display: inline-block; padding: 6px 0; }
   .tab { letter-spacing: 0.06em; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Coaching on the Progress tab */
+  .nx-head { font-size: 17px; margin-bottom: 6px; color: var(--text-dim); }
+  .nx-head b { font-size: 21px; font-weight: 600; color: var(--text); }
+  .nx-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--border); }
+  .nx-main b { display: block; font-size: 16px; font-weight: 500; }
+  .nx-main span { display: block; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--text-dim); }
+  .nx-why { grid-column: 1 / -1; font-size: 14px; line-height: 1.45; color: var(--text-dim); }
+  .cx { min-width: 58px; padding: 6px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: center; }
+  .cx-up { background: var(--accent); color: #000; }
+  .cx-rep { background: #2b4a6b; color: #d6e8ff; }
+  .cx-hold { background: #3a3d44; color: #fff; }
+  .cx-down { background: #6b3a22; color: #ffdcc4; }
+  .cx-light { background: #35322d; color: var(--text); }
+  .pt { padding: 12px 0 12px 14px; border-left: 4px solid #7a746a; margin-bottom: 10px; }
+  .pt:last-child { margin-bottom: 0; }
+  .pt b { display: block; font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+  .pt span { font-size: 15px; line-height: 1.5; color: var(--text-dim); }
+  .pt-up { border-color: var(--accent); } .pt-hold { border-color: #5b9be0; } .pt-down { border-color: #e8834a; }
+  .lf { padding: 12px 0; border-top: 1px solid var(--border); }
+  .lf:first-child { border-top: 0; padding-top: 0; }
+  .lf-top, .lf-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .lf-top b { font-size: 16px; font-weight: 500; }
+  .lf-word { font-size: 14px; color: var(--text-dim); text-align: right; }
+  .lf-up .lf-word, .lf-ready .lf-word, .lf-pct { color: var(--accent); } .lf-stuck .lf-word { color: #8fc0f5; } .lf-down .lf-word, .lf-down .lf-pct { color: #f2a071; }
+  .lf-line { margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--text-dim); }
+  .lf-line b { color: var(--text); font-weight: 600; }
+  .lf-spark { display: block; width: 100%; height: 34px; margin: 8px 0 4px; }
+  .lf-spark polyline { fill: none; stroke: #b3ada3; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+  .lf-up .lf-spark polyline, .lf-ready .lf-spark polyline { stroke: var(--accent); } .lf-stuck .lf-spark polyline { stroke: #5b9be0; } .lf-down .lf-spark polyline { stroke: #e8834a; }
+  .lf-foot { font-size: 14px; color: var(--text-dim); }
+  .ch { margin-left: 6px; color: var(--text-dim); } .ch-up { color: var(--accent); } .ch-down { color: #f2a071; }
+  .db { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-top: 1px solid var(--border); font-size: 16px; }
+  .db b { white-space: nowrap; font-weight: 600; color: var(--text-dim); } .db-up b { color: var(--accent); } .db-down b { color: #f2a071; }
   .ci-card + .ci-card { margin-top: 12px; }
   .week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 14px; }
   .ws-day { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 0; text-align: center; font-family: 'JetBrains Mono', monospace; }
@@ -1328,62 +1361,7 @@
     .hm-anim .heatmap-cell { animation: none; }
   }
 
-  /* Exercise trend sparklines */
-  .trends-block { margin-bottom: 20px; }
-  .trends-rail {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding: 2px 2px 8px;
-    margin: 0 -2px;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-  }
-  .trends-rail::-webkit-scrollbar { display: none; }
-  .trend-card {
-    flex: 0 0 128px;
-    scroll-snap-align: start;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--ex-rail, var(--accent));
-    border-radius: 12px;
-    padding: 12px 12px 10px;
-    transition: transform 0.12s ease-out;
-  }
-  .trend-card:active { transform: scale(0.97); background: var(--bg-elevated); }
-  .trend-name {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    line-height: 1.3;
-    height: 26px;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-  .trend-value-row { display: flex; align-items: baseline; gap: 4px; margin-top: 8px; }
-  .trend-value { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--text); line-height: 1; }
-  .trend-unit {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text-faint);
-    text-transform: uppercase;
-  }
-  .trend-delta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    margin-top: 3px;
-    letter-spacing: 0.02em;
-  }
-  .trend-delta.up { color: var(--success); }
-  .trend-delta.down { color: var(--danger); }
-  .trend-delta.flat { color: var(--text-faint); }
-  .trend-spark { display: block; margin-top: 8px; width: 100%; height: 26px; overflow: visible; }
-  .trend-spark polyline { fill: none; stroke: var(--ex-rail, var(--accent)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .trend-spark circle { fill: var(--ex-rail, var(--accent)); }
+
 
   /* Session card PB indicator */
   .session-pb {
@@ -2107,6 +2085,25 @@
     <div class="progress-header">
       <div class="progress-title">Progress</div>
     </div>
+    <div class="heatmap-title">What to change</div>
+    <div class="week-block" id="pointBlock"></div>
+
+    <div class="heatmap-title">Next session</div>
+    <div class="week-block" id="nextBlock"></div>
+
+    <div class="heatmap-title">Your lifts</div>
+    <div class="week-block" id="liftBlock"></div>
+
+    <div class="heatmap-title">Last 7 days</div>
+    <div class="week-block" id="weekBlock"></div>
+
+    <div class="heatmap-title">Direct sets by muscle, last 7 days</div>
+    <div class="week-block" id="muscleBlock"></div>
+
+    <div class="heatmap-title">Coach report</div>
+    <div class="week-block" id="reportBlock"></div>
+
+    <div class="heatmap-title">Training record</div>
     <div class="progress-stats">
       <div class="stat-card">
         <div class="stat-num" id="statSessions">0</div>
@@ -2121,21 +2118,6 @@
         <div class="stat-lbl">Week streak</div>
       </div>
     </div>
-
-    <div class="heatmap-title">Last 7 Days</div>
-    <div class="week-block" id="weekBlock"></div>
-
-    <div class="heatmap-title">Coach report</div>
-    <div class="week-block" id="reportBlock"></div>
-
-    <div class="heatmap-title">Direct sets by muscle, last 7 days</div>
-    <div class="week-block" id="muscleBlock"></div>
-
-    <div class="trends-block" id="trendsBlock" style="display:none;">
-      <div class="heatmap-title">Trending</div>
-      <div class="trends-rail" id="trendsRail"></div>
-    </div>
-
     <div class="heatmap-block" id="heatmapBlock">
       <div class="heatmap-title">Last 4 Weeks</div>
       <div id="heatmapGrid"></div>
@@ -4368,7 +4350,6 @@ function switchTab(tab) {
       const entering = currentTab !== 'progress';
       renderProgress();
       renderHeatmap(entering);
-      renderTrends();
     }
     currentTab = tab;
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -4382,7 +4363,7 @@ function switchTab(tab) {
 
 // ===== SWIPE BETWEEN TABS =====
 // One-handed-phone gesture to match tap nav. Ignored when the gesture starts
-// inside a horizontally-scrolling element (e.g. the trends rail) or a text input.
+// inside a horizontally-scrolling element or a text input.
 function bindTabSwipe() {
   const app = document.querySelector('.app');
   if (!app) return;
@@ -4393,7 +4374,7 @@ function bindTabSwipe() {
     const target = e.target;
     // A wet thumb sliding while you train must not change the page
     if (currentTab === 'workout' || document.getElementById('sheet').classList.contains('open')) { tracking = false; return; }
-    if (target.closest('.trends-rail, input, textarea, select, .pb-overlay.visible')) {
+    if (target.closest('input, textarea, select, .pb-overlay.visible')) {
       tracking = false;
       return;
     }
@@ -4551,7 +4532,7 @@ function logSession(sure) {
     setTimeout(playPBChime, 150);
     setTimeout(showPBCelebration, 300);
   }
-  setTimeout(() => switchTab('progress'), session.hasPB ? 3600 : 600);
+  setTimeout(() => { switchTab('progress'); showDebrief(session); }, session.hasPB ? 3600 : 600);
 }
 
 // ===== HELPERS FOR DISPLAY =====
@@ -4578,16 +4559,18 @@ function renderProgress() {
   document.getElementById('statThisMonth').textContent = thisMonth;
   document.getElementById('statStreak').textContent = calcWeekStreak(sessions);
   renderWeek();
+  renderCoach();
 
   if (sessions.length === 0) {
     list.innerHTML = '<div class="empty-state">No sessions logged yet.<br>Complete a workout and log it.</div>';
     return;
   }
 
-  list.innerHTML = sessions.map(s => {
+  list.innerHTML = sessions.slice(0, historyShown).map(s => {
+    const change = compareSession(s);
     const d = new Date(s.date);
     const dateStr = d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
-    const tag = interpretSession(s);
+    const tag = compareLine(change) || interpretSession(s);
     const isExpanded = expandedSessions.has(s.id);
 
     const warmupStr = s.warmup ? ` · 🔥 ${escapeHtml(s.warmup.type)}${s.warmup.duration ? ` ${escapeHtml(s.warmup.duration)}min` : ''}` : '';
@@ -4611,7 +4594,7 @@ function renderProgress() {
         return `
           <div class="session-ex">
             <select class="ex-rename" aria-label="Exercise name, change if wrong" onchange="renameLoggedExercise(${s.id}, ${exIndex}, this.value)">${renameOptions(e.name).map(n => `<option${n === e.name ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select>
-            <div class="session-ex-detail">${weightLabel ? `<span class="session-ex-wt">${escapeHtml(weightLabel)}</span> · ` : ''}${escapeHtml(setStrs)}</div>
+            <div class="session-ex-detail">${weightLabel ? `<span class="session-ex-wt">${escapeHtml(weightLabel)}</span> · ` : ''}${escapeHtml(setStrs)}${(c => c ? ` <span class="ch ch-${c.dir}">${c.text}</span>` : '')(change.find(c => c.name === e.name))}</div>
             ${e.notes ? `<div class="session-ex-note">✎ ${escapeHtml(e.notes)}</div>` : ''}
           </div>
         `;
@@ -4668,7 +4651,7 @@ function renderProgress() {
         ${detailHtml}
       </div>
     `;
-  }).join('');
+  }).join('') + (sessions.length > historyShown ? `<button class="copy-week" onclick="historyShown+=20;renderProgress()">Show older sessions (${sessions.length - historyShown} more)</button>` : '');
 }
 
 function toggleSessionCard(sessionId) {
@@ -4679,7 +4662,6 @@ function toggleSessionCard(sessionId) {
   }
   renderProgress();
   renderHeatmap();
-  renderTrends();
 }
 
 // Soft-delete: removes immediately (no blocking confirm) but keeps the session
@@ -4695,7 +4677,6 @@ function deleteSession(sessionId) {
   saveState();
   renderProgress();
   renderHeatmap();
-  renderTrends();
   showToast('Session deleted', { actionLabel: 'Undo', onAction: undoDeleteSession, duration: 4500 });
 }
 
@@ -4706,7 +4687,6 @@ function undoDeleteSession() {
   saveState();
   renderProgress();
   renderHeatmap();
-  renderTrends();
   showToast('Session restored');
 }
 
@@ -4751,7 +4731,6 @@ function updateSessionDate(sessionId, value) {
   saveState();
   renderProgress();
   renderHeatmap();
-  renderTrends();
   showToast(`Moved to ${next.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })}`);
 }
 
@@ -5050,7 +5029,7 @@ function quickStartLast() {
   showToast(`Loaded last ${last.category} setup`);
 }
 
-// Map each workout category to its rail colour — shared by heatmap + trend cards
+// Map each workout category to its rail colour — used by the heatmap
 const CATEGORY_COLOUR = {
   'Pull + Core':   '#ffd23a',
   'Push':          '#ff4040',
@@ -5111,110 +5090,6 @@ function renderHeatmap(animate = false) {
   // animate — expand a row, delete a session, undo a delete.
   grid.classList.toggle('hm-anim', !!animate);
   grid.innerHTML = html;
-}
-
-// ===== EXERCISE TRENDS =====
-// Per-exercise history across sessions: max weight lifted (or max hold-seconds /
-// max reps for bodyweight moves) each session it appears in. Powers the sparkline
-// rail on the Progress tab so the user can see progression, not just log density.
-function buildExerciseTrends() {
-  const sessions = [...(state.history || [])].reverse(); // oldest -> newest
-  const byName = new Map();
-
-  sessions.forEach(s => {
-    const rail = CATEGORY_COLOUR[s.category] || null;
-    (s.exercises || []).forEach(e => {
-      const weighted = e.sets.filter(set => set.weight && !set.bw && !isNaN(parseFloat(set.weight)));
-      const holds = e.sets.filter(set => set.hold && set.reps);
-      const reps = e.sets.filter(set => set.reps && !set.hold);
-      let value = null, unit = '';
-      if (weighted.length) {
-        value = Math.max(...weighted.map(set => parseFloat(set.weight)));
-        unit = 'kg';
-      } else if (holds.length) {
-        value = Math.max(...holds.map(set => parseInt(set.reps)));
-        unit = 's';
-      } else if (reps.length) {
-        value = Math.max(...reps.map(set => parseInt(set.reps)));
-        unit = 'reps';
-      }
-      if (value === null || isNaN(value)) return;
-      if (!byName.has(e.name)) byName.set(e.name, { rail, points: [] });
-      const entry = byName.get(e.name);
-      if (rail) entry.rail = rail;
-      entry.points.push({ date: s.date, value, unit });
-    });
-  });
-
-  // An exercise can change logging mode over time (e.g. assisted pull-ups at
-  // 20kg for weeks, then done at bodyweight → reps). Comparing across units
-  // would chart a fake collapse, so keep only points in the latest unit.
-  return [...byName.entries()]
-    .map(([name, data]) => {
-      const unit = data.points[data.points.length - 1].unit;
-      const points = data.points.filter(p => p.unit === unit).slice(-10);
-      return { name, rail: data.rail, unit, points };
-    })
-    .filter(t => t.points.length >= 3);
-}
-
-function renderTrends() {
-  const block = document.getElementById('trendsBlock');
-  const rail = document.getElementById('trendsRail');
-  if (!block || !rail) return;
-
-  const trends = buildExerciseTrends();
-  if (trends.length === 0) {
-    block.style.display = 'none';
-    rail.innerHTML = '';
-    return;
-  }
-
-  // Most recently trained exercise first
-  trends.sort((a, b) => {
-    const aLast = new Date(a.points[a.points.length - 1].date).getTime();
-    const bLast = new Date(b.points[b.points.length - 1].date).getTime();
-    return bLast - aLast;
-  });
-
-  rail.innerHTML = trends.slice(0, 8).map(t => {
-    const vals = t.points.map(p => p.value);
-    const min = Math.min(...vals), max = Math.max(...vals);
-    const w = 100, h = 26, pad = 3;
-    const range = (max - min) || 1;
-    const stepX = (w - pad * 2) / (vals.length - 1);
-    const coords = vals.map((v, i) => [
-      pad + i * stepX,
-      max === min ? h / 2 : (h - pad) - ((v - min) / range) * (h - pad * 2)
-    ]);
-    const [lastX, lastY] = coords[coords.length - 1];
-
-    const last = vals[vals.length - 1];
-    const prev = vals[vals.length - 2];
-    const diff = last - prev;
-    const diffStr = `${Math.abs(diff) % 1 === 0 ? Math.abs(diff) : Math.abs(diff).toFixed(1)}${t.unit === 'reps' ? '' : t.unit}`;
-    let deltaCls = 'flat', deltaStr = 'flat';
-    if (diff > 0) { deltaCls = 'up'; deltaStr = `▲ +${diffStr}`; }
-    else if (diff < 0) { deltaCls = 'down'; deltaStr = `▼ -${diffStr}`; }
-
-    const safeName = String(t.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return `
-      <div class="trend-card" style="${t.rail ? `--ex-rail:${t.rail}` : ''}">
-        <div class="trend-name">${safeName}</div>
-        <div class="trend-value-row">
-          <span class="trend-value">${last}</span>
-          <span class="trend-unit">${t.unit}</span>
-        </div>
-        <div class="trend-delta ${deltaCls}">${deltaStr}</div>
-        <svg class="trend-spark" viewBox="0 0 100 26" preserveAspectRatio="none">
-          <polyline points="${coords.map(c => c.join(',')).join(' ')}" />
-          <circle cx="${lastX}" cy="${lastY}" r="2.4" />
-        </svg>
-      </div>
-    `;
-  }).join('');
-
-  block.style.display = '';
 }
 
 // ===== WARMUP SELECTOR =====
@@ -5408,9 +5283,9 @@ function bicepsLeft() { return Math.max(0, BICEPS_WEEKLY_LIMIT - (setsByMuscle(7
 
 // Sets to show for an option today: fewer in light weeks, and never more
 // biceps sets than the weekly limit leaves.
-function targetSets(ex, variant) {
+function targetSets(ex, variant, light = isLight()) {
   if (!ex.muscle) return variant.sets;
-  let n = isLight() ? Math.min(2, variant.sets) : variant.sets;
+  let n = light ? Math.min(2, variant.sets) : variant.sets;
   if (ex.muscle === 'Biceps') n = Math.min(n, bicepsLeft());
   return n;
 }
@@ -5456,10 +5331,10 @@ function lastSets(name, wantLight) {
 function topWeight(sets) { return Math.max(...sets.map(s => s.bw ? 0 : (num(s.weight) || 0))); }
 
 // { text, kg, reps } for today, or null. kg and reps start off the set controls.
-function nextStep(ex, variant) {
-  if (!isPlanWorkout() || !ex.muscle) return null;
-  const planned = targetSets(ex, variant), name = variant.name;
-  if (ex.muscle === 'Biceps' && planned === 0) return { text: `Skip these. You have done your ${BICEPS_WEEKLY_LIMIT} biceps sets for the last 7 days.` };
+function nextStep(ex, variant, { light: lightDay = isLight(), any = false } = {}) {
+  if (!(any || isPlanWorkout()) || !ex.muscle) return null;
+  const planned = targetSets(ex, variant, lightDay), name = variant.name;
+  if (ex.muscle === 'Biceps' && planned === 0) return { move: 'skip', text: `Skip these. You have done your ${BICEPS_WEEKLY_LIMIT} biceps sets for the last 7 days.` };
   if (isHoldVariant(variant)) return null;
   const range = String(variant.reps).match(/\d+/g);
   if (!range) return null;
@@ -5468,46 +5343,263 @@ function nextStep(ex, variant) {
   const assisted = /assisted/i.test(name);
   const setWord = planned === 1 ? '1 set' : `${planned} sets`;
 
-  if (isLight()) {
+  if (lightDay) {
     const why = isEasyWeek() ? 'Lighter on purpose after your break.' : 'Lighter on purpose this week.';
     if (full) {
       const top = topWeight(full);
-      if (assisted) return { text: `${setWord} with more assistance than usual.`, kg: top ? loadable(name, top * 1.2) : null, reps: [lo] };
-      if (!top) return { text: `${setWord}, a rep or two fewer than last time.`, reps: [Math.max(1, Math.min(...full.map(s => num(s.reps))) - 1)] };
+      if (assisted) return { move: 'light', text: `${setWord} with more assistance than usual.`, kg: top ? loadable(name, top * 1.2) : null, reps: [lo] };
+      if (!top) return { move: 'light', text: `${setWord}, a rep or two fewer than last time.`, reps: [Math.max(1, Math.min(...full.map(s => num(s.reps))) - 1)] };
       const kg = Math.min(top, loadable(name, top * (isEasyWeek() ? 0.75 : phase().load)));
-      return { text: `${kg} kg for ${setWord}. ${why}`, kg, reps: [lo] };
+      return { move: 'light', text: `${kg} kg for ${setWord}. ${why}`, kg, reps: [lo] };
     }
     const lightKg = light && topWeight(light);
-    if (lightKg) return { text: `Repeat ${lightKg} kg for ${setWord}. ${why}`, kg: lightKg, reps: [lo] };
-    return { text: `Start light. ${setWord}, 3 to 4 reps left.`, reps: [lo] };
+    if (lightKg) return { move: 'light', text: `Repeat ${lightKg} kg for ${setWord}. ${why}`, kg: lightKg, reps: [lo] };
+    return { move: 'light', text: `Start light. ${setWord}, 3 to 4 reps left.`, reps: [lo] };
   }
   if (!full) {
     const lightKg = light && topWeight(light);
-    if (lightKg) return { text: `Start from ${lightKg} kg and finish with 2 reps left.`, kg: lightKg, reps: [lo] };
-    return { text: 'First time: start light and leave 3 reps in the tank.', reps: [lo] };
+    if (lightKg) return { move: 'new', text: `Start from ${lightKg} kg and finish with 2 reps left.`, kg: lightKg, reps: [lo] };
+    return { move: 'new', text: 'First time: start light and leave 3 reps in the tank.', reps: [lo] };
   }
   const reps = full.map(s => num(s.reps));
   const weights = full.map(s => s.bw ? 0 : (num(s.weight) || 0));
   const top = Math.max(...weights);
-  if (new Set(weights).size > 1) return { text: `Use ${top} kg on every set before going heavier.`, kg: top, reps: [lo] };
+  if (new Set(weights).size > 1) return { move: 'hold', text: `Use ${top} kg on every set before going heavier.`, kg: top, reps: [lo] };
   // Biceps sets can be trimmed by the weekly limit, so judge those on the sets done
   const enough = full.length >= (ex.muscle === 'Biceps' ? Math.min(planned, variant.sets) : variant.sets);
+  if (enough && reps.every(r => r >= hi) && isRundown()) return { move: 'hold', text: `You earned more${top ? ` than ${top} kg` : ''}, but you've been cooked. Repeat last time.`, kg: top || null, reps };
   if (enough && reps.every(r => r >= hi)) {
     const up = round1(top + stepKg(name, top));
-    if (assisted) return { text: 'You hit every set. Use a little less assistance.', kg: top ? Math.max(2.5, top - 2.5) : null, reps: [lo] };
-    if (!top) return { text: 'You hit every set. Add 1 rep per set or change to a harder version.', reps: reps.map(r => r + 1) };
-    if (ex.muscle === 'Biceps') return { text: `You hit every set. Go up the smallest step from ${top} kg.`, kg: up, reps: [lo] };
-    if (/\bDB\b/.test(name)) return { text: `You hit every set. Take the next dumbbell up from ${top} kg.`, kg: up, reps: [lo] };
-    return { text: `You hit every set. Go up to ${up} kg.`, kg: up, reps: [lo] };
+    if (assisted) return { move: 'up', text: 'You hit every set. Use a little less assistance.', kg: top ? Math.max(2.5, top - 2.5) : null, reps: [lo] };
+    if (!top) return { move: 'rep', text: 'You hit every set. Add 1 rep per set or change to a harder version.', reps: reps.map(r => r + 1) };
+    if (ex.muscle === 'Biceps') return { move: 'up', text: `You hit every set. Go up the smallest step from ${top} kg.`, kg: up, reps: [lo] };
+    if (/\bDB\b/.test(name)) return { move: 'up', text: `You hit every set. Take the next dumbbell up from ${top} kg.`, kg: up, reps: [lo] };
+    return { move: 'up', text: `You hit every set. Go up to ${up} kg.`, kg: up, reps: [lo] };
   }
   const kg = top || null, stay = top ? `Stay at ${top} kg${assisted ? ' of assistance' : ''}. ` : '';
-  if (!enough) return { text: `${stay}Complete all ${variant.sets} sets first.`, kg, reps };
-  if (reps.every(r => r < lo) && top && !assisted) return { text: `Drop a little below ${top} kg so you reach ${lo} reps.`, kg: Math.max(1, round1(top - stepKg(name, top - 0.01))), reps: [lo] };
-  return { text: `${stay}Add 1 rep to one set, building to ${hi}.`, kg, reps };
+  if (!enough) return { move: 'hold', text: `${stay}Complete all ${variant.sets} sets first.`, kg, reps };
+  if (reps.every(r => r < lo) && top && !assisted) return { move: 'down', text: `Drop a little below ${top} kg so you reach ${lo} reps.`, kg: Math.max(1, round1(top - stepKg(name, top - 0.01))), reps: [lo] };
+  return { move: 'rep', text: `${stay}Add 1 rep to one set, building to ${hi}.`, kg, reps };
 }
 function nextStepHtml(ex, variant) {
   const t = nextStep(ex, variant);
   return t ? `<div class="next-step"><b>Today:</b> ${t.text}</div>` : '';
+}
+
+// ===== COACHING =====
+// Turns the log into advice: what to lift next, what to change this week, and
+// how each lift is moving. Every line comes from logged sets, and light
+// sessions are left out of the trends because they are lighter on purpose.
+const MOVES = {
+  up: ['Add weight', 'up'], rep: ['Add a rep', 'rep'], hold: ['Same', 'hold'], down: ['Drop', 'down'], light: ['Light', 'light'], new: ['New', 'light'], skip: ['Skip', 'down']
+};
+const isAssisted = name => /assisted/i.test(name);
+
+// Best effort in one session: heaviest set, then most reps at that weight
+function bestSet(sets) {
+  const ok = sets.filter(x => !x.hold && num(x.reps));
+  if (!ok.length) return null;
+  const kgOf = x => x.bw ? 0 : (num(x.weight) || 0);
+  return { ok, kgOf };
+}
+function liftPoint(name, sets) {
+  const b = bestSet(sets);
+  if (!b) return null;
+  const kgs = b.ok.map(b.kgOf), assisted = isAssisted(name);
+  const kg = assisted ? Math.min(...kgs) : Math.max(...kgs);
+  const reps = Math.max(...b.ok.filter(x => b.kgOf(x) === kg).map(x => num(x.reps)));
+  // One number that rises with either weight or reps, so a rep gained counts too
+  const score = assisted ? 200 - kg + reps : kg ? kg * (1 + Math.min(reps, 15) / 30) : reps;
+  return { kg, reps, score, total: b.ok.reduce((t, x) => t + num(x.reps), 0), n: b.ok.length };
+}
+const liftText = (p, name) => `${p.kg ? `${p.kg} kg${isAssisted(name) ? ' help' : ''} × ` : ''}${p.reps}${p.kg ? '' : p.reps === 1 ? ' rep' : ' reps'}`;
+
+// Every strength lift with its full-effort history, oldest first
+function liftLogs() {
+  const out = {};
+  [...(state.history || [])].reverse().forEach(s => (s.exercises || []).forEach(e => {
+    if (!MUSCLE_OF[e.name]) return;
+    const p = liftPoint(e.name, e.sets);
+    if (!p) return;
+    const l = out[e.name] = out[e.name] || { name: e.name, muscle: MUSCLE_OF[e.name], points: [], light: 0, last: null };
+    l.last = sessionDate(s);
+    if (s.easy) { l.light++; return; }
+    l.points.push({ ...p, date: sessionDate(s) });
+  }));
+  return Object.values(out).map(l => {
+    // Weighted and bodyweight sets can't share one line, so keep the latest kind
+    const now = l.points[l.points.length - 1];
+    if (now) l.points = l.points.filter(p => !!p.kg === !!now.kg);
+    const st = liftStatus(l.points);
+    // Every rep hit but no weight added: that needs a push, not a fix
+    if (st.status === 'stuck' && readyToGoUp(l.name)) return { ...l, status: 'ready', word: 'Ready to go up' };
+    return { ...l, ...st };
+  });
+}
+function readyToGoUp(name) {
+  for (const k of PLAN_KEYS) for (const ex of WORKOUTS[k].exercises) {
+    const v = ex.muscle && ex.alternates.find(a => a.name === name);
+    if (v) return (nextStep(ex, v, { light: false, any: true }) || {}).move === 'up';
+  }
+  return false;
+}
+function liftStatus(points) {
+  const n = points.length;
+  if (n < 2) return { status: 'start', word: n ? 'First one logged' : 'Light sets only so far' };
+  const s = points.map(p => p.score), now = s[n - 1], before = Math.max(...s.slice(0, -1));
+  if (now > before + 0.01) return { status: 'up', word: 'Best yet' };
+  if (now < s[n - 2] * 0.95) return { status: 'down', word: 'Down on last time' };
+  // Stuck: none of the last 3 sessions beat what came before them
+  if (n >= 4 && Math.max(...s.slice(-3)) <= Math.max(...s.slice(0, -3)) + 0.01) return { status: 'stuck', word: 'Stuck for 3 sessions' };
+  return { status: 'steady', word: 'Holding steady' };
+}
+
+// How a logged session compared with the last one of the same kind
+function compareSession(s) {
+  const all = state.history || [], older = all.slice(all.findIndex(x => x.id === s.id) + 1);
+  return (s.exercises || []).map(e => {
+    const p = MUSCLE_OF[e.name] && liftPoint(e.name, e.sets);
+    if (!p) return null;
+    let q = null;
+    for (const o of older) {
+      if (!!o.easy !== !!s.easy) continue;
+      const f = o.exercises.find(x => x.name === e.name);
+      q = f && liftPoint(f.name, f.sets);
+      if (q) break;
+    }
+    if (!q) return { name: e.name, dir: 'new', text: 'First time' };
+    const good = isAssisted(e.name) ? -1 : 1, dk = round1(p.kg - q.kg);
+    if (dk) return { name: e.name, dir: dk * good > 0 ? 'up' : 'down', text: `${dk > 0 ? '+' : '−'}${Math.abs(dk)} kg${isAssisted(e.name) ? ' help' : ''}` };
+    const dr = p.n === q.n ? p.total - q.total : p.reps - q.reps;
+    if (dr) return { name: e.name, dir: dr > 0 ? 'up' : 'down', text: `${dr > 0 ? '+' : '−'}${Math.abs(dr)} ${Math.abs(dr) === 1 ? 'rep' : 'reps'}` };
+    return { name: e.name, dir: 'same', text: 'Same' };
+  }).filter(Boolean);
+}
+function compareLine(list) {
+  const c = d => list.filter(x => x.dir === d).length;
+  return [[c('up'), 'up'], [c('same'), 'the same'], [c('down'), 'down'], [c('new'), 'new']].filter(x => x[0]).map(x => x.join(' ')).join(' · ');
+}
+
+// Two "cooked" full sessions in a row inside 10 days: hold the weights
+function isRundown() {
+  const s = strengthSessions().filter(x => !x.easy && x.energy).slice(0, 2);
+  return s.length === 2 && s.every(x => x.energy === 'cooked') && daysAgo(sessionDate(s[1])) <= 10;
+}
+
+// The next session in the plan, including next week's first one
+function nextSession() {
+  const w = thisWeek(), names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const word = (day, ahead) => ahead === 0 ? 'today' : ahead === 1 ? 'tomorrow' : `on ${names[day]}`;
+  if (w.next) {
+    const ahead = Math.max(w.next.day - w.today, w.trainedToday ? 1 : 0);
+    const late = w.next.day < w.today || (w.trainedToday && w.next.day <= w.today);
+    return { key: w.next.key, when: late ? `${word((w.today + ahead) % 7, ahead)}, to catch up` : word(w.next.day, ahead) };
+  }
+  const days = WEEKS[weekType(weekIndex() + 1)].days, d = Math.min(...Object.keys(days).map(Number));
+  return { key: days[d], when: d + 7 - w.today === 1 ? 'tomorrow' : `next ${names[d]}` };
+}
+// Card targets for a session. Uses the option already picked on each card.
+function targetsFor(key, light = isLight()) {
+  return WORKOUTS[key].exercises.filter(ex => ex.muscle).map(ex => {
+    const cur = state.exercises[ex.id], variant = ex.alternates[cur ? cur.altIdx : defaultAlt(ex)];
+    const t = nextStep(ex, variant, { light, any: true });
+    const sets = targetSets(ex, variant, light);
+    if (!t) return { name: variant.name, move: 'hold', goal: `${sets} × ${variant.reps}`, why: 'Hold with good form.' };
+    const r = t.reps && (new Set(t.reps).size > 1 ? t.reps.join(', ') : t.reps[0]);
+    const goal = t.move === 'skip' ? 'Rest these' : `${t.kg ? `${t.kg} kg${isAssisted(variant.name) ? ' help' : ''}, ` : ''}${sets} × ${r || variant.reps}`;
+    return { name: variant.name, move: t.move, goal, why: t.why || t.text };
+  });
+}
+
+// Short list of things worth changing now, most important first
+function pointers() {
+  const out = [], add = (kind, head, text) => out.push({ kind, head, text });
+  const w = thisWeek(), left = w.items.filter(i => !i.done), missed = left.filter(i => i.day < w.today);
+  const logs = liftLogs(), recent = logs.filter(l => l.last && daysAgo(l.last) <= 28);
+  const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+
+  if (isRundown()) add('down', 'Hold your weights', 'You logged your last two full sessions as cooked. Repeat the same weights until you feel average again, and get to bed earlier.');
+  if (isLight()) {
+    const p = phase();
+    add('light', 'Don\'t push yet', isEasyWeek() && !p.light
+      ? 'You had a week or more off, so this week is lighter. Leave 3 to 4 reps in every set.'
+      : `These two weeks rebuild your base. Leave 3 to 4 reps in every set.${p.to < PLAN.days ? ` Full weights start ${dateLabel(dateAgo(planDay() - p.to - 1))}.` : ''}`.replace('These two weeks rebuild your base', p.name === 'Rebuild' ? 'These two weeks rebuild your base' : 'This week is for recovery'));
+  }
+  if (missed.length) add('down', `Catch up ${WORKOUTS[missed[0].key].name}`, `${missed.length === 1 ? 'It was' : `${missed.length} sessions were`} due earlier this week. Do ${missed.length === 1 ? 'it' : 'the first one'} next. Don't squeeze two into one day.`);
+
+  if (!isLight() && !isRundown()) {
+    const ready = [...new Set(w.items.flatMap(i => i.done ? [] : targetsFor(i.key).filter(t => t.move === 'up').map(t => t.name)))];
+    if (ready.length) add('up', 'Ready for more', `${list(ready.slice(0, 4))}. You hit every rep last time, so go up one step.`);
+  }
+  const stuck = recent.filter(l => l.status === 'stuck');
+  if (stuck.length && !isRundown() && !isLight()) {
+    const l = stuck[0], p = l.points[l.points.length - 1];
+    add('hold', `${l.name} is stuck`, `No progress in 3 sessions at ${liftText(p, l.name)}. Rest a full 2 minutes between sets and aim for 1 more rep in the first set. If it's still stuck in 2 weeks, tap Change exercise.${stuck.length > 1 ? ` Also stuck: ${list(stuck.slice(1, 4).map(x => x.name))}.` : ''}`);
+  }
+  const sets = setsByMuscle(7);
+  if ((sets.Biceps || 0) >= BICEPS_WEEKLY_LIMIT) add('down', 'No more curls for now', `You've done ${sets.Biceps} biceps sets in 7 days. The limit is ${BICEPS_WEEKLY_LIMIT}.`);
+  // Muscles that fell well behind over a fortnight of real training
+  if (planDay() > 14) {
+    const two = setsByMuscle(14), low = ['Chest', 'Back', 'Shoulders', 'Quads', 'Hamstrings', 'Glutes'].filter(m => (two[m] || 0) < (m === 'Glutes' ? 2 : 6));
+    if (low.length && low.length < 6) add('hold', `${list(low)} ${low.length === 1 ? 'needs' : 'need'} work`, 'Few or no sets in the last 2 weeks. Finish the planned sessions this week and it will even out.');
+  }
+  const st = periodStats(7), t = targets();
+  if (st.fullFood.length >= 3 && st.protein < t.protein * 0.85) add('hold', 'Eat more protein', `You averaged ${Math.round(st.protein)} g a day across ${st.fullFood.length} logged days. Your target is ${t.protein} g.`);
+  if (st.bed.known >= 3 && st.bed.yes / st.bed.known < 0.5) add('hold', 'Get to bed earlier', `In bed on time ${st.bed.yes} of ${st.bed.known} nights. Sleep is when you recover from this.`);
+  const best = recent.filter(l => l.status === 'up' && daysAgo(l.last) <= 7).map(l => l.name);
+  if (best.length) add('up', 'What\'s working', `Best yet this week: ${best.length > 3 ? `${best.slice(0, 3).join(', ')} and ${best.length - 3} more` : list(best)}.`);
+  if (!missed.length && left.length === 0) add('up', 'Every session done', 'All of this week\'s sessions are finished. Walk, eat and rest.');
+  return out.slice(0, 4);
+}
+
+let liftsOpen = false, historyShown = 5, whyOpen = false;
+function sparkline(points) {
+  const v = points.slice(-10).map(p => p.score), lo = Math.min(...v), hi = Math.max(...v);
+  const xy = v.map((y, i) => [4 + i * 92 / (v.length - 1), hi === lo ? 14 : 24 - (y - lo) / (hi - lo) * 20]);
+  return `<svg class="lf-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><polyline points="${xy.map(c => c.map(n => n.toFixed(1)).join(',')).join(' ')}"/></svg>`;
+}
+const chip = move => `<span class="cx cx-${MOVES[move][1]}">${MOVES[move][0]}</span>`;
+function targetRows(list, why) {
+  return list.map(t => `<div class="nx-row"><div class="nx-main"><b>${escapeHtml(t.name)}</b><span>${escapeHtml(t.goal)}</span></div>${chip(t.move)}${why ? `<div class="nx-why">${t.why}</div>` : ''}</div>`).join('');
+}
+function renderCoach() {
+  const nx = nextSession(), light = isLight(), list = targetsFor(nx.key);
+  document.getElementById('nextBlock').innerHTML = `
+    <div class="nx-head"><div><b>${WORKOUTS[nx.key].name}</b> ${nx.when}</div></div>
+    ${targetRows(list, whyOpen)}
+    <button class="copy-week" aria-expanded="${whyOpen}" onclick="whyOpen=!whyOpen;renderCoach()">${whyOpen ? 'Hide the reasons' : 'Why these numbers?'}</button>
+    <button class="copy-week primary" onclick="openWorkout('${nx.key}')">Open ${WORKOUTS[nx.key].name}</button>`;
+  const p = pointers();
+  document.getElementById('pointBlock').innerHTML = p.length
+    ? p.map(x => `<div class="pt pt-${x.kind}"><b>${escapeHtml(x.head)}</b><span>${escapeHtml(x.text)}</span></div>`).join('')
+    : '<div class="pt pt-up"><b>On track</b><span>Nothing needs changing. Follow the numbers above.</span></div>';
+
+  const order = { stuck: 0, ready: 1, down: 1, up: 2, steady: 3, start: 4 };
+  const lifts = liftLogs().sort((a, b) => (daysAgo(a.last) > 35) - (daysAgo(b.last) > 35) || order[a.status] - order[b.status] || (a.last < b.last ? 1 : -1));
+  const show = liftsOpen ? lifts : lifts.slice(0, 6);
+  document.getElementById('liftBlock').innerHTML = lifts.length ? show.map(l => {
+    const a = l.points[0], z = l.points[l.points.length - 1];
+    const pct = a && z && a !== z && !isAssisted(l.name) ? Math.round((z.score / a.score - 1) * 100) : 0;
+    return `<div class="lf lf-${l.status}"><div class="lf-top"><b>${escapeHtml(l.name)}</b><span class="lf-word">${l.word}</span></div>
+      <div class="lf-line"><span>${z ? (a !== z && liftText(a, l.name) !== liftText(z, l.name) ? `${liftText(a, l.name)} → <b>${liftText(z, l.name)}</b>` : `<b>${liftText(z, l.name)}</b>`) : `${l.light} light ${l.light === 1 ? 'session' : 'sessions'}`}</span>${pct ? `<span class="lf-pct">${pct > 0 ? '+' : '−'}${Math.abs(pct)}%</span>` : ''}</div>
+      ${l.points.length > 2 && new Set(l.points.map(p => p.score)).size > 1 ? sparkline(l.points) : ''}
+      <div class="lf-foot">${l.points.length > 1 ? `${l.points.length} full sessions. ` : ''}Last done ${dateLabel(l.last)}.</div></div>`;
+  }).join('') + (lifts.length > 6 ? `<button class="copy-week" aria-expanded="${liftsOpen}" onclick="liftsOpen=!liftsOpen;renderCoach()">${liftsOpen ? 'Show fewer' : `Show all ${lifts.length} lifts`}</button>` : '') + '<div class="ci-foot">The percentage counts weight and reps together. Light sessions are left out.</div>'
+    : '<div class="ci-foot">Log a session and each lift will show up here.</div>';
+}
+
+// Straight after logging: what changed, and what to aim for next time
+function showDebrief(session) {
+  const list = compareSession(session);
+  if (!list.length) return;
+  const mark = { up: '▲', down: '▼', same: '=', new: '•' };
+  const ups = list.filter(x => x.dir === 'up').length, downs = list.filter(x => x.dir === 'down').length;
+  const line = session.easy ? 'Light session done as planned. Judge it by how good the reps felt, not the weight.'
+    : ups > downs ? `You beat last time on ${ups} of ${list.length} lifts.` : downs > ups ? 'A lower day. One is normal, so repeat these weights next time.' : 'You matched last time. Look for one extra rep next session.';
+  const key = PLAN_KEYS.find(k => WORKOUTS[k].name === session.category);
+  const next = key && !session.easy ? targetsFor(key, false).filter(t => t.move === 'up').map(t => `${t.name}: ${t.goal}`) : [];
+  openSheet('How that went', `<div class="sheet-text">${line}</div>${list.map(x => `<div class="db db-${x.dir}"><span>${escapeHtml(x.name)}</span><b>${mark[x.dir]} ${x.text}</b></div>`).join('')}
+    ${next.length ? `<div class="sheet-lbl">Go up next time</div>${next.map(t => `<div class="db db-up"><span>${escapeHtml(t)}</span></div>`).join('')}` : ''}`, () => {});
 }
 
 // ----- Home: plan card -----
@@ -6239,7 +6331,6 @@ function renameLoggedExercise(sessionId, index, name) {
   s.exercises[index].name = name;
   saveState();
   renderProgress();
-  renderTrends();
   showToast(`Renamed to ${name}`);
 }
 function renameOptions(name) {
@@ -6264,7 +6355,6 @@ function refreshAll() {
   renderWorkout();
   renderProgress();
   renderHeatmap();
-  renderTrends();
 }
 
 // Backups from this version replace what is here. Backups from the old version

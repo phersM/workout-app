@@ -62,6 +62,10 @@ Phases: Rebuild (days 1 to 14), Build (to 42), Lighter week (to 49), Progress (t
 - **Stats bar** — total sessions, sessions this month, weeks in a row with 2 or more sessions
 - **4-week heatmap** — calendar grid showing training days
 - **Session cards** — tap to expand full detail: exercises, sets, weights, reps, warmup, energy, duration
+- **What to change**: up to four pointers drawn from your log, such as lifts ready for more weight, stuck lifts, missed sessions and low protein
+- **Next session**: a target for every exercise, marked Add weight, Add a rep, Same, Drop or Light, with the reason
+- **Your lifts**: first and latest best set, change, and whether each lift is improving, steady, stuck or down. Light sessions are left out
+- **Debrief** after logging, comparing each lift with last time
 - **Editable notes** — felt / next time fields are editable directly in the expanded card
 - **Delete sessions** — remove a mistaken or duplicate log with confirmation
 - **PB tracking** — personal best detected automatically per exercise; badge shown on session card and exercise header
