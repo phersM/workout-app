@@ -75,6 +75,7 @@ Phases: Rebuild (days 1 to 14), Build (to 42), Lighter week (to 49), Progress (t
 
 ### Coaching
 - **Week plan**: shows which session is due, and catches up missed ones
+- **All workouts** button on Home jumps past the food form, which folds to one line once the meals due so far are logged or after "Done for now"
 - **Food log**: search and add items to each meal, adjust amounts, save meals, repeat last time's. Values per 100 g come from the Australian Food Composition Database Release 3, © Food Standards Australia New Zealand, [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/). Names are shortened and serve sizes are rough guides added here
 - **Water and drinks**: tap to add water. Coffee, milk, juice and soft drink from the food log count toward the day's fluids
 - **Daily check-in**: sweets (with one-tap logging of what they were), bedtime, steps, weight, waist and notes, for today or the last 6 days

@@ -681,6 +681,11 @@
   .ci-foot a { display: inline-block; padding: 6px 0; }
   .tab { letter-spacing: 0.06em; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fold-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin-bottom: 10px; padding: 10px 16px; text-align: left; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-card); color: var(--text); font: inherit; cursor: pointer; }
+  .fold-bar b { display: block; font-size: 16px; font-weight: 500; } .fold-bar small { display: block; margin-top: 3px; font-size: 14px; color: var(--text-dim); }
+  .fold-bar i { font-style: normal; font-size: 15px; color: var(--accent); }
+  .skip-btn { width: 100%; min-height: 50px; margin-top: 8px; border: 1px solid var(--border-strong); border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+  #workoutDays { scroll-margin-top: 14px; outline: none; }
   /* 90-day check-ins, photos and habits */
   .tr-marks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; text-align: center; }
   .tr-mark b { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 5px; border-radius: 50%; border: 2px solid var(--border-strong); font-size: 16px; font-weight: 600; color: var(--text-dim); }
@@ -1944,7 +1949,11 @@
 
     <div class="section">
       <div class="section-title">Food and daily check-in</div>
-      <div id="checkinContainer"></div>
+      <button class="fold-bar" id="foldBar" aria-controls="checkinFold" onclick="toggleFold()"></button>
+      <div id="checkinFold">
+        <div id="checkinContainer"></div>
+        <button class="copy-week" onclick="closeFold()">Done for now</button>
+      </div>
     </div>
 
     <div class="section">
@@ -1983,7 +1992,7 @@
     </div>
 
     <div class="section">
-      <div class="section-title">Workout Days</div>
+      <div class="section-title" id="workoutDays" tabindex="-1">Workout Days</div>
       <div id="quickStartContainer"></div>
       <div class="days-grid">
         <div class="day-card push has-bg" onclick="openWorkout('upperA')">
@@ -3314,8 +3323,9 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
   const kit = fit.top, dull = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.58).toString(16).padStart(2, '0')).join('');
   const wear = far => ({ top: far ? dull(kit[0]) : kit[0], short: far ? dull(fit.legs[0]) : fit.legs[0], shortS: fit.legs[1], trim: far ? dull(fit.trim) : fit.trim, sole: far ? dull(fit.sole) : fit.sole });
   const rad = d => d * Math.PI / 180, dir = d => [Math.sin(rad(d)), -Math.cos(rad(d))], deg = Math.round;
-  const t = p.t || 0, u = dir(t), hip = p.h, sh = [hip[0] + u[0] * FIG.torso, hip[1] + u[1] * FIG.torso];
-  const v = dir(t + (p.n || 0)), head = [sh[0] + v[0] * 11.5, sh[1] + v[1] * 11.5];
+  const TL = FIG.torso * (p.tl || 1), UP = FIG.upper * (p.al || 1), FO = FIG.fore * (p.al || 1), TH = FIG.thigh * (p.th || 1);
+  const t = p.t || 0, u = dir(t), hip = p.h, sh = [hip[0] + u[0] * TL, hip[1] + u[1] * TL];
+  const v = dir(t + (p.n || 0)), head = p.hinge ? [sh[0], sh[1] + 9] : [sh[0] + v[0] * 11.5, sh[1] + v[1] * 11.5];
   const front = p.front ? 1 : 0;
   const glow = m => works.main.includes(m) ? HOT : works.also.includes(m) ? WARM : '';
   const lit = (m, P, t0, t1, i, o, far) => glow(m) ? figBelly(P, t0, t1, i, o, glow(m), far ? ' opacity=".5"' : ` stroke="${glow(m) === HOT ? '#b53317' : '#c07a1c'}" stroke-width=".7" opacity=".95"`)
@@ -3324,7 +3334,7 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
 
   const arm = (hand, s, back) => {
     const far = back && !front, c = far ? FIG_FAR : FIG_NEAR;
-    const o = [sh[0] + (front ? (back ? -10.5 : 10.5) : 0), sh[1] + (front ? 1.5 : 0.5)], r = figJoint(o, hand, FIG.upper, FIG.fore, s);
+    const o = [sh[0] + (front ? (back ? -10.5 : 10.5) : 0), sh[1] + (front ? 1.5 : 0.5)], r = figJoint(o, hand, UP, FO, s);
     const U = figSeg(o, r.mid, -s), F = figSeg(r.mid, r.end, -s); // + is the biceps side
     const [hx, hy] = r.end;
     const g = wear(far), sleeve = fit.cut === 'tee';
@@ -3342,7 +3352,7 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
       + `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="2.8" fill="${c.skin}"/>`;
   };
   const fist = (hand, s) => { // knuckles over whatever is held
-    const r = figJoint([sh[0] + (front ? 10.5 : 0), sh[1] + (front ? 1.5 : 0.5)], hand, FIG.upper, FIG.fore, s), F = figSeg(r.mid, r.end, 1);
+    const r = figJoint([sh[0] + (front ? 10.5 : 0), sh[1] + (front ? 1.5 : 0.5)], hand, UP, FO, s), F = figSeg(r.mid, r.end, 1);
     return [-1.2, 0, 1.2].map(w => { const [x, y] = F(1.08, w); return `<circle cx="${f1(x)}" cy="${f1(y)}" r=".95" fill="${FIG_NEAR.light}"/>`; }).join('');
   };
   const kneeOf = () => figJoint(hip, p.k, FIG.thigh, FIG.shin, p.j || 1).mid;
@@ -3362,7 +3372,7 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
   const waist = g => figForm(figSeg(hip, sh, -1), [5.1, 5], [5.5, 5.1], 0.1, 0.15, g.trim);
   const leg = (foot, s, fa, back) => {
     const far = back && !front, c = { ...(far ? FIG_FAR : FIG_NEAR), ...wear(far) }, bare = !fit.tights;
-    const o = [hip[0] + (front ? (back ? -4.8 : 4.8) : 0), hip[1]], r = figJoint(o, foot, FIG.thigh, FIG.shin, s), e = r.end;
+    const o = [hip[0] + (front ? (back ? -4.8 : 4.8) : 0), hip[1]], r = figJoint(o, foot, TH, FIG.shin, s), e = r.end;
     const m = front && back ? -s : s, T0 = figSeg(o, r.mid, m), T = front ? (tt, w) => T0(tt, w * 0.86) : T0, S = figSeg(r.mid, e, m);
     const cloth = (a, b, z, o = .8) => { const [x, y, q] = [T(...a), T(...b), T(...z)]; return `<path d="M${f1(x[0])} ${f1(x[1])}Q${f1(y[0])} ${f1(y[1])} ${f1(q[0])} ${f1(q[1])}" fill="none" stroke="${figEdge(fit.legs[0])}" stroke-width=".6" stroke-opacity="${o}" stroke-linecap="round"/>`; }; // + is the shin and quad side
     const shoe = front ? `<path d="M${f1(e[0] - 2.6)} ${f1(e[1] - 0.5)}q2.6 -1.6 5.2 0l.9 4h-7z" fill="${c.shoe}"/><path d="M${f1(e[0] - 3.5)} ${f1(e[1] + 3.6)}h7" stroke="${c.sole}" stroke-width="1.2"/>`
@@ -3380,6 +3390,23 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
   };
   const torso = () => {
     const g = wear(false), low = fit.cut === 'stringer', tee = fit.cut === 'tee';
+    if (p.hinge) { // bent over, seen from the front: upper back on top, head hanging towards you
+      const x = hip[0], y = sh[1], both = f => f(1) + f(-1), hot = glow('back');
+      return figCurve([[x - 11.5, y - 1], [x - 6, y - 6.5], [x, y - 7.6], [x + 6, y - 6.5], [x + 11.5, y - 1], [x + 9.6, y + 7], [x, y + 9.4], [x - 9.6, y + 7]], FIG_NEAR.skin)
+        + figCurve([[x - 7.6, y - 4.8], [x, y - 7.7], [x + 7.6, y - 4.8], [x + 7, y + 3], [x + 7.6, y + 7.6], [x, y + 9.6], [x - 7.6, y + 7.6], [x - 7, y + 3]], kit[0])
+        + `<path d="M${x} ${y - 6.8}V${y + 2}" stroke="${kit[1]}" stroke-width=".9" stroke-linecap="round"/>`
+        + both(s => figCurve([[x + s * 1.4, y - 5.6], [x + s * 6.6, y - 4], [x + s * 7.4, y + 1.6], [x + s * 2.4, y + 0.6]], hot || kit[1], hot ? ' stroke="#c07a1c" stroke-width=".7" opacity=".95"' : ' opacity=".5"'));
+    }
+    if (p.rear) { // seen from behind
+      const x = hip[0], y = sh[1], h = hip[1], both = f => f(1) + f(-1), hot = glow('back'), edge = hot === HOT ? '#b53317' : '#c07a1c';
+      return figCurve([[x - 4.5, y - 5], [x, y - 4], [x + 4.5, y - 5], [x + 11.5, y + 0.5], [x + 12, y + 10], [x + 6.6, h - 7], [x + 6.8, h + 1], [x, h + 2], [x - 6.8, h + 1], [x - 6.6, h - 7], [x - 12, y + 10], [x - 11.5, y + 0.5]], FIG_NEAR.skin)
+        + figCurve([[x - 4.2, y - 3.6], [x, y - 2.4], [x + 4.2, y - 3.6], [x + 4.6, y + 6], [x + 10, y + 12.5], [x + 7, h - 7], [x + 7, h - 1], [x - 7, h - 1], [x - 7, h - 7], [x - 10, y + 12.5], [x - 4.6, y + 6]], kit[0])
+        + `<path d="M${x} ${y}V${h - 4}M${x - 7.6} ${y + 14}Q${x - 4} ${y + 18} ${x - 1} ${y + 17}M${x + 7.6} ${y + 14}Q${x + 4} ${y + 18} ${x + 1} ${y + 17}" fill="none" stroke="${kit[1]}" stroke-width=".9" stroke-linecap="round"/>`
+        + both(s => (hot ? figCurve([[x + s * 1.2, y - 1.4], [x + s * 6.6, y + 0.6], [x + s * 9.2, y + 7], [x + s * 6, y + 9.6], [x + s * 1.4, y + 9]], hot, ` stroke="${edge}" stroke-width=".7" opacity=".95"`) + figCurve([[x + s * 2.6, y + 1.4], [x + s * 5.6, y + 2.6], [x + s * 6, y + 6], [x + s * 3, y + 5.4]], '#ffffff', ' opacity=".2"')
+          : `<path d="M${x + s * 8.6} ${y + 3}Q${x + s * 5} ${y + 5} ${x + s * 6.4} ${y + 9.6}" fill="none" stroke="#7a4a2e" stroke-width=".8" stroke-opacity=".6" stroke-linecap="round"/>`))
+        + both(s => figCurve([[x + s * 0.2, h - 2.6], [x + s * 6.8, h - 2.6], [x + s * 8.6, h + 2.6], [x + s * 6, h + 7], [x + s * 1.6, h + 6.6]], g.short) + figCurve([[x + s * 2.4, h], [x + s * 5.6, h + 0.2], [x + s * 5.8, h + 3.4], [x + s * 3, h + 3.8]], '#ffffff', ' opacity=".12"'))
+        + `<path d="M${x} ${h - 1.4}V${h + 6}" stroke="${figEdge(fit.legs[0])}" stroke-width=".8" stroke-linecap="round"/><path d="M${x - 6.8} ${h - 2.6}H${x + 6.8}" stroke="${g.trim}" stroke-width="1.2"/>`;
+    }
     if (front) {
       const x = hip[0], y = sh[1], h = hip[1], both = f => f(1) + f(-1);
       return figCurve([[x - 4.5, y - 5], [x, y - 3], [x + 4.5, y - 5], [x + 11.5, y + 0.5], [x + 11.6, y + 10], [x + 6.6, h - 7], [x + 6.8, h + 1], [x, h + 2], [x - 6.8, h + 1], [x - 6.6, h - 7], [x - 11.6, y + 10], [x - 11.5, y + 0.5]], FIG_NEAR.skin)
@@ -3406,7 +3433,10 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
     return seat(c, 0.9, ` stroke="${c === HOT ? '#b53317' : '#c07a1c'}" stroke-width=".7" opacity=".95"`) + seat('#ffffff', 0.4, ' opacity=".2"');
   };
   const neck = figLimb([sh[0] - u[0], sh[1] - u[1]], [head[0] - v[0] * 3, head[1] - v[1] * 3], 4.8, 3.3, FIG_NEAR.shade);
-  const face = `<g transform="translate(${f1(head[0])} ${f1(head[1])}) rotate(${deg(t + (p.n || 0))})">` + (front
+  const face = `<g transform="translate(${f1(head[0])} ${f1(head[1])}) rotate(${deg(t + (p.n || 0))})">` + (p.rear
+    ? `<path d="M-4.7 -1Q-5.4 -7 0 -7.1T4.7 -1Q4.5 3.4 2.8 4.8H-2.8Q-4.5 3.4 -4.7 -1Z" fill="#2c201a"/><path d="M-2.8 3.6H2.8L2.4 6H-2.4Z" fill="${FIG_NEAR.shade}"/><path d="M-4.6 -.8Q-6.2 -1.4 -5.8 .8Q-5.4 2.2 -4.4 1.8ZM4.6 -.8Q6.2 -1.4 5.8 .8Q5.4 2.2 4.4 1.8Z" fill="${FIG_NEAR.skin}"/>`
+    : p.hinge ? `<path d="M-4.6 1Q-4.4 6 0 6.6T4.6 1Z" fill="${FIG_NEAR.skin}"/><path d="M-4.9 1.6Q-5.8 -5.6 0 -5.9T4.9 1.6Q2.6 3.4 0 3.2T-4.9 1.6Z" fill="#2c201a"/>`
+    : front
     ? `<path d="M-4.4 -1Q-4.6 -6 0 -6T4.4 -1L4.1 2.8Q3.4 5 1.6 5.7H-1.6Q-3.4 5 -4.1 2.8Z" fill="${FIG_NEAR.skin}"/><path d="M-4.7 -.8Q-5.4 -7 0 -7.1T4.7 -.8Q4 -3.6 2.6 -3.9Q0 -3.2 -2.6 -3.9Q-4 -3.6 -4.7 -.8Z" fill="#2c201a"/><path d="M-2.4 -1.2h1.5M.9 -1.2h1.5" stroke="#2c201a" stroke-width=".8"/><path d="M-1.1 3.9h2.2" stroke="#8a4f3c" stroke-width=".7"/>`
     : `<path d="M-4.6 1.5Q-5.8 -5.8 .6 -5.9Q4.6 -5.6 4.5 -2.2L5.7 .5Q5.8 1.1 4.7 1.2L4.7 3.6Q4.6 5.6 2.6 5.5Q-.2 5.2 -2.6 3.8Z" fill="${FIG_NEAR.skin}"/><path d="M-1 1.6Q-.4 3.8 2 4.6" fill="none" stroke="${FIG_NEAR.shade}" stroke-width=".7" stroke-linecap="round" opacity=".7"/><path d="M-3.4 4.2Q-6.6 .6 -5.2 -3.2Q-3.6 -7.2 1 -7Q5 -6.6 4.8 -3.7Q2.6 -4.7 .8 -3.8Q.2 -2.4 -.7 -1L-1.2 1.2Q-2.8 1.4 -3.4 4.2Z" fill="#2c201a"/><path d="M-1.6 -.7q1.5 -.6 1.2 1.2q-.4 1.2 -1.2 .8z" fill="${FIG_NEAR.light}"/><path d="M2.5 -1.6l1.5 .1" stroke="#2c201a" stroke-width=".8" stroke-linecap="round"/><path d="M3.3 3.3h1.2" stroke="#8a4f3c" stroke-width=".7"/>`) + '</g>';
 
@@ -3418,8 +3448,9 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
     const HEX = 'M0 -5.4L4.7 -2.7V2.7L0 5.4L-4.7 2.7V-2.7Z';
     if (p.w === 'db') return `<g${o} transform="translate(${x} ${y})" stroke-linejoin="round"><path d="${HEX}" fill="#2f353d" stroke="#1d242c" stroke-width="3"/><path d="${HEX}" fill="#2f353d" stroke="#c2cad4" stroke-width="1.1"/><path d="M0 -5.4L4.7 -2.7L0 0L-4.7 -2.7Z" fill="#59626e"/><path d="M4.7 -2.7V2.7L0 5.4V0Z" fill="#20252b"/><circle r="2.6" fill="#d9b36c" stroke="#1d242c" stroke-width=".7"/><circle r="1.1" fill="#fff3d6"/></g>`;
     if (p.w === 'dbh') { const h = u => `<rect x="${u}" y="-4.2" width="4.2" height="8.4" rx="1.2" fill="#3a424c" stroke="#1d242c" stroke-width="2.4"/><rect x="${u}" y="-4.2" width="4.2" height="8.4" rx="1.2" fill="#3a424c" stroke="#c2cad4" stroke-width=".9"/><path d="M${u + 1.3} -2.6v5.2" stroke="#8d97a4" stroke-width=".8"/>`; return `<g${o} transform="translate(${x} ${y}) rotate(${p.wr || 0})"><path d="M-5 0h10" stroke="#1d242c" stroke-width="3.4"/><path d="M-5 0h10" stroke="#e6eaee" stroke-width="1.8"/>${h(-8.4)}${h(4.2)}</g>`; }
+    if (p.w === 'plate') return far ? '' : `<circle cx="${x}" cy="${y}" r="6.6" fill="#17191c" stroke="#8b949f" stroke-width=".9"/><circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#c23f34" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="1.8" fill="#c9a063"/>`;
     if (p.w === 'bag') return far ? '' : `<path d="M${x - 2.4} ${y}q2.4 -3.4 4.8 0" fill="none" stroke="#c9a063" stroke-width="1.1"/><rect x="${x - 5.4}" y="${y}" width="10.8" height="13" rx="3.4" fill="#96502f"/><rect x="${x - 3.6}" y="${y + 6}" width="7.2" height="5" rx="1.4" fill="#733a20"/><path d="M${x - 3.6} ${y + 7.6}h7.2" stroke="#c9a063" stroke-width=".6"/>`;
-    if (p.w === 'grip') return far ? '' : `<circle cx="${x}" cy="${y}" r="2.8" fill="#17191c"/><circle cx="${x}" cy="${y}" r="1.4" fill="#c9a063"/>`;
+    if (p.w === 'grip') return far && !p.rear ? '' : `<circle cx="${x}" cy="${y}" r="2.8" fill="#17191c"/><circle cx="${x}" cy="${y}" r="1.4" fill="#c9a063"/>`;
     return '';
   };
   const line = (d, c, w, x = '') => d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${x}/>` : '';
@@ -3428,43 +3459,91 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
   const cable = p.c ? line(`M${p.c[0]} ${p.c[1]}L${p.a[0]} ${p.a[1]}`, '#d6dbe1', 0.8) + `<circle cx="${p.c[0]}" cy="${p.c[1]}" r="3.2" fill="#22262b" stroke="#c9a063" stroke-width="1"/><circle cx="${p.c[0]}" cy="${p.c[1]}" r=".9" fill="#f7e6c2"/>` : '';
   const low = Math.min(96, Math.max(hip[0], p.k[0], K[0], sh[0]) + 6), left = Math.max(4, Math.min(hip[0], p.k[0], K[0], sh[0]) - 6);
   const floor = p.floor === false ? '' : `<path d="M4 95.4H96" stroke="#4a4f57" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="${f1((low + left) / 2)}" cy="95" rx="${f1((low - left) / 2)}" ry="1.3" fill="#000" opacity=".45"/>`;
-  return floor + steel(p.g, 2.8) + pad(p.pad)
-    + figInk(leg(K, p.J || j, p.F ?? p.f, true), 1.3) + hold(A, true) + figInk(arm(A, p.B || b, true), 1.3) + figInk(neck) + figInk(torso()) + figInk(face, 1.4) + figInk(leg(p.k, j, p.f, false)) + glute() + cable + steel(p.over, 2.4)
-    + (p.w === 'bar' && p.back ? hold(p.back) + figInk(arm(p.a, b, false)) : figInk(arm(p.a, b, false)) + hold(p.a) + (p.w === 'grip' || p.w === 'dbh' ? fist(p.a, b) : ''));
+  const nearLeg = () => figInk(leg(p.k, j, p.f, false)), nearArm = () => figInk(arm(p.a, b, false)), farArm = () => figInk(arm(A, p.B || b, true), front ? 1.5 : 1.3);
+  if (front) { // front, behind and above: both legs go under the body, so the shorts sit evenly
+    return (p.above ? '' : floor) + (p.art || '') + steel(p.g, 2.8) + pad(p.pad) + (p.cb ? cable : '')
+      + figInk(leg(K, p.J || j, p.F ?? p.f, true)) + nearLeg() + (p.mid || '')
+      + (p.armsUnder ? farArm() + nearArm() + hold(A, true) + hold(p.a) : '') + (p.rear || p.hinge ? '' : figInk(neck)) + (p.rear ? figInk(face, 1.4) : '') + figInk(torso()) + (p.rear ? '' : p.hinge ? '' : figInk(face, 1.4))
+      + (p.cb ? '' : cable) + (p.armsUnder ? '' : farArm() + nearArm() + hold(A, true) + hold(p.a) + (p.w === 'grip' ? fist(p.a, b) : '')) + (p.hinge ? figInk(face, 1.4) : '') + steel(p.over, 2.4) + (p.top || '');
+  }
+  return floor + (p.art || '') + steel(p.g, 2.8) + pad(p.pad)
+    + figInk(leg(K, p.J || j, p.F ?? p.f, true), 1.3) + hold(A, true) + figInk(arm(A, p.B || b, true), 1.3) + figInk(neck) + figInk(torso()) + figInk(face, 1.4) + (p.mid || '') + figInk(leg(p.k, j, p.f, false)) + glute() + cable + steel(p.over, 2.4) + (p.w === 'bar' && p.back ? nearArm() + hold(p.back) : '')
+    + (p.w === 'bar' && p.back ? '' : figInk(arm(p.a, b, false)) + hold(p.a) + (p.w === 'grip' || p.w === 'dbh' ? fist(p.a, b) : '')) + (p.top || '');
 }
 // shared furniture
 const FLAT = 'M22 66V94M58 66V94M16 94H64', RACK = 'M10 95V22', LOWP = 'M96 95V8';
 const stand = o => ({ h: [50, 52], k: [51, 91], K: [47, 91], ...o });
 const two = (base, s, e) => [{ ...base, ...s }, { ...base, ...e }];
+// ----- cardio machines -----
+const tube = (d, w = 3.6) => `<path d="${d}" fill="none" stroke="#2c3239" stroke-width="${w + 1.2}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#59636f" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#aab4c0" stroke-width="${w * 0.24}" stroke-linecap="round" stroke-linejoin="round" transform="translate(-.5 -.6)"/>`;
+const rubberFoot = (x, y = 93.4) => `<rect x="${x - 7}" y="${y - 1.7}" width="14" height="3.4" rx="1.7" fill="#23272d" stroke="#4b535d" stroke-width=".6"/>`;
+const flywheel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#23282e" stroke="#59636f" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * 0.8}" fill="none" stroke="#c9a063" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="${r * 0.62}" fill="#323941"/>${[0, 60, 120].map(a => `<path d="M${x - r * 0.56} ${y}H${x + r * 0.56}" stroke="#1d2126" stroke-width="1.6" transform="rotate(${a} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="${r * 0.2}" fill="#c9a063"/><circle cx="${x}" cy="${y}" r="${r * 0.09}" fill="#f7e6c2"/><path d="M${x - r * 0.72} ${y - r * 0.5}A${r * 0.88} ${r * 0.88} 0 0 1 ${x + r * 0.1} ${y - r * 0.87}" fill="none" stroke="#aab4c0" stroke-width=".8" stroke-linecap="round" opacity=".7"/>`;
+const screen = (x, y, tilt) => `<g transform="translate(${x} ${y}) rotate(${tilt})"><rect x="-1.8" y="-5" width="3.6" height="10" rx="1.2" fill="#1b1f24" stroke="#59636f" stroke-width=".7"/><rect x="-2.3" y="-3.7" width="1.5" height="7.4" rx=".7" fill="#d4ff3a"/></g>`;
+const pedal = (x, y) => `<rect x="${x - 4.6}" y="${y - 1}" width="9.2" height="2.2" rx="1" fill="#1b1f24" stroke="#c9a063" stroke-width=".6"/>`;
+const CRANK = [47, 79.5], crankArm = (y, w) => tube(`M${CRANK[0]} ${CRANK[1]}L${CRANK[0]} ${y}`, w) + pedal(CRANK[0], y + 0.6);
+const bikeArt = far => rubberFoot(26) + rubberFoot(80) + tube('M26 92L80 92', 3) + tube('M40 83L33.5 60', 4) + tube('M66 82L69.5 45', 4)
+  + '<path d="M38 86Q34 76 43 71Q58 66 72 65.5Q87 66 87 79Q87 91 74 91.5L46 90Q40 90 38 86Z" fill="#39424c" stroke="#5f6a76" stroke-width="1"/><path d="M42 74.5Q56 69 71 68.6" fill="none" stroke="#aab4c0" stroke-width=".8" stroke-linecap="round" opacity=".6"/>'
+  + flywheel(73.5, 78.5, 10.2)
+  + '<path d="M22.6 57.4Q23 53.8 29 54.4Q36 56 45 56.2Q47.4 57 45 58.6Q38 59.4 33.6 62Q24.6 63 22.6 57.4Z" fill="#9c5334" stroke="#5a2f1c" stroke-width=".9"/><path d="M25.4 58.6Q33 59.6 42.6 57.5" fill="none" stroke="#d08a62" stroke-width=".7" stroke-dasharray="1.4 1.4" stroke-linecap="round"/>'
+  + tube('M69.5 46L70 41.5Q70.2 38.8 67 38.6L63.6 38.8', 2.8) + '<path d="M69 38.8L63.6 38.9" stroke="#17191c" stroke-width="4" stroke-linecap="round"/>' + screen(75, 36, 24)
+  + crankArm(far, 2.4);
+const bikeMid = near => `<circle cx="${CRANK[0]}" cy="${CRANK[1]}" r="4.6" fill="#23282e" stroke="#c9a063" stroke-width="1"/>` + crankArm(near, 2.8) + `<circle cx="${CRANK[0]}" cy="${CRANK[1]}" r="1.5" fill="#f7e6c2"/>`;
+const rowerArt = seat => rubberFoot(13) + rubberFoot(84) + tube('M13 92V89', 3) + '<rect x="8" y="87.6" width="76" height="3.6" rx="1.8" fill="#59636f" stroke="#2c3239" stroke-width=".8"/><path d="M10 88.6H82" stroke="#aab4c0" stroke-width=".7" stroke-linecap="round"/>'
+  + tube('M84 92V74', 4) + flywheel(86, 72, 11) + tube('M80 62L74 50', 2.4) + screen(73, 47, -14)
+  + '<path d="M73.6 88L80.4 75.4" stroke="#2c3239" stroke-width="4.4" stroke-linecap="round"/><path d="M73.6 88L80.4 75.4" stroke="#59636f" stroke-width="2.8" stroke-linecap="round"/>'
+  + `<path d="M${seat - 7} 84.4Q${seat} 82.6 ${seat + 7} 84.4L${seat + 5.4} 87H${seat - 5.4}Z" fill="#9c5334" stroke="#5a2f1c" stroke-width=".9"/><circle cx="${seat - 3.4}" cy="87.6" r="1.4" fill="#17191c"/><circle cx="${seat + 3.4}" cy="87.6" r="1.4" fill="#17191c"/>`;
+const stepArm = (x, y, w) => tube(`M80 ${y > 80 ? 82 : 76}L${x + 7} ${y + 5.4}`, w) + `<rect x="${x - 6}" y="${y + 3.4}" width="17" height="3" rx="1.2" fill="#23272d" stroke="#c9a063" stroke-width=".7"/>`;
+const stepArt = (x, y) => rubberFoot(38) + rubberFoot(84) + tube('M38 92.4H84', 3) + '<path d="M72 92Q70 70 77 64Q88 62 90 72L91 92Z" fill="#39424c" stroke="#5f6a76" stroke-width="1"/><path d="M75.4 88Q74 72 79 67" fill="none" stroke="#aab4c0" stroke-width=".8" stroke-linecap="round" opacity=".6"/><circle cx="82" cy="79" r="4" fill="#23282e" stroke="#c9a063" stroke-width="1"/>'
+  + tube('M82 66L78 28', 4) + screen(76, 23, 14) + tube('M79.4 40Q66 34 61.5 41.4L60 52', 2.8) + '<path d="M66.6 37.6Q63 38.6 61.4 42.4" fill="none" stroke="#17191c" stroke-width="4" stroke-linecap="round"/>' + stepArm(x, y, 2.4);
+// ----- equipment for the corrected poses -----
+const roller = (x, y) => `<circle cx="${x}" cy="${y}" r="3.3" fill="#9c5334" stroke="#5a2f1c" stroke-width=".9"/><circle cx="${x}" cy="${y}" r="1" fill="#f7e6c2"/>`;
+const pivot = (x, y) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#23282e" stroke="#c9a063" stroke-width="1"/><circle cx="${x}" cy="${y}" r=".9" fill="#f7e6c2"/>`;
+const cushion = (d, w = 5) => `<path d="${d}" fill="none" stroke="#4a2618" stroke-width="${w + 1.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#9c5334" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#c98058" stroke-width=".8" stroke-dasharray="1.4 1.6" stroke-linecap="round"/>`;
+const disc = (x, y, r, ring = '#c23f34') => `<circle cx="${x}" cy="${y}" r="${r}" fill="#17191c" stroke="#8b949f" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="${r * 0.78}" fill="none" stroke="${ring}" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r="${r * 0.22}" fill="#c9a063"/>`;
+const rackArt = safe => rubberFoot(20) + rubberFoot(80) + tube('M20 92V8', 3.4) + tube('M80 92V8', 3.4) + tube('M20 9H80', 3) + tube(`M16 ${safe}H86`, 2.6);
+// leg press: the foot plate slides along rails at 56 degrees; s is how far up it is
+const SL = [0.555, -0.832], sled = (s, low = 10.5) => { const o = [55.6 + SL[0] * s, 41.6 + SL[1] * s], at = d => [o[0] + d * 0.832, o[1] + d * 0.555], a = at(low - 20), b = at(low), c = at(low > 0 ? 0 : low - 4), w = [c[0] + SL[0] * 7 + 5, c[1] + SL[1] * 7 + 3.4], n = v => v.toFixed(1);
+  return rubberFoot(17) + rubberFoot(84) + tube('M17 92H84', 3) + tube('M84 92L82 22', 3.4) + tube('M44 78L82 21', 4) + tube('M30 90V84', 3.4) + cushion('M9.5 59L30 85.4H43', 5) + disc(+n(w[0]), +n(w[1]), 7.4) + tube(`M${n(c[0] + 3)} ${n(c[1] + 2)}L${n(w[0])} ${n(w[1])}`, 2.6)
+    + `<path d="M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}" stroke="#23272d" stroke-width="4" stroke-linecap="round"/><path d="M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}" stroke="#8b949f" stroke-width="1.6" stroke-linecap="round"/>`; };
+const hackArt = d => { const x = 0.342 * d, y = 0.94 * d; // d is how far down the back pad has slid
+  return rubberFoot(22) + rubberFoot(76) + tube('M22 92H78', 3) + tube('M24 92L24 20', 3.4) + tube('M23 8L52 88', 4) + cushion(`M${(27.6 + x).toFixed(1)} ${(24 + y).toFixed(1)}L${(38.2 + x).toFixed(1)} ${(53 + y).toFixed(1)}`, 5) + disc(+(19 + x).toFixed(1), +(27 + y).toFixed(1), 7) + '<path d="M52 91.4L74 83.8" stroke="#23272d" stroke-width="4.4" stroke-linecap="round"/><path d="M52 91.4L74 83.8" stroke="#8b949f" stroke-width="1.6" stroke-linecap="round"/>'; };
+const curlArt = (x, y) => rubberFoot(30) + rubberFoot(74) + tube('M30 92H74', 3) + tube('M36 92V72M68 92V72', 3.4) + cushion('M33 72H79', 5);
+const towerRear = tube('M50 92V2', 5) + rubberFoot(50) + pivot(50, 6);
+const box = (x, y, w, hh) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="1.2" fill="#39424c" stroke="#5f6a76" stroke-width=".9"/><path d="M${x + 1.5} ${y + 1.2}H${x + w - 1.5}" stroke="#c9a063" stroke-width=".8" stroke-linecap="round"/>`;
+const behind = o => ({ front: 1, rear: 1, h: [50, 52], k: [56, 91], K: [44, 91], ...o });
+const mirror = ([x, y]) => [100 - x, y];
+const gymBall = x => `<circle cx="${x}" cy="84" r="11" fill="#3f79a8" stroke="#2a5578" stroke-width="1"/><path d="M${x - 10.4} 81Q${x} 75 ${x + 10.4} 81M${x - 10.4} 87Q${x} 93 ${x + 10.4} 87" fill="none" stroke="#2a5578" stroke-width=".8"/><path d="M${x - 7} 78Q${x - 4} 75 ${x} 74.6" fill="none" stroke="#a9cfee" stroke-width="1.4" stroke-linecap="round"/>`;
+const mat = '<rect x="3" y="24" width="94" height="52" rx="6" fill="#2f4a5e" stroke="#4d7391" stroke-width="1"/><path d="M8 24V76M92 24V76" stroke="#4d7391" stroke-width=".8"/>';
 const POSES = {
-  bench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'bar' }, { a: [33, 34] }, { a: [38, 53] }),
-  dbbench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'db' }, { a: [33, 34] }, { a: [38, 54] }),
+  bench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'bar', art: tube('M26 92V40', 3) + tube('M24 40H29', 2.4) }, { a: [34, 34] }, { a: [43, 51.6] }),
+  dbbench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'db' }, { a: [34, 34] }, { a: [42, 52.4] }),
   incline: two({ h: [52, 72], t: -58, k: [76, 91], K: [72, 91], g: 'M44 82V94M58 80V94M36 94H64', pad: 'M27 60L48 77H60', w: 'db' }, { a: [37, 34] }, { a: [44, 53] }),
   inclinebar: two({ h: [52, 72], t: -58, k: [76, 91], K: [72, 91], g: 'M44 82V94M58 80V94M36 94H64', pad: 'M27 60L48 77H60', w: 'bar' }, { a: [37, 34] }, { a: [43, 52] }),
   machpress: two({ h: [34, 68], t: -6, k: [58, 91], K: [55, 91], g: 'M24 94V34M34 78V94', pad: 'M24 40L27 72M28 77H42', w: 'grip' }, { a: [45, 49], over: 'M45 49V30L24 26' }, { a: [57, 46], over: 'M57 46V28L24 24' }),
-  pushup: two({ t: 76, n: -8, f: 78, w: '' }, { h: [42, 74], a: [68, 93], k: [6, 89], K: [5, 89] }, { h: [43, 84], a: [68, 93], k: [6, 89], K: [5, 89], b: -1 }),
-  pike: two({ f: 70 }, { h: [42, 46], t: 128, a: [77, 92], k: [18, 88], K: [16, 88], b: -1, n: 18 }, { h: [42, 52], t: 128, a: [74, 93], k: [18, 88], K: [16, 88], n: -6 }),
+  pushup: two({ t: 76, n: -8, f: 78, w: '', a: [68, 92.6], view: [-3, 45, 100, 53] }, { h: [42, 74], k: [6, 88.4], K: [5, 88.4] }, { h: [43.4, 82.4], t: 83, k: [5, 88.4], K: [4, 88.4] }),
+  diamond: two({ t: 76, n: -8, f: 78, w: '', a: [60, 92.6], view: [-3, 45, 100, 53] }, { h: [42, 74], k: [6, 88.4], K: [5, 88.4] }, { h: [43.4, 82.4], t: 83, k: [5, 88.4], K: [4, 88.4] }),
+  pike: two({ f: 70, k: [28, 86], K: [26.6, 86], a: [70, 92], w: '' }, { h: [46, 52], t: 128, n: 18 }, { h: [50, 59], t: 131, n: -6 }),
   ohp: two({ h: [44, 70], t: -4, k: [64, 91], K: [61, 91], g: 'M44 80V94M34 94H56', pad: 'M34 46L36 76H50', w: 'db' }, { a: [51, 40] }, { a: [45, 18] }),
   ohpmach: two({ h: [44, 70], t: -4, k: [64, 91], K: [61, 91], g: 'M44 80V94M34 94H56M22 94V14', pad: 'M34 46L36 76H50', w: 'grip' }, { a: [51, 40], over: 'M51 40H64V24L22 20' }, { a: [48, 19], over: 'M48 19H62V10L22 14' }),
   landmine: two({ h: [40, 66], t: 8, k: [22, 91], K: [60, 91], f: 60, F: 0, w: 'grip' }, { a: [54, 44], A: [47, 62], over: 'M54 44L94 93' }, { a: [66, 28], A: [47, 62], over: 'M66 28L94 93' }),
-  pulldown: two({ h: [48, 72], t: -8, k: [66, 91], K: [63, 91], g: 'M48 82V94M38 94H58M82 95V4H50', pad: 'M40 79H56', over: 'M62 66H72V94', c: [50, 4], w: 'grip' }, { a: [49, 21] }, { a: [52, 41], t: -14 }),
+  pulldown: two({ h: [48, 72], t: -8, k: [66, 91], K: [63, 91], g: 'M48 82V94M38 94H58M82 95V4H50', pad: 'M40 79H56', over: 'M62 66H72V94', c: [50, 4], w: 'grip' }, { a: [49, 21] }, { a: [52, 47.6], t: -14 }),
   pullup: two({ floor: false, g: 'M30 6H70M34 6V2M66 6V2', w: '' }, { h: [50, 57], a: [51, 7], k: [35, 87], K: [33, 86], f: 60 }, { h: [48, 38], t: -4, a: [51, 7], k: [36, 70], K: [34, 69], f: 60 }),
   apullup: two({ g: 'M30 6H70M78 95V6H70', pad: 'M40 81H56', w: '' }, { h: [50, 58], a: [51, 7], k: [31, 78], K: [30, 77], f: 80 }, { h: [48, 38], t: -4, a: [51, 7], k: [29, 57], K: [28, 56], f: 80, pad: 'M38 61H54' }),
   row: two({ h: [34, 73], k: [66, 78], K: [65, 77], f: -70, g: 'M34 83V94M20 94H92V60', pad: 'M24 82H44', c: [92, 64], w: 'grip', over: 'M72 66V90' }, { t: 14, a: [65, 58] }, { t: -4, a: [44, 62] }),
   csrow: two({ h: [40, 72], t: 42, k: [22, 91], K: [20, 91], g: 'M56 74L52 94M40 94H66', pad: 'M48 75L66 55', w: 'db' }, { a: [60, 80] }, { a: [48, 62] }),
   dbrow: two({ h: [36, 54], t: 78, n: -14, k: [30, 91], K: [24, 69], F: 80, J: 1, A: [62, 70], g: 'M26 76V94M64 76V94', pad: 'M18 75H72', w: 'db', near: 1 }, { a: [60, 75] }, { a: [46, 54] }),
   bodyrow: two({ g: 'M84 95V4', f: -30, w: '' }, { h: [44, 62], t: -32, a: [56, 34], k: [76, 90], K: [75, 90], over: 'M56 34L84 26' }, { h: [54, 57], t: -20, a: [58, 41], k: [76, 90], K: [75, 90], over: 'M58 41L84 26' }),
-  prone: two({ h: [42, 88], t: 88, n: -10, k: [4, 91], K: [4, 91], f: 170, w: '' }, { a: [92, 91] }, { a: [74, 81], b: 1, t: 80 }),
-  proneY: two({ h: [42, 88], t: 88, n: -10, k: [4, 91], K: [4, 91], f: 170, w: '' }, { a: [93, 91] }, { a: [92, 74], t: 82 }),
-  lateral: two(stand({ front: 1, k: [56, 91], K: [44, 91], w: 'db' }), { a: [62, 52.5], A: [38, 52.5], b: 1, B: -1 }, { a: [83, 28], A: [17, 28], b: -1, B: 1 }),
-  cablelat: two(stand({ front: 1, k: [56, 91], K: [44, 91], A: [38, 52.5], B: -1, g: 'M5 95V8', c: [5, 90], w: 'grip' }), { a: [52, 52], b: 1 }, { a: [83, 28], b: -1 }),
-  machlat: two(stand({ front: 1, k: [56, 91], K: [44, 91], w: '' }), { a: [62, 52.5], A: [38, 52.5], b: 1, B: -1, over: 'M69 36L67 45M31 36L33 45' }, { a: [82, 30], A: [18, 30], b: -1, B: 1, over: 'M66 24H78M34 24H22' }),
+  prone: two({ front: 1, rear: 1, above: 1, h: [50, 52], k: [56, 91], K: [44, 91], w: '', view: [0, 18, 100, 64], turn: 'translate(-3 7) scale(.86) rotate(90 50 50)' }, { a: [68, 3], A: [32, 3], b: 1, B: -1, art: `<g transform="rotate(-90 50 50) scale(1.163) translate(3 -7)">${mat}</g>` }, { a: [70, 21], A: [30, 21], b: -1, B: 1, art: `<g transform="rotate(-90 50 50) scale(1.163) translate(3 -7)">${mat}</g>` }),
+  proneY: [{ front: 1, rear: 1, above: 1, h: [50, 52], k: [56, 91], K: [44, 91], w: '', view: [0, 18, 100, 64], turn: 'translate(-3 7) scale(.86) rotate(90 50 50)', a: [73, 6], A: [27, 6], b: 1, B: -1, art: `<g transform="rotate(-90 50 50) scale(1.163) translate(3 -7)">${mat}</g>` }, { h: [42, 87], t: 85, n: -12, k: [4, 90], K: [4, 90], f: 170, w: '', view: [-4, 32, 104, 66.5], a: [93, 74] }],
+  lateral: two(stand({ front: 1, k: [56, 91], K: [44, 91], w: 'db' }), { a: [64.4, 53], A: [35.6, 53], b: 1, B: -1 }, { a: [86, 29], A: [14, 29], b: 1, B: -1 }),
+  cablelat: two(stand({ front: 1, k: [56, 91], K: [44, 91], A: [36, 53], B: -1, art: rubberFoot(8) + tube('M8 92V8', 4), c: [10, 86], cb: 1, w: 'grip' }), { a: [64, 53], b: 1 }, { a: [86, 29], b: 1 }),
+  machlat: two(stand({ front: 1, k: [56, 91], K: [44, 91], w: '' }), { a: [64.4, 53], A: [35.6, 53], b: 1, B: -1, art: rubberFoot(50) + tube('M50 92V12H50', 5) + tube('M34 20H66', 3), top: tube('M66 20L70.4 42M34 20L29.6 42', 2.4) + cushion('M69.8 38L70.8 45', 3.6) + cushion('M30.2 38L29.2 45', 3.6) + pivot(66, 20) + pivot(34, 20) }, { a: [86, 29], A: [14, 29], b: 1, B: -1, art: rubberFoot(50) + tube('M50 92V12', 5) + tube('M34 20H66', 3), top: tube('M66 20L80 22M34 20L20 22', 2.4) + cushion('M75 22.4H83', 3.6) + cushion('M17 22.4H25', 3.6) + pivot(66, 20) + pivot(34, 20) }),
   door: two({ g: 'M76 95V4', w: '' }, { h: [56, 57], t: -15, a: [74, 38], k: [73, 90], K: [71, 90] }, { h: [62, 54], t: -6, a: [74, 38], k: [73, 90], K: [71, 90] }),
   bagcurl: two(stand({ w: 'bag' }), { a: [53, 51] }, { a: [61, 30] }),
   machthrust: two({ g: 'M14 74V94M30 74V94', pad: 'M10 71H32', w: '' }, { h: [46, 82], t: -58, n: 30, a: [45, 72], k: [70, 91], K: [68, 91], over: 'M44 75L54 79' }, { h: [51, 65], t: -88, n: 34, a: [46, 58], k: [70, 91], K: [68, 91], over: 'M46 58H58' }),
-  facepull: two(stand({ g: LOWP, c: [96, 18], k: [55, 91], K: [42, 91], w: 'grip' }), { a: [75, 22] }, { a: [58, 14], b: 1 }),
-  pecdeck: two({ h: [42, 70], t: 4, k: [58, 91], K: [55, 91], g: 'M42 80V94M32 94H54', pad: 'M53 44V64M34 77H50', w: 'grip' }, { a: [70, 44] }, { a: [28, 45], b: 1 }),
-  rearfly: two({ h: [38, 54], t: 66, n: -14, k: [42, 91], K: [38, 91], w: 'db' }, { a: [62, 68] }, { a: [47, 28], b: 1 }),
+  facepull: two(behind({ w: 'grip' }), { al: 0.62, a: [56, 14], A: [44, 14], b: -1, B: 1, armsUnder: 1, art: towerRear + tube('M50 6L56 14M50 6L44 14', 1.2) }, { a: [63, 15], A: [37, 15], b: -1, B: 1, art: towerRear + tube('M50 6L63 15M50 6L37 15', 1.2) }),
+  pecdeck: two(behind({ h: [50, 64], th: 0.35, k: [59, 90], K: [41, 90], w: 'grip', mid: cushion('M42 72H58', 5) + tube('M50 76V92', 4) }), { al: 0.6, a: [57, 26.6], A: [43, 26.6], b: -1, B: 1, armsUnder: 1, art: rubberFoot(50) + tube('M50 92V12', 5) + tube('M50 12L57 26M50 12L43 26', 2.4) + pivot(50, 12) }, { a: [86, 40], A: [14, 40], b: 1, B: -1, art: rubberFoot(50) + tube('M50 92V12', 5) + tube('M50 12L84 22L86 36M50 12L16 22L14 36', 2.4) + pivot(50, 12) }),
+  rearfly: two({ front: 1, hinge: 1, tl: 0.2, h: [50, 51], k: [57, 89.6], K: [43, 89.6], w: 'db', view: [0, 28, 100, 69] }, { a: [56.4, 70], A: [43.6, 70], b: 1, B: -1 }, { a: [85.4, 44], A: [14.6, 44], b: 1, B: -1 }),
   curl: two(stand({ w: 'db' }), { a: [53, 51] }, { a: [61, 30] }),
   cablecurl: two(stand({ w: 'grip', g: LOWP, c: [96, 91] }), { a: [56, 50] }, { a: [61, 30] }),
   hammer: two(stand({ w: 'dbh' }), { a: [53, 51], wr: 0 }, { a: [61, 30], wr: -70 }),
@@ -3473,27 +3552,28 @@ const POSES = {
   overhead: two(stand({ w: 'db' }), { a: [41, 11], b: -1 }, { a: [51, 0.5] }),
   cableoh: two({ h: [46, 52], t: 24, k: [62, 88], K: [32, 91], g: 'M6 95V8', c: [6, 24], w: 'grip' }, { a: [48, 16], b: -1 }, { a: [79, 14] }),
   dips: two({ h: [44, 68], t: 4, k: [62, 91], K: [59, 91], g: 'M44 80V94M34 94H56M26 94V36', pad: 'M34 44V72M36 77H50', w: 'grip' }, { a: [53, 53] }, { a: [52, 67] }),
-  squat: two({ g: RACK, w: 'bar' }, { h: [50, 52], t: 4, a: [48, 26], back: [48, 25], k: [51, 91], K: [48, 91] }, { h: [36, 73], t: 34, n: -20, a: [47, 51], back: [47, 51], k: [51, 91], K: [48, 91] }),
+  squat: two({ w: 'bar', b: 1 }, { h: [50, 52], t: 4, a: [47.6, 26.4], back: [47.4, 26], k: [51, 91], K: [48, 91], art: rackArt(66) }, { h: [36, 73], t: 34, n: -20, a: [46.4, 51.4], back: [46, 51], k: [51, 91], K: [48, 91], art: rackArt(66) }),
   goblet: two({ w: 'db' }, { h: [50, 52], t: 2, a: [58, 33], k: [51, 91], K: [48, 91] }, { h: [36, 74], t: 24, n: -14, a: [54, 56], k: [51, 91], K: [48, 91] }),
+  gobletheel: two({ w: 'db', f: 14, art: box(43, 91.8, 9, 3.6) }, { h: [50, 51], t: 2, a: [58, 32], k: [51, 88.6], K: [49, 88.6] }, { h: [38, 72], t: 18, n: -10, a: [55, 53], k: [51, 88.6], K: [49, 88.6] }),
   bwsquat: two({ w: '' }, { h: [50, 52], a: [76, 28], k: [51, 91], K: [48, 91] }, { h: [36, 74], t: 28, n: -16, a: [74, 50], k: [51, 91], K: [48, 91] }),
-  hack: two({ g: 'M12 92L44 10M46 95L74 85', f: -19, w: '' }, { h: [46, 50], t: -20, a: [42, 31], k: [57, 87], K: [56, 87], pad: 'M30 22L41 53' }, { h: [37, 71], t: -20, a: [33, 52], k: [57, 87], K: [56, 87], pad: 'M21 43L32 74' }),
+  hack: two({ t: -20, f: -19, w: 'grip', b: -1 }, { h: [46, 50], a: [45.6, 27], k: [60, 85], K: [58.8, 85.4], art: hackArt(0) }, { h: [53, 69.2], a: [52.6, 46.2], k: [60, 85], K: [58.8, 85.4], art: hackArt(20.4) }),
   wallsit: two({ g: 'M22 95V10', h: [30, 71], t: 0, k: [50, 91], K: [48, 91], a: [42, 68] }, {}, {}),
   rdl: two({ w: 'bar' }, { h: [50, 52], a: [54, 52], k: [51, 91], K: [48, 91] }, { h: [38, 55], t: 72, n: -10, a: [58, 72], k: [50, 91], K: [47, 91] }),
   dbrdl: two({ w: 'db' }, { h: [50, 52], a: [54, 51], k: [51, 91], K: [48, 91] }, { h: [38, 55], t: 72, n: -10, a: [58, 72], k: [50, 91], K: [47, 91] }),
   slrdl: two({ w: '' }, { h: [50, 52], a: [54, 51], k: [51, 91], K: [44, 88] }, { h: [44, 53], t: 80, n: -10, a: [66, 73], k: [47, 91], K: [7, 56], F: 110 }),
   backext: two({ g: 'M46 72V94M22 94H60M20 86V94', pad: 'M44 66L52 58', k: [18, 84], K: [17, 83], f: 40, w: '' }, { h: [46, 58], t: 130, a: [66, 65], b: 1 }, { h: [46, 58], t: 46, a: [60, 47], b: 1 }),
-  legext: two({ h: [36, 62], t: -12, a: [40, 65], g: 'M36 72V94M24 94H62M57 70V94', pad: 'M24 38L30 68H52', w: '' }, { k: [54, 81], K: [54, 81], over: 'M57 78L61 78' }, { k: [74, 60], K: [73, 60], f: -70, over: 'M74 55L78 55' }),
-  legcurl: two({ h: [46, 62], t: 92, n: -8, a: [78, 76], g: 'M36 72V94M70 72V94M28 94H78', pad: 'M30 69H76', j: -1, w: '' }, { k: [8, 64], K: [8, 64], f: 100 }, { k: [24, 43], K: [23, 43], f: 220 }),
+  legext: two({ h: [36, 62], t: -12, a: [40, 65], g: 'M36 72V94M24 94H62', pad: 'M24 38L30 68H52', w: '' }, { k: [54, 81], K: [54, 81], top: tube('M54 68L58.6 75', 2.4) + pivot(54, 68) + roller(59.4, 75.6) }, { k: [74, 60], K: [73, 60], f: -70, top: tube('M54 68L68.4 56.6', 2.4) + pivot(54, 68) + roller(68.8, 55.4) }),
+  legcurl: two({ h: [46, 62], t: 92, n: -8, a: [78, 80], b: 1, w: '', view: [-3, 36, 104, 62] }, { k: [7.2, 62.4], K: [7.2, 61.4], f: 100, art: curlArt(), top: tube('M27 70L10.6 55.8', 2.4) + pivot(27, 70) + roller(10.4, 56) }, { k: [31, 43.4], K: [30, 43.4], f: 192, art: curlArt(), top: tube('M27 70L36 45', 2.4) + pivot(27, 70) + roller(36.2, 44.6) }),
   seatcurl: two({ h: [34, 62], t: -12, a: [40, 60], g: 'M34 72V94M22 94H60', pad: 'M22 38L28 68H50', w: '' }, { k: [72, 62], K: [71, 62], f: -70, over: 'M70 67H74' }, { k: [50, 81], K: [49, 81], f: 0, over: 'M44 80H46' }),
-  ballcurl: two({ w: '' }, { h: [42, 78], t: -108, a: [42, 91], k: [79, 71], K: [78, 71], f: -80, over: 'M67 84a11 11 0 1 0 22 0a11 11 0 1 0 -22 0' }, { h: [45, 71], k: [61, 70], K: [60, 70], f: -20, t: -122, a: [47, 91], over: 'M50 84a11 11 0 1 0 22 0a11 11 0 1 0 -22 0' }),
-  slidecurl: two({ w: '' }, { h: [42, 84], t: -98, a: [41, 91], k: [80, 90], K: [79, 90], f: -50 }, { h: [45, 72], t: -122, a: [47, 91], k: [58, 91], K: [57, 91], f: -10 }),
-  calf: two({ g: 'M48 92H66', a: [66, 36], w: '', over: 'M68 95V22' }, { h: [50, 51], k: [50, 90], K: [48, 90], f: 12 }, { h: [51, 45], k: [51, 84], K: [49, 84], f: 42 }),
-  seatcalf: two({ h: [34, 66], t: 2, a: [50, 60], g: 'M34 76V94M22 94H44M54 93H66', pad: 'M26 73H42', w: '' }, { k: [55, 88], K: [54, 88], f: 14, over: 'M46 61H58' }, { k: [56, 83], K: [55, 83], f: 44, over: 'M46 57H58' }),
+  ballcurl: two({ w: '', view: [-4, 40, 104, 58] }, { h: [42, 78], t: -108, a: [42, 91], k: [79, 71], K: [78, 71], f: -80, art: gymBall(78) }, { h: [45, 71], k: [61, 70], K: [60, 70], f: -20, t: -122, a: [47, 91], art: gymBall(61) }),
+  slidecurl: two({ w: '', view: [-4, 44, 104, 54] }, { h: [42, 77], t: -104, a: [41, 91], k: [78.6, 90], K: [77.6, 90], f: -50 }, { h: [45, 71], t: -122, a: [47, 91], k: [58, 91], K: [57, 91], f: -10 }),
+  calf: two({ a: [68, 36], w: '', art: box(52, 91.6, 18, 3.8) + tube('M69 91V24', 3) }, { h: [50, 52.4], k: [50, 90.8], K: [48.6, 90.8], f: -16 }, { h: [52, 46.4], k: [52, 85], K: [50.6, 85], f: 36 }),
+  seatcalf: two({ h: [34, 66], t: 2, a: [50, 60], g: 'M34 76V94M22 94H44', pad: 'M26 73H42', w: '' }, { k: [53, 90.6], K: [52, 90.6], f: -14, art: box(56, 91.4, 14, 4) + rubberFoot(80) + tube('M80 92V60', 3.4), top: tube('M57 58.6L80 61', 2.6) + disc(71, 57, 5.6) + cushion('M47 59.4H57', 4.4) + pivot(80, 61) }, { k: [55, 84.8], K: [54, 84.8], f: 34, art: box(56, 91.4, 14, 4) + rubberFoot(80) + tube('M80 92V60', 3.4), top: tube('M58 54L80 61', 2.6) + disc(71.4, 54.6, 5.6) + cushion('M48.6 54.4H58', 4.4) + pivot(80, 61) }),
   slcalf: two({ g: 'M80 95V8', a: [78, 40], w: '', K: [40, 78], F: 60 }, { h: [54, 52], k: [54, 91], }, { h: [55, 46], k: [55, 85], f: 42, K: [41, 72] }),
-  legpress: two({ h: [34, 78], t: -48, a: [39, 82], g: 'M10 94H50M52 94L92 34', pad: 'M9 60L30 84H42', f: -45, w: '' }, { k: [61, 51], K: [60, 50], over: 'M56 40L76 60' }, { k: [49, 61], K: [48, 60], over: 'M44 49L64 69' }),
-  lpcalf: two({ h: [34, 78], t: -48, a: [39, 82], g: 'M10 94H50M52 94L92 34', pad: 'M9 60L30 84H42', w: '' }, { k: [59, 52], K: [58, 51], f: -72, over: 'M55 41L75 61' }, { k: [59, 52], K: [58, 51], f: -20, over: 'M58 38L78 58' }),
+  legpress: two({ h: [34, 78], t: -48, a: [41, 86], f: -146, w: '', view: [-1, 12, 100, 86] }, { k: [55, 47], K: [54, 46.4], art: sled(0) }, { k: [45, 62], K: [44, 61.4], art: sled(-18) }),
+  lpcalf: two({ h: [34, 78], t: -48, a: [41, 86], w: '', view: [-1, 12, 100, 86] }, { k: [54.6, 47.6], K: [53.6, 47], f: -166, art: sled(-3, -2.6) }, { k: [54.6, 47.6], K: [53.6, 47], f: -116, art: sled(2.4, 1.2) }),
   thrust: two({ g: 'M14 74V94M30 74V94', pad: 'M10 71H32', w: 'bar' }, { h: [46, 82], t: -58, n: 30, a: [47, 74], k: [70, 91], K: [68, 91] }, { h: [51, 65], t: -88, n: 34, a: [50, 57], k: [70, 91], K: [68, 91] }),
-  slbridge: two({ w: '' }, { h: [48, 87], t: -92, a: [47, 91], k: [68, 91], K: [82, 72], F: -50 }, { h: [48, 74], t: -118, a: [50, 91], k: [68, 91], K: [82, 58], F: -50 }),
+  slbridge: two({ w: '', view: [-4, 40, 104, 58] }, { h: [48, 87], t: -92, a: [47, 91], k: [68, 91], K: [82, 72], F: -50 }, { h: [48, 74], t: -118, a: [50, 91], k: [68, 91], K: [82, 58], F: -50 }),
   pullthrough: two({ g: 'M5 95V8', c: [5, 88], w: 'grip' }, { h: [42, 55], t: 66, n: -10, a: [46, 67], k: [54, 91], K: [51, 91] }, { h: [54, 52], t: 0, a: [58, 53], k: [55, 91], K: [52, 91] }),
   split: two({ g: 'M12 72V94M26 72V94', pad: 'M9 70H28', K: [21, 64], F: 130, w: '' }, { h: [48, 54], t: 6, a: [51, 55], k: [58, 91] }, { h: [45, 70], t: 14, a: [54, 71], k: [60, 91] }),
   stepup: two({ g: 'M56 80H88V94H56Z', w: '' }, { h: [46, 55], t: 14, a: [54, 56], k: [66, 77], K: [44, 91] }, { h: [66, 39], t: 0, a: [68, 39], k: [68, 77], K: [57, 73], F: 30 }),
@@ -3504,23 +3584,23 @@ const POSES = {
   legraise: two({ h: [48, 87], t: -91, a: [47, 91], w: '' }, { k: [86, 83], K: [86, 83], f: -60 }, { k: [60, 51], K: [59, 51], f: -100 }),
   crunch: two({ g: LOWP + 'H66', c: [66, 8], w: 'grip', k: [18, 92], K: [17, 92], f: 150, h: [37, 73] }, { t: 6, a: [51, 33] }, { t: 74, n: 34, a: [70, 66] }),
   machcrunch: two({ h: [38, 70], k: [60, 91], K: [57, 91], g: 'M38 80V94M28 94H50M20 94V30', pad: 'M28 44L30 76H46', w: 'grip' }, { t: -6, a: [44, 34], over: 'M44 34L46 22L20 26' }, { t: 34, n: 16, a: [62, 50], over: 'M62 50L62 36L20 26' }),
-  situp: two({ k: [72, 91], K: [70, 91], h: [46, 88], w: 'db', near: 1 }, { t: -88, a: [32, 79] }, { t: -8, a: [53, 70] }),
-  deadbug: two({ h: [48, 88], t: -90, w: '' }, { a: [24, 62], A: [22, 62], k: [66, 69], K: [65, 69], f: -30 }, { a: [24, 62], A: [-2, 80], k: [85, 84], K: [65, 69], f: -40, F: -30 }),
-  rower: two({ g: 'M10 90H92M84 90V62', pad: '', c: [84, 68], w: 'grip', f: -40 }, { h: [46, 78], t: 22, a: [74, 66], k: [72, 82], K: [71, 82], pad: 'M40 86H52' }, { h: [34, 78], t: -20, a: [38, 63], k: [72, 82], K: [71, 82], pad: 'M28 86H40' }),
-  stepper: two({ g: 'M74 95V30L66 28', a: [66, 40], t: 6, w: '' }, { h: [46, 46], k: [48, 84], K: [54, 70], over: 'M44 88H60' }, { h: [46, 46], k: [54, 70], K: [48, 84], over: 'M50 74H64' }),
-  bike: two({ g: 'M30 62L50 80L72 80L74 40M50 80L40 92M72 80L78 92M42 80a8 8 0 1 0 16 0a8 8 0 1 0 -16 0', pad: 'M24 59H36', h: [32, 53], t: 26, n: -10, a: [70, 42], w: '' }, { k: [52, 88], K: [48, 72] }, { k: [48, 72], K: [52, 88] }),
+  situp: two({ k: [72, 91], K: [70, 91], h: [46, 88], w: 'plate', near: 1 }, { t: -88, a: [32, 79] }, { t: -8, a: [53, 68] }),
+  deadbug: two({ view: [-10, 42, 110, 56], h: [48, 88], t: -90, w: '' }, { a: [24, 62], A: [22, 62], k: [66, 69], K: [65, 69], f: -30 }, { a: [24, 62], A: [-2, 80], k: [85, 84], K: [65, 69], f: -40, F: -30 }),
+  rower: two({ c: [80, 70], w: 'grip', f: -40 }, { h: [46, 78], t: 22, a: [74, 66], k: [72, 82], K: [71, 82], art: rowerArt(45) }, { h: [34, 78], t: -20, a: [38, 63], k: [72, 82], K: [71, 82], art: rowerArt(33) }),
+  stepper: two({ a: [64, 39], t: 6, w: '' }, { h: [46, 46], k: [48, 84], K: [54, 70], art: stepArt(54, 70), mid: stepArm(48, 84, 2.8) }, { h: [46, 46], k: [54, 70], K: [48, 84], art: stepArt(48, 84), mid: stepArm(54, 70, 2.8) }),
+  bike: two({ h: [34, 49.5], t: 25, n: -10, a: [65.5, 38.6], w: '' }, { k: [45, 84.4], K: [45, 67.4], f: 8, F: 0, art: bikeArt(71), mid: bikeMid(88) }, { k: [45, 67.4], K: [45, 84.4], f: 0, F: 8, art: bikeArt(88), mid: bikeMid(71) }),
   walk: two({ t: 4, h: [50, 53], w: '' }, { a: [60, 48], A: [40, 49], k: [38, 88], K: [66, 90], f: 35, F: -15 }, { a: [40, 49], A: [60, 48], k: [66, 90], K: [38, 88], f: -15, F: 35 })
 };
 // which picture each exercise uses
 const POSE_OF = {};
 Object.entries({
   bench: 'Barbell Bench Press|Smith Machine Press', dbbench: 'DB Bench Press', incline: 'Incline DB Press', inclinebar: 'Incline Smith Press', machpress: 'Machine Chest Press',
-  pushup: 'Push-ups|Diamond Push-ups', pike: 'Pike Push-ups', ohp: 'DB Shoulder Press', ohpmach: 'Machine Shoulder Press', landmine: 'Landmine Press',
+  pushup: 'Push-ups', diamond: 'Diamond Push-ups', pike: 'Pike Push-ups', ohp: 'DB Shoulder Press', ohpmach: 'Machine Shoulder Press', landmine: 'Landmine Press',
   pulldown: 'Lat Pulldown|Neutral-grip Pulldown', pullup: 'Pull-ups', apullup: 'Assisted Pull-ups', row: 'Seated Row', csrow: 'Chest-supported Row', dbrow: 'Single-arm DB Row',
   bodyrow: 'TRX Aussie Rows', door: 'Doorframe Rows', prone: 'Prone W Pulls', proneY: 'Prone Y Raises', lateral: 'DB Lateral Raise|Water Bottle Lateral Raise', cablelat: 'Cable Lateral Raise', machlat: 'Machine Lateral Raise',
   facepull: 'Face Pulls', pecdeck: 'Reverse Pec Deck', rearfly: 'DB Rear Delt Fly', curl: 'Standing DB Curls', bagcurl: 'Backpack Curls|Backpack Hammer Curls', cablecurl: 'Cable Curls|Rope Hammer Curls',
   hammer: 'Hammer Curls|Cross-body Hammer Curls', inclinecurl: 'Incline DB Curls', pushdown: 'Cable Pushdowns', overhead: 'Overhead Tricep Extension', cableoh: 'Cable Overhead Extension', dips: 'Machine Dips',
-  squat: 'Barbell Squats|Smith Machine Squats', goblet: 'Goblet Squats|Heel-elevated Goblet Squat', bwsquat: 'Bodyweight Squats', hack: 'Hack Squat', wallsit: 'Wall Sit',
+  squat: 'Barbell Squats|Smith Machine Squats', goblet: 'Goblet Squats', gobletheel: 'Heel-elevated Goblet Squat', bwsquat: 'Bodyweight Squats', hack: 'Hack Squat', wallsit: 'Wall Sit',
   rdl: 'Romanian Deadlift', dbrdl: 'DB Romanian Deadlift', slrdl: 'Single-leg RDL', backext: 'Back Extension', legext: 'Leg Extension|Single-leg Extension',
   legcurl: 'Leg Curl', seatcurl: 'Seated Leg Curl', ballcurl: 'Swiss Ball Leg Curl', slidecurl: 'Sliding Leg Curl', calf: 'Calf Raise', seatcalf: 'Seated Calf Raise', slcalf: 'Single-leg Calf Raise', lpcalf: 'Leg Press Calf Raise',
   legpress: 'Leg Press', thrust: 'Hip Thrusts', machthrust: 'Machine Hip Thrust', slbridge: 'Single-leg Glute Bridge', pullthrough: 'Cable Pull-through', split: 'Bulgarian Split Squats', stepup: 'Step-ups', lunge: 'Reverse Lunges',
@@ -3546,10 +3626,11 @@ Object.entries({
   'shoulders|': 'lateral cablelat machlat',
   'back|biceps shoulders': 'pulldown pullup apullup row csrow dbrow bodyrow door',
   'shoulders back|': 'prone proneY facepull pecdeck rearfly',
+  'triceps|chest shoulders ': 'diamond',
   'biceps|forearms': 'curl bagcurl cablecurl hammer inclinecurl',
   'triceps|': 'pushdown overhead cableoh',
   'triceps|chest shoulders': 'dips',
-  'quads glutes|hamstrings': 'squat goblet bwsquat hack legpress split stepup lunge',
+  'quads glutes|hamstrings': 'squat gobletheel goblet bwsquat hack legpress split stepup lunge',
   'quads|glutes': 'wallsit',
   'quads|': 'legext',
   'hamstrings glutes|lowback': 'rdl dbrdl slrdl backext',
@@ -3568,8 +3649,8 @@ function exercisePicture(name) {
   const key = POSE_OF[name];
   if (!key) return '';
   const p = POSES[key], still = key === 'wallsit', w = WORKS[key], fit = FIG_OUTFITS[activeWorkout] || FIG_OUTFITS.upperA, kit = [fit.panel || fit.top[0]];
-  const y = Math.max(-9, Math.min(45, Math.floor(figTop(p)) - 4)), tall = (p[0].floor === false ? 103 : 98) - y, wide = still ? 104 : 216;
-  const one = (pose, x) => `<rect x="${x}" width="104" height="${tall}" rx="7" fill="#24262b"/><rect x="${x}" width="104" height="${tall}" rx="7" fill="${kit[0]}" opacity=".13"/><circle cx="${x + 52}" cy="${tall * 0.52}" r="${Math.min(40, tall * 0.42)}" fill="${kit[0]}" opacity=".15"/><svg x="${x + 2}" width="100" height="${tall}" viewBox="0 ${y} 100 ${tall}">${figPose(pose, w, fit)}</svg>`;
+  const view = p[0].view, y = Math.max(-9, Math.min(45, Math.floor(figTop(p)) - 4)), tall = view ? 100 * view[3] / view[2] : (p[0].floor === false ? 103 : 98) - y, wide = still ? 104 : 216;
+  const one = (pose, x) => `<rect x="${x}" width="104" height="${tall}" rx="7" fill="#24262b"/><rect x="${x}" width="104" height="${tall}" rx="7" fill="${kit[0]}" opacity=".13"/><circle cx="${x + 52}" cy="${tall * 0.52}" r="${Math.min(40, tall * 0.42)}" fill="${kit[0]}" opacity=".15"/><svg x="${x + 2}" width="100" height="${tall}" viewBox="${view ? (pose.view || view).join(' ') : `0 ${y} 100 ${tall}`}">${pose.turn ? `<g transform="${pose.turn}">${figPose(pose, w, fit)}</g>` : figPose(pose, w, fit)}</svg>`;
   const say = list => list.map(m => MUSCLE_WORDS[m] || m).join(', ');
   return `<svg class="ex-pic" viewBox="0 0 ${wide} ${tall}" role="img" aria-label="${escapeHtml(name)}: ${still ? 'position to hold' : 'start and finish positions'}">${one(p[0], 0)}${still ? '' : `${one(p[1], 112)}<circle cx="108" cy="${tall / 2}" r="6.5" fill="#131416" stroke="#c9a063" stroke-width=".8"/><path d="M105.3 ${tall / 2}h5m-2.2 -2.2l2.2 2.2l-2.2 2.2" fill="none" stroke="#f7e6c2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>`}</svg>
     <div class="ex-works"><span><i style="background:${HOT}"></i>Main: ${say(w.main)}</span>${w.also.length ? `<span><i style="background:${WARM}"></i>Also: ${say(w.also)}</span>` : ''}</div>`;
@@ -4371,7 +4452,7 @@ function switchTab(tab) {
     document.getElementById(`page-${tab}`).classList.add('active');
     document.getElementById('headerTitle').textContent = tab.charAt(0).toUpperCase() + tab.slice(1);
     document.querySelector('.tab-nav').style.setProperty('--tab-idx', tabIndex);
-    if (tab === 'home') { renderQuickStart(); renderPlan(); renderCheckin(); }
+    if (tab === 'home') { foldOpen = null; renderQuickStart(); renderPlan(); renderCheckin(); }
     if (tab === 'workout') {
       renderWorkout();
       bindDatePicker();
@@ -5804,6 +5885,7 @@ function renderPlan() {
     }).join('')}</div>
     ${(m => day >= 1 && day <= PLAN.days && !markDone(m.at) && day <= m.at.day + 7 ? `<button class="up-next" onclick="switchTab('progress');setTimeout(()=>document.getElementById('transBlock').scrollIntoView({block:'center'}),400)"><span>${m.at.label} photos and tape measure</span><span>→</span></button>` : '')(markNow())}
     ${key ? `<button class="up-next" onclick="openWorkout('${key}')"><span>${line}</span><span>→</span></button>` : `<div class="up-next">${line}</div>`}
+    <button class="skip-btn" onclick="skipToWorkouts()">All workouts <span aria-hidden="true">↓</span></button>
     <div class="plan-foot"><span>${restDay ? 'Rest day. Get your walk in.' : `${WEEKS[weekType()].label}`}</span><button class="text-btn" onclick="switchWeek()">Switch to ${WEEKS[weekType() === 'four' ? 'three' : 'four'].label}</button></div>`;
 }
 
@@ -5815,6 +5897,7 @@ function setCheckin(date, field, value) {
   if (value === '' || value === null) delete c[field]; else c[field] = value;
   if (Object.keys(c).length) state.checkins[date] = c; else delete state.checkins[date];
   saveState();
+  if (foldOpen !== null) renderFold();
 }
 function getFood(date) { return (state.food && state.food[date]) || []; }
 function setFood(date, list) {
@@ -5843,6 +5926,42 @@ function markButtons(field, value) {
   });
 }
 
+// ----- Folding the food form away -----
+// It closes by itself on opening Home once every meal due so far is logged, or
+// for the rest of the day after "Done for now". A tap on the bar reopens it.
+let foldOpen = null;
+function mealsWaiting() {
+  const order = ['Breakfast', 'Lunch', 'Dinner'], today = dateAgo(0), c = getCheckin(today), food = getFood(today), now = defaultMeal();
+  const due = now === 'Breakfast' ? 1 : now === 'Lunch' ? 2 : new Date().getHours() < 17 ? 2 : 3;
+  return order.slice(0, due).filter(m => !c[m.toLowerCase()] && !food.some(f => f.meal === m));
+}
+function renderFold() {
+  const bar = document.getElementById('foldBar');
+  if (!bar) return;
+  const today = dateAgo(0), waiting = mealsWaiting(), t = foodTotals(today), c = getCheckin(today);
+  if (foldOpen === null) foldOpen = state.foldedOn !== today && waiting.length > 0;
+  const water = (num(c.water) || 0) + drinksMl(today);
+  bar.setAttribute('aria-expanded', foldOpen);
+  bar.innerHTML = `<span><b>${waiting.length ? `${waiting.join(' and ')} not logged` : 'All caught up'}</b><small>${fmt(t.p)} of ${targets().protein} g protein · ${fmt(water)} ml</small></span><i>${foldOpen ? 'Close' : 'Open'}</i>`;
+  document.getElementById('checkinFold').hidden = !foldOpen;
+}
+function toggleFold() {
+  foldOpen = !foldOpen;
+  if (foldOpen && state.foldedOn) { delete state.foldedOn; saveState(); }
+  renderFold();
+}
+function closeFold() {
+  foldOpen = false;
+  state.foldedOn = dateAgo(0);
+  saveState();
+  renderFold();
+  skipToWorkouts();
+}
+function skipToWorkouts() {
+  const el = document.getElementById('workoutDays');
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
 function renderCheckin() {
   const el = document.getElementById('checkinContainer');
   if (!el) return;
@@ -5897,6 +6016,7 @@ function renderCheckin() {
   });
   el.querySelectorAll('[data-ci-input]').forEach(i => i.oninput = () => setCheckin(date, i.dataset.ciInput, i.value.trim()));
   renderFood();
+  renderFold();
 }
 
 // ----- Food log -----
@@ -6202,6 +6322,7 @@ function renderFood() {
   if (!el) return;
   const date = dateAgo(checkinOffset), list = getFood(date), t = foodTotals(date), goal = targets();
   if (!foodUI.meal) foodUI.meal = defaultMeal();
+  if (foldOpen !== null) renderFold();
   const meal = foodUI.meal, items = list.filter(f => f.meal === meal);
   const bar = (val, max) => `<div class="fd-bar"><div style="width:${Math.min(100, val / max * 100)}%"></div></div>`;
   const sum = fs => `${round1(fs.reduce((a, f) => a + (Number(f.p) || 0), 0))} g protein, ${fmt(fs.reduce((a, f) => a + (Number(f.c) || 0), 0))} Cal`;
