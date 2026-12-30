@@ -793,6 +793,17 @@
   .fd-item { gap: 8px; }
   .fd-edit { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .fd-edit .ci-btn { padding: 0 12px; }
+  .fd-review { margin-bottom: 12px; }
+  .rv-head { display: grid; gap: 4px; padding: 6px 0 12px; font-size: 18px; }
+  .rv-head span { font-size: 14px; color: var(--text-dim); }
+  .rv-meal { padding: 12px 0 6px; border-top: 1px solid var(--border-strong); }
+  .rv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: 16px; }
+  .rv-top > span { font-size: 14px; color: var(--text-dim); }
+  .rv-top .text-btn { width: auto; margin: 0; }
+  .rv-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .rv-item .fd-open { flex: 1; min-width: 0; }
+  .rv-done { width: 100%; min-height: 50px; margin-top: 10px; }
+  .fd-move { padding: 10px 0; border-bottom: 1px solid var(--border); }
   .fd-edit .fd-add { min-height: 44px; min-width: 60px; }
   .fd-sub { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 4px; font-size: 13px; color: var(--text-dim); }
   .fd-sub b { color: var(--text); font-weight: 600; }
@@ -6371,9 +6382,11 @@ FOODS.push(...[
 // My Muscle Chef lists Calories and protein per meal (menu page, December 2026).
 FOODS.push(...[['Peri Peri Chicken', 470, 50], ['Lemon Pepper Chicken', 486, 53], ['Naked Beef Fajitas', 349, 50]]
   .map(([n, cal, p]) => ({ name: `My Muscle Chef ${n}`, alt: 'mmc', kj: cal * KJ_PER_CAL, p, unit: 'serve', g: 0, each: true })));
+FOODS.push({ name: 'Brookfarm gluten free muesli', kj: 1800, p: 9.8, unit: '', g: 50 });
 FOODS.push({ name: 'Mainland Light cheese and crackers', kj: 1550, p: 23.9, unit: 'pack', g: 50 }, { name: 'Mainland Tasty cheese and crackers', kj: 1720, p: 19.5, unit: 'pack', g: 50 });
 const STARTER_MEALS = [
   { name: 'Yoghurt bowl', meals: ['Breakfast'], items: [['High protein yoghurt, low fat', 170], ['Granola, toasted with nuts', 50], ['Banana', 100]] },
+  { name: 'Brookfarm muesli, yoghurt and honey', meals: ['Breakfast'], items: [['Brookfarm gluten free muesli', 85], ['Greek or natural yoghurt', 90], ['Honey', 21]] },
   { name: 'Scrambled eggs, salmon and potato', meals: ['Breakfast'], items: [['Scrambled egg with milk', 180], ['Smoked salmon', 50], ['Potato, boiled', 150], ['Baby spinach', 30]] },
   { name: 'Poached eggs, beans and spinach', meals: ['Breakfast'], items: [['Egg, poached', 150], ['Baked beans', 140], ['Baby spinach', 30]] },
   { name: 'Chicken and rice box', meals: ['Lunch'], items: [['Chicken breast, grilled', 150], ['White rice, cooked', 200], ['Broccoli', 100], ['Carrot, cooked', 80], ['Olive oil', 9]] },
@@ -6511,6 +6524,36 @@ function renderWater() {
     renderWater();
   });
 }
+const dayWord = () => checkinOffset === 0 ? 'today' : checkinOffset === 1 ? 'yesterday' : dateLabel(dateAgo(checkinOffset));
+// Everything logged that day in one list, with a remove button on each item
+function renderReview(el, date, list, meal, redraw) {
+  const t = foodTotals(date), goal = targets(), gap = goal.protein - t.p;
+  const line = fs => `${round1(fs.reduce((a, f) => a + (Number(f.p) || 0), 0))} g · ${fmt(fs.reduce((a, f) => a + (Number(f.c) || 0), 0))} Cal`;
+  el.innerHTML = `
+    <div class="rv-head"><b>${fmt(t.p)} g protein · ${fmt(t.c)} Cal</b><span>${gap > 0 ? `${fmt(gap)} g of protein to go` : 'Protein target met'}${t.missing ? ` · ${t.missing} without numbers` : ''}</span></div>
+    ${MEALS.map(m => {
+      const fs = list.filter(f => f.meal === m);
+      return `<div class="rv-meal"><div class="rv-top"><b>${m}</b>${fs.length ? `<span>${line(fs)}</span>` : `<button class="text-btn" data-rv-add="${m}">Nothing logged. Add</button>`}</div>
+        ${fs.map(f => `<div class="rv-item"><button class="fd-open" data-rv-open="${f.id}" data-meal="${m}" aria-label="Edit ${escapeHtml(f.text)}"><span>${escapeHtml(f.text)}</span><small>${escapeHtml(amountText(f))} · ${hasNumbers(f) ? `${f.p}&nbsp;g&nbsp;protein · ${f.c}&nbsp;Cal` : 'no numbers yet'}</small></button><button class="supp-x" data-rv-del="${f.id}" aria-label="Remove ${escapeHtml(f.text)}">×</button></div>`).join('')}
+        ${fs.length > 1 ? `<button class="text-btn" data-rv-clear="${m}">Remove all of ${m.toLowerCase()}</button>` : ''}</div>`;
+    }).join('')}
+    <div class="ci-foot">Tap a food to change the amount or move it. Tap × to remove it.</div>
+    <button class="fd-add rv-done" data-rv-done>Done</button>`;
+  renderSweets();
+  renderWater();
+  markButtons('sweets', getCheckin(date).sweets);
+  const drop = (gone, label) => {
+    setFood(date, getFood(date).filter(f => !gone.includes(f)));
+    redraw({ review: true });
+    showToast(`${label} removed`, { actionLabel: 'Undo', duration: 6000, onAction: () => { setFood(date, [...getFood(date), ...gone].sort((a, b) => a.id - b.id)); renderFood(); } });
+  };
+  const all = (sel, fn) => el.querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
+  all('[data-rv-del]', b => { const f = getFood(date).find(x => x.id === Number(b.dataset.rvDel)); drop([f], f.text); });
+  all('[data-rv-clear]', b => drop(getFood(date).filter(f => f.meal === b.dataset.rvClear), b.dataset.rvClear));
+  all('[data-rv-open]', b => redraw({ meal: b.dataset.meal, open: Number(b.dataset.rvOpen) }));
+  all('[data-rv-add]', b => redraw({ meal: b.dataset.rvAdd }));
+  all('[data-rv-done]', () => redraw({ meal }));
+}
 function renderFood() {
   const el = document.getElementById('foodContainer');
   if (!el) return;
@@ -6525,12 +6568,15 @@ function renderFood() {
   const recent = recentFoods(meal, list);
   const ideas = (IDEAS[meal] || []).filter(n => !recent.some(f => f.text === n) && !items.some(f => f.text === n));
   const others = MEALS.filter(m => m !== meal && list.some(f => f.meal === m));
+  const redraw = next => { foodUI = { meal, query: '', open: null, creating: false, naming: false, ...next }; renderFood(); };
+  if (foodUI.review) { renderReview(el, date, list, meal, redraw); return; }
   el.innerHTML = `
     <div class="fd-totals">
       <div><span class="fd-num">${fmt(t.p)}</span> of ${fmt(goal.protein)} g protein${bar(t.p, goal.protein)}</div>
       <div><span class="fd-num">${fmt(t.c)}</span> of ${fmt(goal.cal)} Cal${bar(t.c, goal.cal)}</div>
     </div>
     ${t.missing ? `<div class="ci-foot">${t.missing} ${t.missing === 1 ? 'item has' : 'items have'} no numbers, so these totals are low.</div>` : ''}
+    ${list.length ? `<button class="copy-week fd-review" data-fd-review>Review ${dayWord()} (${list.length} ${list.length === 1 ? 'item' : 'items'})</button>` : ''}
     <div class="ci-row"><div class="fd-meals">${MEALS.map(m => `<button class="ci-btn ${meal === m ? 'on' : ''}" aria-pressed="${meal === m}" data-fd-meal="${m}">${m}</button>`).join('')}</div></div>
     <div class="fd-list">${items.map(f => `
       <div class="fd-item">
@@ -6540,7 +6586,8 @@ function renderFood() {
       </div>
       ${foodUI.open === f.id ? `<div class="fd-edit">
         <label><span class="ci-lbl">${f.ug ? 'Exact grams' : `How many ${escapeHtml(plural(f.unit, 2))}`}</span><input class="ci-input" id="fd-amt" inputmode="decimal" value="${f.ug ? round1(f.q * f.ug) : f.q}"></label>
-        <button class="fd-add" data-fd-set="${f.id}">Set</button><button class="ci-btn" data-fd-del="${f.id}">Remove</button></div>` : ''}`).join('')}</div>
+        <button class="fd-add" data-fd-set="${f.id}">Set</button><button class="ci-btn" data-fd-del="${f.id}">Remove</button></div>
+      <div class="ci-row fd-move"><span class="ci-lbl">Wrong meal? Move it to</span><div class="fd-meals">${MEALS.filter(m => m !== meal).map(m => `<button class="ci-btn" data-fd-move="${m}" data-id="${f.id}">${m}</button>`).join('')}</div></div>` : ''}`).join('')}</div>
     ${items.length ? `<div class="fd-sub"><b>${meal}</b><span>${sum(items)}</span></div>` : ''}
     <div class="ci-row">
       <input class="ci-input" id="fd-q" type="search" autocomplete="off" placeholder="Add an item, e.g. egg" aria-label="Search foods to add to ${meal}" value="${escapeHtml(foodUI.query)}">
@@ -6563,8 +6610,14 @@ function renderFood() {
   renderWater();
   markButtons('sweets', getCheckin(date).sweets);
 
-  const add = entries => {
-    setFood(date, [...getFood(date), ...entries]);
+  const add = (entries, name = entries[0].text) => {
+    const before = getFood(date);
+    setFood(date, [...before, ...entries]);
+    showToast(`${name} added to ${meal}`, { actionLabel: 'Undo', duration: 5000, onAction: () => {
+      const ids = entries.map(e => e.id);
+      setFood(date, getFood(date).filter(f => !ids.includes(f.id)));
+      renderFood();
+    } });
     foodUI = { ...foodUI, query: '', open: null, creating: false };
     hapticTick();
     renderFood();
@@ -6591,11 +6644,18 @@ function renderFood() {
     foodUI.open = null;
     change(Number(b.dataset.fdSet), x => ({ ...x, q: x.ug ? Math.round(n / x.ug * 100) / 100 : n }));
   });
+  all('[data-fd-review]', () => { redraw({ review: true }); window.scrollTo({ top: 0, behavior: 'instant' }); });
   all('[data-fd-del]', b => remove(Number(b.dataset.fdDel)));
-  all('[data-fd-last]', () => add(last.items.map(f => ({ ...f, id: foodId() }))));
+  all('[data-fd-move]', b => {
+    const id = Number(b.dataset.id), to = b.dataset.fdMove, f = getFood(date).find(x => x.id === id);
+    foodUI.open = null;
+    change(id, x => ({ ...x, meal: to }));
+    showToast(`${f.text} moved to ${to}`, { actionLabel: 'Undo', duration: 5000, onAction: () => { setFood(date, getFood(date).map(x => x.id === id ? { ...x, meal } : x)); renderFood(); } });
+  });
+  all('[data-fd-last]', () => add(last.items.map(f => ({ ...f, id: foodId() })), `Same ${meal.toLowerCase()}`));
   all('[data-fd-recent]', b => add([{ ...recent[Number(b.dataset.fdRecent)], id: foodId(), meal }]));
   all('[data-fd-idea]', b => add([entryFrom(findFood(b.dataset.fdIdea), meal)]));
-  all('[data-fd-saved]', b => add(savedMeals(meal)[Number(b.dataset.fdSaved)].items.map(f => ({ ...f, id: foodId(), meal }))));
+  all('[data-fd-saved]', b => { const m = savedMeals(meal)[Number(b.dataset.fdSaved)]; add(m.items.map(f => ({ ...f, id: foodId(), meal })), m.name); });
   all('[data-fd-forget]', b => {
     const m = savedMeals(meal)[Number(b.dataset.fdForget)], mine = state.myMeals || [], hidden = state.hiddenMeals || [];
     if (m.starter) state.hiddenMeals = [...hidden, m.name]; else state.myMeals = mine.filter(x => x !== m);
