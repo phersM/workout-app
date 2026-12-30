@@ -75,7 +75,9 @@ Phases: Rebuild (days 1 to 7, usual weights and two sets), Build (to 42), Lighte
 
 ### Coaching
 - **Week plan**: shows which session is due, and catches up missed ones
-- **All workouts** button on Home jumps past the food form, which folds to one line once the meals due so far are logged or after "Done for now"
+- **Food tab**: food, water and supplements have their own tab. Home keeps one line with the day's protein
+- **One-tap meals**: workday breakfasts, lunches, dinners and snacks, some packaged meals, and Guzman y Gomez regular bowls and sides from its 26 November 2026 guide
+- **Food, last 7 days**: protein and Calories for each day against your targets, with days not logged marked. Tap a day to open it
 - **Food log**: search and add items to each meal, adjust amounts, save meals, repeat last time's. Values per 100 g come from the Australian Food Composition Database Release 3, © Food Standards Australia New Zealand, [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/). Names are shortened and serve sizes are rough guides added here
 - **Gym or Home**: picked from the day's plan, and one tap on Home changes it. Home swaps every exercise to its no-gym version
 - **Supplements**: your own list with doses, ticked off each day and included in the coach report
