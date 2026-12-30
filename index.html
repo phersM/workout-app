@@ -793,9 +793,48 @@
   .fd-item { gap: 8px; }
   .fd-edit { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .fd-edit .ci-btn { padding: 0 12px; }
-  .fd-review { margin-bottom: 12px; }
-  .rv-head { display: grid; gap: 4px; padding: 6px 0 12px; font-size: 18px; }
-  .rv-head span { font-size: 14px; color: var(--text-dim); }
+  .m0 { background: #f1ffb8; } .m1 { background: #d4ff3a; } .m2 { background: #a3cb22; } .m3 { background: #7a9823; } .m4 { background: #586c22; }
+  .fh { padding: 14px 0 16px; }
+  .fh-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--text-dim); }
+  .fh-top > div > span { display: block; }
+  .fh .fd-num { margin-bottom: 4px; }
+  .fh-p .fd-num { font-size: 68px; line-height: 0.86; }
+  .fh-c { text-align: right; }
+  .fh-c .fd-num { color: var(--text); font-size: 34px; }
+  .fh-bar { display: flex; gap: 2px; height: 12px; margin-top: 14px; border-radius: 6px; background: var(--border); overflow: hidden; }
+  .fh-bar i { display: block; height: 100%; }
+  .fh-note { margin-top: 8px; font-size: 14px; color: var(--text); }
+  .fd-review { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; margin-bottom: 14px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--bg-elevated); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+  .fd-review span:last-child { font-size: 14px; color: var(--text-dim); }
+  .ml { border-top: 1px solid var(--border-strong); }
+  .ml-top { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+  .ml-top b { flex: 1; font-weight: 500; }
+  .ml-top span { font-size: 14px; color: var(--text-dim); }
+  .ml.on .ml-top b { font-size: 20px; font-weight: 600; }
+  .ml-top i, .rv-top i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+  .ml-top i.none, .rv-top i.none { background: none; box-shadow: inset 0 0 0 1.5px var(--text-faint); }
+  .ml-body { padding-bottom: 18px; }
+  .sv-list { margin-top: 14px; }
+  .sv-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--text-dim); }
+  .sv-head .text-btn { font-size: 14px; padding: 0 0 0 16px; }
+  .sv-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--border); }
+  .sv-add { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+  .sv-add small { display: block; margin-top: 2px; font-size: 14px; color: var(--text-dim); }
+  .sv-add i { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-elevated); color: var(--accent); font-style: normal; font-size: 22px; line-height: 36px; text-align: center; }
+  .sv-add:active i { background: var(--accent); color: #000; }
+  .fd-item.fresh { animation: fdFresh 1.1s ease-out; }
+  @keyframes fdFresh { from { background: rgba(212,255,58,0.22); } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) { .fd-item.fresh { animation: none; } }
+  .fd-open small, .fd-hit small { display: flex; flex-wrap: wrap; gap: 1px 14px; font-size: 14px; }
+  .fd-open em, .fd-hit em { font-style: normal; } .fd-open em:last-child { color: var(--text); }
+  .fd-move .fd-meals { grid-template-columns: 1fr 1fr; }
+  .fd-src { margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--text-dim); }
+  .fd-src summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+  .fd-src p { margin: 0 0 12px; } .fd-src a { display: inline-block; padding: 14px 0; color: var(--text); }
+  .supp-btn em { flex: none; width: 26px; height: 26px; border: 1.5px solid var(--text-faint); border-radius: 50%; font-style: normal; font-weight: 700; line-height: 23px; text-align: center; color: #000; }
+  .supp-btn.on em { background: var(--accent); border-color: var(--accent); }
+  .supp-btn span { flex: 1; }
+  .rv-top b { flex: 1; } .rv-copy { display: block; margin: 6px auto 0; }
   .rv-meal { padding: 12px 0 6px; border-top: 1px solid var(--border-strong); }
   .rv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: 16px; }
   .rv-top > span { font-size: 14px; color: var(--text-dim); }
@@ -804,7 +843,7 @@
   .rv-item .fd-open { flex: 1; min-width: 0; }
   .rv-done { width: 100%; min-height: 50px; margin-top: 10px; }
   .fd-move { padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .fd-edit .fd-add { min-height: 44px; min-width: 60px; }
+  .fd-edit .fd-add, .fd-edit .ci-btn { height: 48px; min-width: 60px; }
   .fd-sub { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0 4px; font-size: 13px; color: var(--text-dim); }
   .fd-sub b { color: var(--text); font-weight: 600; }
   .fd-others { border-top: 1px solid var(--border); margin-top: 14px; }
@@ -2077,6 +2116,8 @@
     <div class="section">
       <div class="section-title">Food, last 7 days</div>
       <div class="ci-card" id="foodWeek"></div>
+      <details class="fd-src"><summary>Where the numbers come from</summary>
+        <p>Serve sizes are rough, so weigh food for better numbers. Food data: <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">AFCD Release 3</a>, © Food Standards Australia New Zealand, adapted, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noopener">CC BY 3.0 AU</a>. GYG items: Guzman y Gomez's own guide, 26 November 2026. Packaged foods: the brand's own label or menu. Foods roasted in oil are worked out as 5 g of oil per 100 g, and mash as 10% milk and 5% butter.</p></details>
     </div>
   </div>
 
@@ -2293,19 +2334,22 @@ const row = (id, sets) => slot(id, 'Back', R.pull, 'Back', [
   ['Seated Row', 'Chest up. Pull handle to belly. Pause and squeeze.', sets, '8-12'],
   ['Chest-supported Row', 'Chest on the pad. Pull elbows back. Pause.', sets, '8-12'],
   ['Single-arm DB Row', 'Knee on bench. Pull DB to hip. Squeeze.', sets, '8-12'],
-  ['Doorframe Rows', 'Home option. Check the frame is solid. Lean back, pull chest forward.', sets, '10-15', true]
+  ['Doorframe Rows', 'Home option. Check the frame is solid. Lean back, pull chest forward.', sets, '10-15', true],
+  ['Bent-over Barbell Row', 'Hinge with a flat back. Pull the bar to your belly. Lower it slowly, no jerking.', sets, '8-12']
 ]);
 const incline = (id, sets) => slot(id, 'Chest', R.push, 'Chest', [
   ['Incline DB Press', 'Bench at 30°. Lower to upper chest. Press up and slightly in.', sets, '8-12'],
   ['Machine Chest Press', 'Handles at mid-chest. Press smoothly. Controlled return.', sets, '8-12'],
   ['Incline Smith Press', 'Bench at 30°. Lower to upper chest. Press smoothly.', sets, '8-12'],
-  ['Push-ups', 'Home option. Body straight, chest close to the floor. Hands on a bench if needed.', sets, '8-12', true]
+  ['Push-ups', 'Home option. Body straight, chest close to the floor. Hands on a bench if needed.', sets, '8-12', true],
+  ['Pec Deck Fly', 'Back on the pad, soft elbows. Bring the handles together, pause, then open slowly.', Math.min(sets, 3), '10-15'],
+  ['Cable Fly', 'Pulleys high, one foot forward. Sweep the hands down and together. Pause.', Math.min(sets, 3), '10-15']
 ]);
 const raises = (id, sets) => slot(id, 'Shoulders', R.push, 'Shoulders', [
-  ['DB Lateral Raise', 'Soft elbows. Raise to shoulder height. Light and strict.', sets, '10-15'],
-  ['Cable Lateral Raise', 'Cable behind you. Raise to shoulder height.', sets, '10-15'],
-  ['Machine Lateral Raise', 'Lead with the elbows. Pause at the top.', sets, '10-15'],
-  ['Water Bottle Lateral Raise', 'Home option. Two full bottles. Raise to shoulder height.', sets, '10-15']
+  ['DB Lateral Raise', 'Soft elbows. Raise to shoulder height. Light and strict.', sets, '12-20'],
+  ['Cable Lateral Raise', 'Cable behind you. Raise to shoulder height.', sets, '12-20'],
+  ['Machine Lateral Raise', 'Lead with the elbows. Pause at the top.', sets, '12-20'],
+  ['Water Bottle Lateral Raise', 'Home option. Two full bottles. Raise to shoulder height.', sets, '12-20']
 ]);
 
 const UPPER_A = [
@@ -2358,10 +2402,10 @@ const LOWER_A = [
     ['Wall Sit', 'Home option. Thighs near parallel, back flat on the wall.', 3, '30-45s', true, 'hold']
   ]),
   slot('la_calf', 'Calves', R.legs, 'Calves', [
-    ['Calf Raise', 'Full stretch, pause at the top. Ease off if your foot is sore.', 3, '10-15'],
-    ['Seated Calf Raise', 'Knees bent. Pause at the top.', 3, '10-15'],
-    ['Leg Press Calf Raise', 'Balls of feet on the plate. Slow and full.', 3, '10-15'],
-    ['Single-leg Calf Raise', 'Home option. Hold a wall. Full range.', 3, '10-15/leg', true]
+    ['Calf Raise', 'Pause in the stretch at the bottom, then at the top. Ease off if your foot is sore.', 3, '12-15'],
+    ['Seated Calf Raise', 'Knees bent. Pause at the top.', 3, '12-15'],
+    ['Leg Press Calf Raise', 'Balls of feet on the plate. Slow and full.', 3, '12-15'],
+    ['Single-leg Calf Raise', 'Home option. Hold a wall. Full range.', 3, '12-15/leg', true]
   ]),
   slot('la_abs', 'Abs', R.core, 'Abs', [
     ['Hanging Knee Raises', 'Curl pelvis up. No swinging. Smooth down.', 3, '8-12', true],
@@ -2384,14 +2428,15 @@ const UPPER_B = [
     ['Chest-supported Row', 'Chest on the pad. Pull elbows back. Pause.', 3, '8-12'],
     ['Seated Row', 'Chest up. Pull handle to belly. Pause and squeeze.', 3, '8-12'],
     ['TRX Aussie Rows', 'Body straight. Pull chest to handles. Squeeze shoulder blades.', 3, '8-12', true],
-    ['Prone W Pulls', 'Home option. Lie face down. Pull elbows to ribs, squeeze shoulder blades.', 3, '10-15', true]
+    ['Prone W Pulls', 'Home option. Lie face down. Pull elbows to ribs, squeeze shoulder blades.', 3, '10-15', true],
+    ['Bent-over Barbell Row', 'Hinge with a flat back. Pull the bar to your belly. Lower it slowly, no jerking.', 3, '8-12']
   ]),
   raises('ub_raise', 3),
   slot('ub_rear', 'Shoulders', R.pull, 'Shoulders', [
-    ['Face Pulls', 'Rope at face height. Pull to forehead, elbows high. Pause.', 2, '10-15'],
-    ['Reverse Pec Deck', 'Chest on the pad. Open the arms wide.', 2, '10-15'],
-    ['DB Rear Delt Fly', 'Hinge forward, soft elbows. Raise out to the sides.', 2, '10-15'],
-    ['Prone Y Raises', 'Home option. Lie face down. Thumbs up, raise into a Y.', 2, '10-15', true]
+    ['Face Pulls', 'Rope at face height. Pull to forehead, elbows high. Pause.', 2, '15-20'],
+    ['Reverse Pec Deck', 'Chest on the pad. Open the arms wide.', 2, '15-20'],
+    ['DB Rear Delt Fly', 'Hinge forward, soft elbows. Raise out to the sides.', 2, '15-20'],
+    ['Prone Y Raises', 'Home option. Lie face down. Thumbs up, raise into a Y.', 2, '15-20', true]
   ]),
   hammers('ub_hammer', 2),
   slot('ub_tri', 'Triceps', R.tri, 'Triceps', [
@@ -2429,10 +2474,10 @@ const LOWER_B = [
     ['Sliding Leg Curl', 'Home option. Socks on a smooth floor. Hips up.', 3, '8-12', true]
   ]),
   slot('lb_calf', 'Calves', R.legs, 'Calves', [
-    ['Seated Calf Raise', 'Knees bent. Pause at the top. Ease off if your foot is sore.', 3, '10-15'],
-    ['Calf Raise', 'Full stretch, pause at the top.', 3, '10-15'],
-    ['Leg Press Calf Raise', 'Balls of feet on the plate. Slow and full.', 3, '10-15'],
-    ['Single-leg Calf Raise', 'Home option. Hold a wall. Full range.', 3, '10-15/leg', true]
+    ['Seated Calf Raise', 'Knees bent. Pause at the top. Ease off if your foot is sore.', 3, '12-15'],
+    ['Calf Raise', 'Full stretch, pause at the top.', 3, '12-15'],
+    ['Leg Press Calf Raise', 'Balls of feet on the plate. Slow and full.', 3, '12-15'],
+    ['Single-leg Calf Raise', 'Home option. Hold a wall. Full range.', 3, '12-15/leg', true]
   ]),
   slot('lb_abs', 'Abs', R.core, 'Abs', [
     ['Cable Crunch', 'Kneel. Rope at forehead. Crunch ribs to hips. Pause.', 3, '10-15'],
@@ -2493,6 +2538,7 @@ const SPLITS = [
     blockRail: 'var(--rail-splits)',
     rail: 'var(--rail-splits)',
     name: 'Hip Circles',
+    start: 3,
     alternates: [
       { name: 'Standing Hip Circles', cue: 'Hands on hips. Slow circles each direction. Loosen joint, not muscle.', sets: 2, reps: '30s', bwDefault: true, kind: 'hold' },
       { name: 'Cat-Cow with Hip Sway', cue: 'On all fours. Flow spine and rock hips side to side. Wake the lower back.', sets: 2, reps: '30s', bwDefault: true, kind: 'hold' },
@@ -3275,8 +3321,11 @@ function isUntouched(exState) {
   return !exState.sets.some(s => s.reps || s.weight || s.done) && !Object.keys(exState.stash || {}).length;
 }
 // Plan sessions start on the no-gym option (always last) when Where is Home
+// The no-gym version is always the fourth option. Extra gym options go after it,
+// so an exercise he has already picked never changes under him.
+const HOME_ALT = 3;
 function defaultAlt(ex, where = state.where) {
-  return where === 'home' ? (ex.muscle !== undefined ? ex.alternates.length - 1 : ex.home ?? ex.start ?? 0) : (ex.start || 0);
+  return where === 'home' ? (ex.muscle !== undefined ? HOME_ALT : ex.home ?? ex.start ?? 0) : (ex.start || 0);
 }
 function ensureExerciseState(exId) {
   const ex = findExerciseDef(exId);
@@ -3466,6 +3515,7 @@ function figPose(p, works = { main: [], also: [] }, fit = FIG_OUTFITS.upperA) {
           : [[x - 5.6, y - 2.6], [x, y + 4.4], [x + 5.6, y - 2.6], [x + 7.6, y + 4], [x + 11.4, y + 10.5], [x + 7, h - 7], [x + 7, h - 1], [x - 7, h - 1], [x - 7, h - 7], [x - 11.4, y + 10.5], [x - 7.6, y + 4]], kit[0])
         + figCurve([[x + 4, y + 11], [x + 9, y + 12], [x + 6.6, h - 7], [x + 6.7, h - 1.5], [x + 3.4, h - 1.5], [x + 4, y + 17]], kit[1])
         + `<path d="M${x - 8.6} ${y + 8.6}Q${x - 5} ${y + 12.4} ${x} ${y + 9.6}Q${x + 5} ${y + 12.4} ${x + 8.6} ${y + 8.6}M${x} ${y + 8}V${h - 4}M${x - 3.6} ${y + 14.4}h7.2M${x - 3.4} ${y + 18}h6.8" fill="none" stroke="${kit[1]}" stroke-width=".9" stroke-linecap="round"/>`
+        + (glow('chest') ? both(s => figCurve([[x + s * 0.9, y + 1.6], [x + s * 5.4, y - 0.4], [x + s * 9.8, y + 2.6], [x + s * 8.8, y + 7.6], [x + s * 4.6, y + 9.6], [x + s * 0.9, y + 8]], glow('chest'), ` stroke="${glow('chest') === HOT ? '#b53317' : '#c07a1c'}" stroke-width=".7" opacity=".95"`) + figCurve([[x + s * 2.4, y + 2.6], [x + s * 5.8, y + 1.4], [x + s * 7, y + 4], [x + s * 3.4, y + 5]], '#ffffff', ' opacity=".22"')) : '')
         + figCurve([[x - 7, h - 3], [x + 7, h - 3], [x + 9, h + 4], [x, h + 6], [x - 9, h + 4]], g.short) + `<path d="M${x - 6.8} ${h - 2.6}H${x + 6.8}" stroke="${g.trim}" stroke-width="1.2"/>`;
     }
     const P = figSeg(hip, sh, -1); // + is the chest side
@@ -3564,12 +3614,20 @@ const behind = o => ({ front: 1, rear: 1, h: [50, 52], k: [56, 91], K: [44, 91],
 const mirror = ([x, y]) => [100 - x, y];
 const gymBall = x => `<circle cx="${x}" cy="84" r="11" fill="#3f79a8" stroke="#2a5578" stroke-width="1"/><path d="M${x - 10.4} 81Q${x} 75 ${x + 10.4} 81M${x - 10.4} 87Q${x} 93 ${x + 10.4} 87" fill="none" stroke="#2a5578" stroke-width=".8"/><path d="M${x - 7} 78Q${x - 4} 75 ${x} 74.6" fill="none" stroke="#a9cfee" stroke-width="1.4" stroke-linecap="round"/>`;
 const mat = '<rect x="3" y="24" width="94" height="52" rx="6" fill="#2f4a5e" stroke="#4d7391" stroke-width="1"/><path d="M8 24V76M92 24V76" stroke="#4d7391" stroke-width=".8"/>';
+const FLYTOWERS = rubberFoot(7) + rubberFoot(93) + tube('M7 92V8M93 92V8', 4) + pivot(7, 12) + pivot(93, 12);
 const POSES = {
   bench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'bar', art: tube('M26 92V40', 3) + tube('M24 40H29', 2.4) }, { a: [34, 34] }, { a: [43, 51.6] }),
   dbbench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'db' }, { a: [34, 34] }, { a: [42, 52.4] }),
   incline: two({ h: [52, 72], t: -58, k: [76, 91], K: [72, 91], g: 'M44 82V94M58 80V94M36 94H64', pad: 'M27 60L48 77H60', w: 'db' }, { a: [37, 34] }, { a: [44, 53] }),
   inclinebar: two({ h: [52, 72], t: -58, k: [76, 91], K: [72, 91], g: 'M44 82V94M58 80V94M36 94H64', pad: 'M27 60L48 77H60', w: 'bar' }, { a: [37, 34] }, { a: [43, 52] }),
   machpress: two({ h: [34, 68], t: -6, k: [58, 91], K: [55, 91], g: 'M24 94V34M34 78V94', pad: 'M24 40L27 72M28 77H42', w: 'grip' }, { a: [45, 49], over: 'M45 49V30L24 26' }, { a: [57, 46], over: 'M57 46V28L24 24' }),
+  pecfly: two({ front: 1, h: [50, 64], th: 0.35, k: [59, 90], K: [41, 90], w: 'grip', view: [0, 3, 100, 93] },
+    { a: [84, 41], A: [16, 41], b: 1, B: -1, art: rubberFoot(50) + tube('M50 92V12', 5) + cushion('M50 30V62', 9) + cushion('M41 73H59', 5) + tube('M50 12L82 18L84 41M50 12L18 18L16 41', 2.4) + pivot(50, 12) },
+    { al: 0.72, a: [54.6, 45], A: [45.4, 45], b: 1, B: -1, art: rubberFoot(50) + tube('M50 92V12', 5) + cushion('M50 30V62', 9) + cushion('M41 73H59', 5) + tube('M50 12H69M50 12H31', 2.4) + pivot(50, 12), top: tube('M69 16L68 39L57 45.4M31 16L32 39L43 45.4', 2.2) }),
+  cablefly: two(stand({ front: 1, k: [56, 91], K: [44, 91], w: 'grip' }),
+    { a: [83, 33], A: [17, 33], b: 1, B: -1, art: FLYTOWERS, top: '<path d="M93 12L83 33M7 12L17 33" stroke="#d6dbe1" stroke-width=".9"/>' },
+    { al: 0.86, a: [53.6, 55], A: [46.4, 55], b: 1, B: -1, art: FLYTOWERS, top: '<path d="M93 12L55 54M7 12L45 54" stroke="#d6dbe1" stroke-width=".9"/>' }),
+  bbrow: two({ w: 'bar', h: [35, 56], t: 58, n: -10, k: [50, 91], K: [47, 91], view: [2, 22, 96, 76] }, { a: [60, 73] }, { a: [51.6, 61], b: 1 }),
   pushup: two({ t: 76, n: -8, f: 78, w: '', a: [68, 92.6], view: [-3, 45, 100, 53] }, { h: [42, 74], k: [6, 88.4], K: [5, 88.4] }, { h: [43.4, 82.4], t: 83, k: [5, 88.4], K: [4, 88.4] }),
   diamond: two({ t: 76, n: -8, f: 78, w: '', a: [60, 92.6], view: [-3, 45, 100, 53] }, { h: [42, 74], k: [6, 88.4], K: [5, 88.4] }, { h: [43.4, 82.4], t: 83, k: [5, 88.4], K: [4, 88.4] }),
   pike: two({ f: 70, k: [28, 86], K: [26.6, 86], a: [70, 92], w: '' }, { h: [46, 52], t: 128, n: 18 }, { h: [50, 59], t: 131, n: -6 }),
@@ -3644,7 +3702,7 @@ const POSES = {
 // which picture each exercise uses
 const POSE_OF = {};
 Object.entries({
-  bench: 'Barbell Bench Press|Smith Machine Press', dbbench: 'DB Bench Press', incline: 'Incline DB Press', inclinebar: 'Incline Smith Press', machpress: 'Machine Chest Press',
+  bench: 'Barbell Bench Press|Smith Machine Press', dbbench: 'DB Bench Press', incline: 'Incline DB Press', inclinebar: 'Incline Smith Press', machpress: 'Machine Chest Press', pecfly: 'Pec Deck Fly', cablefly: 'Cable Fly', bbrow: 'Bent-over Barbell Row',
   pushup: 'Push-ups', diamond: 'Diamond Push-ups', pike: 'Pike Push-ups', ohp: 'DB Shoulder Press', ohpmach: 'Machine Shoulder Press', landmine: 'Landmine Press',
   pulldown: 'Lat Pulldown|Neutral-grip Pulldown', pullup: 'Pull-ups', apullup: 'Assisted Pull-ups', row: 'Seated Row', csrow: 'Chest-supported Row', dbrow: 'Single-arm DB Row',
   bodyrow: 'TRX Aussie Rows', door: 'Doorframe Rows', prone: 'Prone W Pulls', proneY: 'Prone Y Raises', lateral: 'DB Lateral Raise|Water Bottle Lateral Raise', cablelat: 'Cable Lateral Raise', machlat: 'Machine Lateral Raise',
@@ -3671,10 +3729,11 @@ function figTop(poses) {
 const WORKS = {};
 Object.entries({
   'chest|shoulders triceps': 'bench dbbench incline inclinebar machpress pushup',
+  'chest|shoulders': 'pecfly cablefly',
   'shoulders|triceps': 'pike ohp ohpmach',
   'shoulders|chest triceps': 'landmine',
   'shoulders|': 'lateral cablelat machlat',
-  'back|biceps shoulders': 'pulldown pullup apullup row csrow dbrow bodyrow door',
+  'back|biceps shoulders': 'pulldown pullup apullup row csrow dbrow bodyrow door bbrow',
   'shoulders back|': 'prone proneY facepull pecdeck rearfly',
   'triceps|chest shoulders ': 'diamond',
   'biceps|forearms': 'curl bagcurl cablecurl hammer inclinecurl',
@@ -3988,7 +4047,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 function openChange(exId) {
   const ex = exerciseById(exId), exState = state.exercises[exId], next = exState.sets.find(s => !s.done) || exState.sets[0];
   const two = (key, a, b, on) => `<div class="ci-btns"><button class="ci-btn ${on ? '' : 'on'}" data-pick="${key}:0">${a}</button><button class="ci-btn ${on ? 'on' : ''}" data-pick="${key}:1">${b}</button></div>`;
-  openSheet('Change exercise', ex.alternates.map((a, i) => `<button class="sheet-opt ${i === exState.altIdx ? 'on' : ''}" data-pick="alt:${i}"><span>${a.name}</span><small>${a.sets}×${a.reps}${ex.muscle && i === ex.alternates.length - 1 ? ', no gym needed' : ''}</small></button>`).join('')
+  openSheet('Change exercise', ex.alternates.map((a, i) => [a, i]).sort((x, y) => (ex.muscle && x[1] === HOME_ALT) - (ex.muscle && y[1] === HOME_ALT)).map(([a, i]) => `<button class="sheet-opt ${i === exState.altIdx ? 'on' : ''}" data-pick="alt:${i}"><span>${a.name}</span><small>${a.sets}×${a.reps}${ex.muscle && i === HOME_ALT ? ', no gym needed' : ''}</small></button>`).join('')
     + (next ? `<div class="sheet-lbl">For sets you haven't done yet</div>${two('bw', 'Weight in kg', 'Bodyweight', next.bw)}${two('hold', 'Count reps', 'Time it', next.hold)}` : ''), pick => {
     const [kind, v] = pick.split(':'), n = Number(v), before = JSON.stringify(exState);
     closeSheet();
@@ -6154,7 +6213,7 @@ function renderSupps() {
   if (!box) return;
   const date = dateAgo(checkinOffset), taken = suppsOn(date), mine = supps();
   const all = [...mine, ...taken.filter(t => !mine.some(m => m.n === t.n))];
-  box.innerHTML = `${all.map((x, i) => { const got = taken.find(t => t.n === x.n); return `<button class="supp-btn${got ? ' on' : ''}" aria-pressed="${!!got}" data-supp="${i}"><span>${escapeHtml(suppText(got || x))}</span><i>${got ? '✓ Taken' : 'Tap when taken'}</i></button>`; }).join('')}
+  box.innerHTML = `${all.map((x, i) => { const got = taken.find(t => t.n === x.n); return `<button class="supp-btn${got ? ' on' : ''}" aria-pressed="${!!got}" data-supp="${i}"><em aria-hidden="true">${got ? '✓' : ''}</em><span>${escapeHtml(suppText(got || x))}</span><i>${got ? 'Taken' : 'Not yet'}</i></button>`; }).join('')}
     <button class="text-btn" id="suppEdit">Add or change supplements</button>`;
   box.querySelectorAll('[data-supp]').forEach(b => b.onclick = () => {
     const x = all[Number(b.dataset.supp)], now = suppsOn(date), had = now.some(t => t.n === x.n);
@@ -6239,10 +6298,10 @@ Chickpeas, canned|474|6.3||80
 Baked beans|381|4.8||140
 Kidney beans, canned|441|6.6||80
 Lentils, boiled|385|7.3||100
-Greek or natural yoghurt|318|5.3||170
-High protein yoghurt, low fat|236|10||170
-Flavoured yoghurt, low fat|355|4.8||170
-Soy yoghurt, berry|433|3.8||170
+Greek or natural yoghurt|306|5.1||170
+High protein yoghurt, low fat|227|9.6||170
+Flavoured yoghurt, low fat|341|4.6||170
+Soy yoghurt, berry|416|3.6||170
 Lactose free milk, light|186|3.4|cup|250
 Lactose free milk, full cream|253|3.2|cup|250
 Milk, full cream|278|3.4|cup|250
@@ -6279,11 +6338,11 @@ Sourdough, toasted|1144|10.4|slice|50
 White bread roll|1044|9.3|roll|60
 Pita or Lebanese bread|1102|9.5|piece|80
 Wrap or tortilla|1266|7.8|wrap|60
-Potato, baked|368|3||150
+Potato, baked, no oil|368|3||150
 Potato, boiled|258|1.5||150
 Oven chips|733|3.8||150
 Takeaway hot chips|997|3.8||150
-Sweet potato, baked|333|1.8||150
+Sweet potato, baked, no oil|333|1.8||150
 Broccoli|100|2.9||80
 Carrot, cooked|139|1.1||80
 Green beans|114|1.9||80
@@ -6312,24 +6371,24 @@ Grapes|277|0.8||100
 Pineapple|165|0.5||100
 Sultanas|1308|2.6||30
 Butter|3069|1.1|teaspoon|5
-Olive oil|3399|0|tablespoon|18
-Canola oil|3404|0|tablespoon|18
+Olive oil|3695|0|tablespoon|18
+Canola oil|3700|0|tablespoon|18
 Peanut butter|2628|24.3|tablespoon|25
-Mayonnaise|2625|0.8|tablespoon|19
-Sour cream, light|886|3.7|tablespoon|20
+Mayonnaise|2651|0.8|tablespoon|19
+Sour cream, light|868|3.6|tablespoon|20
 Hummus|1039|6.9|tablespoon|20
-Salad dressing, French or Italian|976|0.1|tablespoon|20
-Tomato sauce|454|1.4|tablespoon|22
-Barbecue sauce|819|0.9|tablespoon|24
-Soy sauce|219|7.2|tablespoon|22
-Tomato pasta sauce|248|1.8||125
-Creamy pasta sauce|384|1.4||125
+Salad dressing, French or Italian|948|0.1|tablespoon|20
+Tomato sauce|437|1.3|tablespoon|22
+Barbecue sauce|725|0.8|tablespoon|24
+Soy sauce|209|6.8|tablespoon|22
+Tomato pasta sauce|226|1.6||125
+Creamy pasta sauce|363|1.4||125
 Gravy|110|0.7||60
 Almonds|2462|19.7||30
 Cashews|2530|17||30
 Peanuts, salted|2635|24.4||30
 Walnuts|2904|14.4||30
-Honey|1662|0.4|teaspoon|7
+Honey|1162|0.3|teaspoon|7
 Sugar|1600|0|teaspoon|4
 Jam|1100|0.3|teaspoon|7
 Milk chocolate|2179|7.6||25
@@ -6344,7 +6403,7 @@ Choc chip biscuit|1979|5.8|biscuit|15
 Plain sweet biscuit|1868|6.4|biscuit|8
 Muesli bar|1586|8.3|bar|32
 Nut bar, added protein|2138|25|bar|40
-Vanilla ice cream|443|2|scoop|50
+Vanilla ice cream|806|3.7|scoop|50
 Chocolate cake, iced|1560|6.6|slice|80
 Potato chips, plain|2140|6||45
 Corn chips|2053|7.5||45
@@ -6365,7 +6424,116 @@ White wine|301|0.3|glass|150
 Cola|214|0|can|375
 Diet cola|0|0|can|375
 Orange juice|141|0.8|cup|250
-Rice cake|1603|8.8|cake|10`.split('\n').map(l => {
+Rice cake|1603|8.8|cake|10
+Roast potatoes, in oil|535|2.8||150
+Roast sweet potato, in oil|501|1.7||150
+Roast pumpkin, in oil|346|1.4||100
+Roast cauliflower, in oil|304|2.2||100
+Roast broccoli, in oil|340|4.7||100
+Roast parsnip, in oil|470|1.9||100
+Mashed potato, with milk and butter|401|1.7||150
+Potato wedges, frozen, baked|733|3.8||150
+Pumpkin, baked, no oil|170|1.5||100
+Cauliflower|106|2||80
+Cabbage, cooked|105|1.2||80
+Brussels sprouts, baked|204|4.2||80
+Asparagus|104|2.9||80
+Bok choy|79|2.5||80
+Beetroot, canned|184|1.2||60
+Celery|74|0.6||40
+Kale, cooked|153|4.7||60
+Leek, cooked|142|1.8||60
+Pear|231|0.4|pear|150
+Peach|161|0.7|peach|130
+Nectarine|150|0.8|nectarine|120
+Plum|209|0.6|plum|70
+Apricot|166|0.2|apricot|45
+Mandarin|197|0.8|mandarin|80
+Blueberries|203|0.5||80
+Cherries|308|1.1||100
+Passionfruit|331|2.8|passionfruit|20
+Dates, dried|1212|2|date|15
+Beef roast, lean|660|32.7||120
+Corned silverside, lean|664|26.9||100
+Lamb mince|729|24.4||150
+Pork mince|929|25.9||150
+Pork belly|1606|27.4||120
+Pork spare ribs|1663|27.4||150
+Pork loin chop, lean|687|30.6|chop|120
+Veal steak|655|34.4||150
+Kangaroo steak|655|34.6||150
+Roast chicken, takeaway, with skin|806|27.5||150
+Chicken wing, with skin|1116|28.2|wing|40
+Salami|1445|21.9|slice|10
+Flathead, baked|541|28.8||150
+Snapper, baked|554|27.8||150
+Tuna steak|596|32||150
+Rainbow trout, baked|883|26.8||150
+Sardines, fresh|444|22||100
+Tuna, flavoured, in oil|577|18||95
+Battered fish, frozen, baked|820|12.2||120
+Crumbed fish, frozen, baked|932|13.6||120
+Fish fingers|1050|13.8|finger|25
+Mussels|438|16||100
+Oysters|267|10.1|oyster|15
+Mozzarella|1212|22.2||30
+Ricotta|636|10.4||60
+Brie|1517|18.6||30
+Cream cheese|1420|8.5|tablespoon|20
+Sour cream|1414|1.9|tablespoon|20
+Thickened cream|1422|2|tablespoon|20
+Vanilla custard|411|3.2||125
+Vanilla yoghurt|408|5||170
+Chocolate milk, reduced fat|264|3.3|cup|250
+Soybeans, boiled|614|13.5||80
+Soba noodles, cooked|455|3.6||200
+Couscous, cooked|677|6.1|cup|160
+Gluten free pasta, cooked|639|3.1|cup|150
+Legume pasta, cooked|629|14.4|cup|150
+Bagel|1109|10.4|bagel|90
+Rye sourdough|980|9.2|slice|45
+Raisin toast|1112|8.8|slice|35
+Garlic bread|1442|8|slice|30
+English muffin|938|10.1|muffin|60
+Crumpet|930|7.1|crumpet|50
+Croissant|1505|10|croissant|60
+Pancake, plain|927|7.4|pancake|50
+Scone, plain|1353|8|scone|55
+Water crackers|1650|10.4|cracker|4
+Rye crispbread|1356|8.8|biscuit|10
+Macadamias|3086|6.5||30
+Pistachios|2283|17||30
+Pecans|2973|9.8||30
+Sunflower seeds|2362|24.7||15
+Pumpkin seeds|2249|30.2||15
+Popcorn, buttered|2053|9.1||30
+Hot dog|949|10.6|hot dog|130
+Doughnut, iced|1517|6.7|doughnut|60
+Carrot cake, iced|1620|4.4|slice|80
+Rich vanilla ice cream|916|3.2|scoop|60
+White chocolate|2273|7.1||25
+Hazelnut chocolate spread|2192|6.8|tablespoon|20
+Maple syrup|1082|0|tablespoon|26
+Vegemite|683|24.4|teaspoon|5
+Margarine|2552|0|teaspoon|5
+Cooking oil, 1 teaspoon|3700|0|teaspoon|4.6
+Pesto|1598|5.3|tablespoon|20
+Mustard|348|5.8|teaspoon|5
+Hoisin sauce|922|1.6|tablespoon|22
+Oyster sauce|471|2.8|tablespoon|22
+Tomato salsa|146|1.3|tablespoon|20
+Balsamic vinegar|330|0.5|tablespoon|20
+Olives|868|2.2||30
+Butter chicken sauce|412|1.3||125
+Curry simmer sauce|494|2.1||125
+Rogan josh sauce|295|1.5||125
+Chicken noodle cup soup|79|0.7|cup|250
+Beer, light|100|0.2|bottle|375
+Apple cider|209|0|bottle|330
+Sparkling wine|306|0.2|glass|150
+Energy drink|182|0.1|can|250
+Lemonade or fruit soft drink|142|0|can|375
+Black tea, no milk|1|0.1|cup|250`.split('\n').map(l => {
   const [name, kj, p, unit, g] = l.split('|');
   return { name, kj: Number(kj), p: Number(p), unit, g: Number(g) };
 });
@@ -6382,9 +6550,28 @@ FOODS.push(...[
 // My Muscle Chef lists Calories and protein per meal (menu page, December 2026).
 FOODS.push(...[['Peri Peri Chicken', 470, 50], ['Lemon Pepper Chicken', 486, 53], ['Naked Beef Fajitas', 349, 50]]
   .map(([n, cal, p]) => ({ name: `My Muscle Chef ${n}`, alt: 'mmc', kj: cal * KJ_PER_CAL, p, unit: 'serve', g: 0, each: true })));
+FOODS.push({ name: 'Tassal smoked salmon', kj: 879, p: 24, unit: '', g: 50 });
 FOODS.push({ name: 'Brookfarm gluten free muesli', kj: 1800, p: 9.8, unit: '', g: 50 });
 FOODS.push({ name: 'Mainland Light cheese and crackers', kj: 1550, p: 23.9, unit: 'pack', g: 50 }, { name: 'Mainland Tasty cheese and crackers', kj: 1720, p: 19.5, unit: 'pack', g: 50 });
+// Some weighed foods were first stored per 100 ml. Entries already logged with
+// those figures are put right once, by matching the exact old number.
+const OLD_FIGURES = {"Greek or natural yoghurt":[318.0,5.3],"High protein yoghurt, low fat":[236.0,10.0],"Flavoured yoghurt, low fat":[355.0,4.8],"Soy yoghurt, berry":[433.0,3.8],"Olive oil":[3399.0,0.0],"Canola oil":[3404.0,0.0],"Mayonnaise":[2625.0,0.8],"Sour cream, light":[886.0,3.7],"Salad dressing, French or Italian":[976.0,0.1],"Tomato sauce":[454.0,1.4],"Barbecue sauce":[819.0,0.9],"Soy sauce":[219.0,7.2],"Tomato pasta sauce":[248.0,1.8],"Creamy pasta sauce":[384.0,1.4],"Honey":[1662.0,0.4],"Vanilla ice cream":[443.0,2.0]};
+function fixOldFigures() {
+  const now = new Map(FOODS.map(f => [f.name, f]));
+  let fixed = 0;
+  const fix = f => {
+    const was = OLD_FIGURES[f.text], food = now.get(f.text);
+    if (!was || !food || Math.abs(Number(f.kj1) - was[0] * f.ug / 100) > 0.02) return f;
+    fixed++;
+    return withTotals({ ...f, kj1: food.kj * f.ug / 100, p1: food.p * f.ug / 100 });
+  };
+  Object.keys(state.food || {}).forEach(d => { state.food[d] = state.food[d].map(fix); });
+  (state.myMeals || []).forEach(m => { m.items = m.items.map(fix); });
+  if (fixed) saveState();
+}
+FOODS.forEach(f => { if (/^(White|Wholemeal|Multigrain) bread$|^Rye sourdough$/.test(f.name)) f.alt = 'toast'; });
 const STARTER_MEALS = [
+  { name: 'Bagel, smoked salmon and cream cheese', meals: ['Breakfast', 'Lunch'], items: [['Bagel', 90], ['Tassal smoked salmon', 50], ['Cream cheese', 10], ['Tomato', 45]] },
   { name: 'Yoghurt bowl', meals: ['Breakfast'], items: [['High protein yoghurt, low fat', 170], ['Granola, toasted with nuts', 50], ['Banana', 100]] },
   { name: 'Brookfarm muesli, yoghurt and honey', meals: ['Breakfast'], items: [['Brookfarm gluten free muesli', 85], ['Greek or natural yoghurt', 90], ['Honey', 21]] },
   { name: 'Scrambled eggs, salmon and potato', meals: ['Breakfast'], items: [['Scrambled egg with milk', 180], ['Smoked salmon', 50], ['Potato, boiled', 150], ['Baby spinach', 30]] },
@@ -6394,8 +6581,11 @@ const STARTER_MEALS = [
   { name: 'Lemon Pepper Chicken, My Muscle Chef', meals: ['Lunch'], items: [['My Muscle Chef Lemon Pepper Chicken', 1]] },
   { name: 'Naked Beef Fajitas, My Muscle Chef', meals: ['Lunch'], items: [['My Muscle Chef Naked Beef Fajitas', 1]] },
   { name: 'Chicken, rice and vegetables', meals: ['Dinner'], items: [['Chicken breast, grilled', 170], ['White rice, cooked', 240], ['Broccoli', 100], ['Carrot, cooked', 80], ['Olive oil', 14]] },
-  { name: 'Steak, potato and vegetables', meals: ['Dinner'], items: [['Rump steak, lean', 200], ['Potato, baked', 300], ['Broccoli', 100], ['Carrot, cooked', 80], ['Olive oil', 14]] },
+  { name: 'Steak, potato and vegetables', meals: ['Dinner'], items: [['Rump steak, lean', 200], ['Potato, baked, no oil', 300], ['Broccoli', 100], ['Carrot, cooked', 80], ['Olive oil', 14]] },
   { name: 'Beef chilli and rice', meals: ['Lunch', 'Dinner'], items: [['Beef mince, lean', 150], ['Kidney beans, canned', 80], ['White rice, cooked', 160], ['Broccoli', 80], ['Olive oil', 9]] },
+  { name: 'Protein shake, yoghurt, strawberries and granola', meals: ['Breakfast'], items: [['Whey protein powder', 30], ['Milk, light', 250], ['Greek or natural yoghurt', 170], ['Strawberries', 100], ['Granola, toasted with nuts', 30]] },
+  { name: 'Chicken, boiled potato and greens', meals: ['Lunch'], items: [['Chicken breast, grilled', 150], ['Potato, boiled', 300], ['Baby spinach', 60], ['Green beans', 100], ['Olive oil', 9]] },
+  { name: 'White fish, rice, greens and avocado', meals: ['Dinner'], items: [['Flathead, baked', 200], ['White rice, cooked', 200], ['Broccoli', 100], ['Asparagus', 80], ['Avocado', 75]] },
   { name: 'Apple and almonds', meals: ['Snack'], items: [['Apple', 150], ['Almonds', 30]] },
   { name: 'High-protein yoghurt', meals: ['Snack'], items: [['High protein yoghurt, low fat', 170]] },
   { name: 'Mainland Light cheese and crackers', meals: ['Snack'], items: [['Mainland Light cheese and crackers', 50]] },
@@ -6446,7 +6636,8 @@ function amountText(f) {
 }
 function stepFor(f) { return f.unit !== 'g' ? (['cup', 'tablespoon', 'half', 'serve', 'scoop'].includes(f.unit) ? 0.5 : 1) : f.q > 60 ? 25 : f.q > 20 ? 10 : 5; }
 function searchFoods(q) {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  // Endings are trimmed so 'roasted potato' and 'potatoes' both find 'Roast potatoes'
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean).map(w => w.length > 4 ? w.replace(/(ed|es|[^s]s)$/, e => e.length === 2 && e[1] === 's' && e !== 'es' ? e[0] : '') : w.length === 4 ? w.replace(/([^s])s$/, '$1') : w);
   const all = [...(state.myFoods || []), ...FOODS];
   return all.filter(f => words.every(w => `${f.name} ${f.alt || ''}`.toLowerCase().includes(w)))
     .sort((a, b) => (b.name.toLowerCase().startsWith(words[0]) - a.name.toLowerCase().startsWith(words[0])) || a.name.length - b.name.length).slice(0, 8);
@@ -6458,7 +6649,7 @@ function recentFoods(meal, today) {
     if ((f.meal === meal) === same && f.unit && !seen.has(f.text)) seen.set(f.text, f);
   })));
   const here = new Set(today.filter(f => f.meal === meal).map(f => f.text));
-  return [...seen.values()].filter(f => !here.has(f.text)).slice(0, 8);
+  return [...seen.values()].filter(f => f.meal === meal && !here.has(f.text)).slice(0, 6);
 }
 // Your own meals show under any main meal, or under the meal they were saved from
 function savedMeals(meal) {
@@ -6510,13 +6701,13 @@ function renderWater() {
   const date = dateAgo(checkinOffset), water = num(getCheckin(date).water) || 0, other = drinksMl(date), total = water + other;
   box.innerHTML = `
     <div class="fd-totals one"><div><span class="fd-num">${fmt(total)}</span> of ${fmt(FLUID_GOAL_ML)} ml fluids<div class="fd-bar"><div style="width:${Math.min(100, total / FLUID_GOAL_ML * 100)}%"></div></div></div></div>
-    <div class="ci-foot">Water ${fmt(water)} ml${other ? `, other drinks ${fmt(other)} ml` : ''}</div>
+    ${other ? `<div class="ci-foot">Water ${fmt(water)} ml, other drinks ${fmt(other)} ml</div>` : ''}
     <div class="ci-btns wt-btns">
       <button class="ci-btn" data-water="250">+ Glass<br>250 ml</button>
       <button class="ci-btn" data-water="600">+ Bottle<br>600 ml</button>
       <button class="fd-step" data-water="-250" aria-label="Take off 250 ml of water" ${water ? '' : 'disabled'}>−</button>
     </div>
-    <div class="ci-foot">Coffee, milk, juice and soft drink logged above count too. The goal is a general guide, so drink to thirst and have more when it's hot or you train.</div>`;
+    <div class="ci-foot">Coffee, milk, juice and soft drink count too. It's a guide: drink to thirst, and more when it's hot or you train.</div>`;
   box.querySelectorAll('[data-water]').forEach(b => b.onclick = () => {
     const next = Math.max(0, (num(getCheckin(date).water) || 0) + Number(b.dataset.water));
     setCheckin(date, 'water', next || null);
@@ -6524,21 +6715,31 @@ function renderWater() {
     renderWater();
   });
 }
+// The protein bar is made of the day's meals, in the same shades as the dots beside them
+function foodHero(list, t, goal) {
+  const g = m => list.filter(f => f.meal === m).reduce((a, f) => a + (Number(f.p) || 0), 0), full = Math.max(goal.protein, t.p, 1), gap = goal.protein - t.p;
+  return `<div class="fh">
+    <div class="fh-top"><div class="fh-p"><span class="fd-num">${fmt(t.p)}</span><span>of ${fmt(goal.protein)} g protein</span></div>
+      <div class="fh-c"><span class="fd-num">${fmt(t.c)}</span><span>of ${fmt(goal.cal)} Cal</span></div></div>
+    <div class="fh-bar" role="img" aria-label="Protein by meal: ${MEALS.filter(m => g(m) > 0).map(m => `${m} ${round1(g(m))} g`).join(', ') || 'nothing logged'}">${MEALS.map((m, k) => g(m) > 0 ? `<i class="m${k}" style="width:${g(m) / full * 100}%"></i>` : '').join('')}</div>
+    <div class="fh-note">${gap > 0 ? `${fmt(gap)} g of protein to go` : 'Protein target met'}${t.missing ? `. ${t.missing} ${t.missing === 1 ? 'item has' : 'items have'} no numbers, so these totals are low.` : ''}</div></div>`;
+}
 const dayWord = () => checkinOffset === 0 ? 'today' : checkinOffset === 1 ? 'yesterday' : dateLabel(dateAgo(checkinOffset));
 // Everything logged that day in one list, with a remove button on each item
 function renderReview(el, date, list, meal, redraw) {
-  const t = foodTotals(date), goal = targets(), gap = goal.protein - t.p;
-  const line = fs => `${round1(fs.reduce((a, f) => a + (Number(f.p) || 0), 0))} g · ${fmt(fs.reduce((a, f) => a + (Number(f.c) || 0), 0))} Cal`;
+  const t = foodTotals(date), goal = targets();
+  const line = fs => `${round1(fs.reduce((a, f) => a + (Number(f.p) || 0), 0))} g protein, ${fmt(fs.reduce((a, f) => a + (Number(f.c) || 0), 0))} Cal`;
   el.innerHTML = `
-    <div class="rv-head"><b>${fmt(t.p)} g protein · ${fmt(t.c)} Cal</b><span>${gap > 0 ? `${fmt(gap)} g of protein to go` : 'Protein target met'}${t.missing ? ` · ${t.missing} without numbers` : ''}</span></div>
+    ${foodHero(list, t, goal)}
     ${MEALS.map(m => {
       const fs = list.filter(f => f.meal === m);
-      return `<div class="rv-meal"><div class="rv-top"><b>${m}</b>${fs.length ? `<span>${line(fs)}</span>` : `<button class="text-btn" data-rv-add="${m}">Nothing logged. Add</button>`}</div>
-        ${fs.map(f => `<div class="rv-item"><button class="fd-open" data-rv-open="${f.id}" data-meal="${m}" aria-label="Edit ${escapeHtml(f.text)}"><span>${escapeHtml(f.text)}</span><small>${escapeHtml(amountText(f))} · ${hasNumbers(f) ? `${f.p}&nbsp;g&nbsp;protein · ${f.c}&nbsp;Cal` : 'no numbers yet'}</small></button><button class="supp-x" data-rv-del="${f.id}" aria-label="Remove ${escapeHtml(f.text)}">×</button></div>`).join('')}
+      return `<div class="rv-meal"><div class="rv-top"><i class="m${MEALS.indexOf(m)}${fs.length ? '' : ' none'}" aria-hidden="true"></i><b>${m}</b>${fs.length ? `<span>${line(fs)}</span>` : `<button class="text-btn" data-rv-add="${m}">Nothing logged. Add</button>`}</div>
+        ${fs.map(f => `<div class="rv-item"><button class="fd-open" data-rv-open="${f.id}" data-meal="${m}" aria-label="Edit ${escapeHtml(f.text)}"><span>${escapeHtml(f.text)}</span><small><em>${escapeHtml(amountText(f))}</em> <em>${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers yet'}</em></small></button><button class="supp-x" data-rv-del="${f.id}" aria-label="Remove ${escapeHtml(f.text)}">×</button></div>`).join('')}
         ${fs.length > 1 ? `<button class="text-btn" data-rv-clear="${m}">Remove all of ${m.toLowerCase()}</button>` : ''}</div>`;
     }).join('')}
     <div class="ci-foot">Tap a food to change the amount or move it. Tap × to remove it.</div>
-    <button class="fd-add rv-done" data-rv-done>Done</button>`;
+    <button class="fd-add rv-done" data-rv-done>Done</button>
+    ${list.length ? '<button class="text-btn rv-copy" data-fd-copy>Copy this day for your coach</button>' : ''}`;
   renderSweets();
   renderWater();
   markButtons('sweets', getCheckin(date).sweets);
@@ -6552,6 +6753,7 @@ function renderReview(el, date, list, meal, redraw) {
   all('[data-rv-clear]', b => drop(getFood(date).filter(f => f.meal === b.dataset.rvClear), b.dataset.rvClear));
   all('[data-rv-open]', b => redraw({ meal: b.dataset.meal, open: Number(b.dataset.rvOpen) }));
   all('[data-rv-add]', b => redraw({ meal: b.dataset.rvAdd }));
+  all('[data-fd-copy]', () => copyText(`Food for ${dateLabel(date)}. Please check it and estimate anything with no numbers.\n\n${foodLines(date).join('\n')}`));
   all('[data-rv-done]', () => redraw({ meal }));
 }
 function renderFood() {
@@ -6562,25 +6764,19 @@ function renderFood() {
   renderFoodLine();
   renderFoodWeek();
   const meal = foodUI.meal, items = list.filter(f => f.meal === meal);
-  const bar = (val, max) => `<div class="fd-bar"><div style="width:${Math.min(100, val / max * 100)}%"></div></div>`;
   const sum = fs => `${round1(fs.reduce((a, f) => a + (Number(f.p) || 0), 0))} g protein, ${fmt(fs.reduce((a, f) => a + (Number(f.c) || 0), 0))} Cal`;
   const last = items.length ? null : lastTimeFor(meal, date);
   const recent = recentFoods(meal, list);
   const ideas = (IDEAS[meal] || []).filter(n => !recent.some(f => f.text === n) && !items.some(f => f.text === n));
-  const others = MEALS.filter(m => m !== meal && list.some(f => f.meal === m));
   const redraw = next => { foodUI = { meal, query: '', open: null, creating: false, naming: false, ...next }; renderFood(); };
   if (foodUI.review) { renderReview(el, date, list, meal, redraw); return; }
-  el.innerHTML = `
-    <div class="fd-totals">
-      <div><span class="fd-num">${fmt(t.p)}</span> of ${fmt(goal.protein)} g protein${bar(t.p, goal.protein)}</div>
-      <div><span class="fd-num">${fmt(t.c)}</span> of ${fmt(goal.cal)} Cal${bar(t.c, goal.cal)}</div>
-    </div>
-    ${t.missing ? `<div class="ci-foot">${t.missing} ${t.missing === 1 ? 'item has' : 'items have'} no numbers, so these totals are low.</div>` : ''}
-    ${list.length ? `<button class="copy-week fd-review" data-fd-review>Review ${dayWord()} (${list.length} ${list.length === 1 ? 'item' : 'items'})</button>` : ''}
-    <div class="ci-row"><div class="fd-meals">${MEALS.map(m => `<button class="ci-btn ${meal === m ? 'on' : ''}" aria-pressed="${meal === m}" data-fd-meal="${m}">${m}</button>`).join('')}</div></div>
+  const saved = savedMeals(meal), showAll = foodUI.all || foodUI.editing || saved.length <= 8;
+  const fresh = foodUI.fresh || [];
+  foodUI.fresh = null;
+  const openMeal = () => `<div class="ml-body">
     <div class="fd-list">${items.map(f => `
-      <div class="fd-item">
-        <button class="fd-open" data-fd-open="${f.id}" aria-expanded="${foodUI.open === f.id}"><span>${escapeHtml(f.text)}</span><small>${escapeHtml(amountText(f))} · ${hasNumbers(f) ? `${f.p}&nbsp;g&nbsp;protein · ${f.c}&nbsp;Cal` : 'no numbers yet'}</small></button>
+      <div class="fd-item${fresh.includes(f.id) ? ' fresh' : ''}">
+        <button class="fd-open" data-fd-open="${f.id}" aria-expanded="${foodUI.open === f.id}"><span>${escapeHtml(f.text)}</span><small><em>${escapeHtml(amountText(f))}</em> <em>${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers yet'}</em></small></button>
         <button class="fd-step" data-fd-step="-1" data-id="${f.id}" aria-label="Less ${escapeHtml(f.text)}">−</button>
         <button class="fd-step" data-fd-step="1" data-id="${f.id}" aria-label="More ${escapeHtml(f.text)}">+</button>
       </div>
@@ -6588,23 +6784,28 @@ function renderFood() {
         <label><span class="ci-lbl">${f.ug ? 'Exact grams' : `How many ${escapeHtml(plural(f.unit, 2))}`}</span><input class="ci-input" id="fd-amt" inputmode="decimal" value="${f.ug ? round1(f.q * f.ug) : f.q}"></label>
         <button class="fd-add" data-fd-set="${f.id}">Set</button><button class="ci-btn" data-fd-del="${f.id}">Remove</button></div>
       <div class="ci-row fd-move"><span class="ci-lbl">Wrong meal? Move it to</span><div class="fd-meals">${MEALS.filter(m => m !== meal).map(m => `<button class="ci-btn" data-fd-move="${m}" data-id="${f.id}">${m}</button>`).join('')}</div></div>` : ''}`).join('')}</div>
-    ${items.length ? `<div class="fd-sub"><b>${meal}</b><span>${sum(items)}</span></div>` : ''}
     <div class="ci-row">
-      <input class="ci-input" id="fd-q" type="search" autocomplete="off" placeholder="Add an item, e.g. egg" aria-label="Search foods to add to ${meal}" value="${escapeHtml(foodUI.query)}">
+      <input class="ci-input" id="fd-q" type="search" autocomplete="off" placeholder="Search to add, e.g. egg" aria-label="Search foods to add to ${meal}" value="${escapeHtml(foodUI.query)}">
       <div id="fd-results"></div>
     </div>
     <div id="fd-quick">
     ${last ? `<button class="copy-week" data-fd-last>Same ${meal.toLowerCase()} as ${dateLabel(last.date)}</button>` : ''}
-    ${savedMeals(meal).length ? `<div class="ci-row"><span class="ci-lbl">Saved meals</span><div class="fd-usual">${savedMeals(meal).map((m, i) => `<span class="fd-chip fd-saved"><button data-fd-saved="${i}">+ ${escapeHtml(m.name)}</button><button data-fd-forget="${i}" aria-label="Remove ${escapeHtml(m.name)} from saved meals">×</button></span>`).join('')}</div></div>` : ''}
-    ${recent.length ? `<div class="ci-row"><span class="ci-lbl">Recent</span><div class="fd-usual">${recent.map((f, i) => `<button class="fd-chip" data-fd-recent="${i}">+ ${escapeHtml(f.text)}</button>`).join('')}</div></div>` : ''}
+    ${saved.length ? `<div class="sv-list"><div class="sv-head"><span>Your meals</span><button class="text-btn" data-fd-edit>${foodUI.editing ? 'Done' : 'Edit list'}</button></div>
+      ${(showAll ? saved : saved.slice(0, 6)).map((m, i) => `<div class="sv-row"><button class="sv-add" data-fd-saved="${i}"><span>${escapeHtml(m.name)}<small>${sum(m.items)}</small></span>${foodUI.editing ? '' : '<i aria-hidden="true">+</i>'}</button>${foodUI.editing ? `<button class="supp-x" data-fd-forget="${i}" aria-label="Remove ${escapeHtml(m.name)} from your meals">×</button>` : ''}</div>`).join('')}
+      ${showAll ? '' : `<button class="text-btn" data-fd-all>Show all ${saved.length}</button>`}</div>` : ''}
+    ${recent.length ? `<div class="ci-row"><span class="ci-lbl">Recent foods</span><div class="fd-usual">${recent.map((f, i) => `<button class="fd-chip" data-fd-recent="${i}">+ ${escapeHtml(f.text)}</button>`).join('')}</div></div>` : ''}
     ${ideas.length ? `<div class="ci-row"><span class="ci-lbl">Common ${meal === 'Drink' ? 'drinks' : 'snacks'}</span><div class="fd-usual">${ideas.map(n => `<button class="fd-chip" data-fd-idea="${escapeHtml(n)}">+ ${escapeHtml(n)}</button>`).join('')}</div></div>` : ''}
     ${items.length > 1 ? (foodUI.naming
       ? `<div class="fd-form two"><input class="ci-input" id="fd-name" placeholder="Name this meal" aria-label="Name this meal"><button class="fd-add" data-fd-savemeal>Save</button></div>`
       : `<button class="text-btn" data-fd-naming>Save this ${meal.toLowerCase()} for next time</button>`) : ''}
-    </div>
-    ${others.length ? `<div class="fd-others">${others.map(m => `<div class="fd-sub"><span>${m}</span><span>${sum(list.filter(f => f.meal === m))}</span></div>`).join('')}</div>` : ''}
-    ${list.length ? '<button class="copy-week" data-fd-copy>Copy food for coach</button>' : ''}
-    <div class="ci-foot">Serve sizes are rough. Weigh food for better numbers. Food data: <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">AFCD Release 3</a>, © Food Standards Australia New Zealand, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noopener">CC BY 3.0 AU</a>. GYG items: Guzman y Gomez's own guide, 26 November 2026.</div>`;
+    </div></div>`;
+  el.innerHTML = `
+    ${foodHero(list, t, goal)}
+    ${list.length ? `<button class="fd-review" data-fd-review><span>Review ${dayWord()}</span><span>${list.length} ${list.length === 1 ? 'item' : 'items'}</span></button>` : ''}
+    ${MEALS.map((m, k) => {
+      const fs = list.filter(f => f.meal === m), on = m === meal;
+      return `<section class="ml${on ? ' on' : ''}"><button class="ml-top" data-fd-meal="${m}" aria-expanded="${on}"><i class="m${k}${fs.length ? '' : ' none'}" aria-hidden="true"></i><b>${m}</b><span>${fs.length ? sum(fs) : on ? 'Nothing yet' : 'Add'}</span></button>${on ? openMeal() : ''}</section>`;
+    }).join('')}`;
   renderFoodResults();
   renderSweets();
   renderWater();
@@ -6618,7 +6819,7 @@ function renderFood() {
       setFood(date, getFood(date).filter(f => !ids.includes(f.id)));
       renderFood();
     } });
-    foodUI = { ...foodUI, query: '', open: null, creating: false };
+    foodUI = { ...foodUI, query: '', open: null, creating: false, fresh: entries.map(e => e.id) };
     hapticTick();
     renderFood();
   };
@@ -6631,7 +6832,14 @@ function renderFood() {
     showToast(`${gone.text} removed`, { actionLabel: 'Undo', duration: 5000, onAction: () => { setFood(date, before); renderFood(); } });
   };
   const all = (sel, fn) => el.querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
-  all('[data-fd-meal]', b => { foodUI = { meal: b.dataset.fdMeal, query: '', open: null, creating: false, naming: false }; renderFood(); });
+  all('[data-fd-meal]', b => {
+    foodUI = { meal: b.dataset.fdMeal, query: '', open: null, creating: false, naming: false };
+    renderFood();
+    const top = el.querySelector('.ml.on').getBoundingClientRect().top; // meals above just closed
+    if (top < 60) window.scrollBy({ top: top - 60, behavior: 'instant' });
+  });
+  all('[data-fd-all]', () => { foodUI.all = true; renderFood(); });
+  all('[data-fd-edit]', () => { foodUI.editing = !foodUI.editing; renderFood(); });
   all('[data-fd-open]', b => { const id = Number(b.dataset.fdOpen); foodUI.open = foodUI.open === id ? null : id; renderFood(); });
   all('[data-fd-step]', b => {
     const id = Number(b.dataset.id), f = getFood(date).find(x => x.id === id), dirn = Number(b.dataset.fdStep);
@@ -6671,7 +6879,6 @@ function renderFood() {
     saveState(); renderFood();
     showToast(`${name} saved`);
   });
-  all('[data-fd-copy]', () => copyText(`Food for ${dateLabel(date)}. Please check it and estimate anything with no numbers.\n\n${foodLines(date).join('\n')}`));
   const box = document.getElementById('fd-q');
   box.oninput = () => { foodUI.query = box.value; foodUI.creating = false; renderFoodResults(); };
   box.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const first = document.querySelector('[data-fd-pick]'); if (first) first.click(); } };
@@ -6684,7 +6891,7 @@ function renderFood() {
     const found = searchFoods(q);
     out.innerHTML = found.map((f, i) => {
       const e = entryFrom(f, meal);
-      return `<button class="fd-hit" data-fd-pick="${i}"><span>${escapeHtml(f.name)}${f.custom ? ' (mine)' : ''}</span><small>${escapeHtml(amountText(e))} · ${hasNumbers(e) ? `${e.p} g protein · ${e.c} Cal` : 'no numbers yet'}</small></button>`;
+      return `<button class="fd-hit" data-fd-pick="${i}"><span>${escapeHtml(f.name)}${f.custom ? ' (mine)' : ''}</span><small><em>${escapeHtml(amountText(e))}</em> <em>${hasNumbers(e) ? `${e.p} g protein, ${e.c} Cal` : 'no numbers yet'}</em></small></button>`;
     }).join('') + (foodUI.creating ? `
       <div class="fd-new"><span class="ci-lbl">New food: ${escapeHtml(q)}. Numbers for one serve, from the label.</span>
         <div class="ci-two"><input class="ci-input" id="fn-p" inputmode="decimal" placeholder="Protein g" aria-label="Protein in grams per serve"><input class="ci-input" id="fn-e" inputmode="decimal" placeholder="${state.useKJ ? 'kJ' : 'Calories'}" aria-label="${state.useKJ ? 'Kilojoules' : 'Calories'} per serve"></div>
@@ -6911,6 +7118,7 @@ function exportJSON() {
 function refreshAll() {
   validateExerciseState();
   saveState();
+  fixOldFigures();
   renderHomeState();
   renderQuickStart();
   renderWorkout();
@@ -7016,6 +7224,7 @@ document.querySelectorAll('.tab').forEach(t => {
 bindTabSwipe();
 
 loadState();
+fixOldFigures();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if (state.activeWorkout && WORKOUTS[state.activeWorkout]) {
   activeWorkout = state.activeWorkout;

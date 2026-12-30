@@ -22,7 +22,7 @@ Runs 29 December 2026 to 28 March 2027 on a fortnight: a 3-day gym week (Tue, We
 | **Lower B** | Leg press, hip thrust, split squat, hamstrings, abs |
 | **Full Body** | The Saturday session in 3-day weeks |
 
-Cardio and Splits + Flex are optional extras. Every exercise has four options, and the last always works at home without equipment.
+Cardio and Splits + Flex are optional extras. Every exercise has at least four options, and the last one listed always works at home without equipment.
 
 Phases: Rebuild (days 1 to 7, usual weights and two sets), Build (to 42), Lighter week (to 49), Progress (to 84), Review week (to 90).
 
@@ -35,7 +35,7 @@ Phases: Rebuild (days 1 to 7, usual weights and two sets), Build (to 42), Lighte
 ### Workout tracking
 - **One tap per set**: planned weight and reps are filled in, and nothing is saved until you tap Done
 - **Large controls**: 58 px minus and plus buttons, and a changed weight carries to the sets after it
-- **Change exercise** lists all four options by name, with undo. Sets already done are kept
+- **Change exercise** lists every option by name, with undo. Sets already done are kept
 - **Timed sets**: tap to start, tap to stop and save
 - **Rest timer**: one bar at the bottom with the next set, -15, +15, Pause and Skip. Choose 0:45, 1:00, 1:30, 2:00 or off
 - **Session timer** starts with your first set. Both timers carry on if the phone closes the app
