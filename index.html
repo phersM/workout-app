@@ -2296,6 +2296,7 @@
   </div>
 </div>
 <div class="sheet" id="sheet"></div>
+<div id="screenFlash" aria-hidden="true"></div>
 
 <!-- Tab nav -->
 <div class="tab-nav">
@@ -4228,23 +4229,46 @@ function playWhenRunning(doPlay) {
   }).catch(() => {});
 }
 
-// Keep the context unlocked: every user touch is a chance to (re)resume it
-document.addEventListener('pointerdown', () => {
-  if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
-}, { passive: true });
-
-// iOS WebKit quirk: after the page is backgrounded (switching to another
-// app, screen lock) the existing AudioContext can come back reporting
-// state 'running' after resume() while actually staying silent — a known
-// zombie-context bug. Drop it on return to the foreground so the next cue
-// lazily builds a fresh context via getAudioCtx() instead of trusting one
-// that survived the interruption.
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && audioCtx) {
-    try { audioCtx.close(); } catch (e) {}
-    audioCtx = null;
+// iOS only lets a finished tap start sound, and it silences this app's sound when
+// he switches to another app. The old sound engine can come back claiming to run
+// while staying silent. So drop it on return, build a new one, and let the next
+// tap anywhere wake it, so a rest timer already counting still beeps.
+let soundCheck = null; // engine time at the last tap: if it has not moved on, it is stuck
+function freshAudio() {
+  if (audioCtx) { try { const c = audioCtx.close(); if (c && c.catch) c.catch(() => {}); } catch (e) {} }
+  audioCtx = null;
+  soundCheck = null;
+  return getAudioCtx();
+}
+function wakeSound() {
+  let ctx = audioCtx;
+  if (!ctx) { if (!timerState.running) return; ctx = getAudioCtx(); }
+  if (!ctx) return;
+  const now = performance.now();
+  if (ctx.state === 'running') {
+    const stuck = soundCheck && soundCheck.ctx === ctx && now - soundCheck.at > 400 && ctx.currentTime === soundCheck.t;
+    if (!stuck) { if (!soundCheck || soundCheck.ctx !== ctx || now - soundCheck.at > 400) soundCheck = { ctx, at: now, t: ctx.currentTime }; return; }
+    ctx = freshAudio();
+    if (!ctx) return;
   }
-});
+  markTransientAudio();
+  try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+['pointerup', 'touchend', 'click'].forEach(t => document.addEventListener(t, wakeSound, { passive: true, capture: true }));
+function backToFront() {
+  if (document.hidden || !audioCtx) return;
+  const ctx = freshAudio();
+  if (ctx) { markTransientAudio(); try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+}
+document.addEventListener('visibilitychange', backToFront);
+window.addEventListener('pageshow', e => { if (e.persisted) backToFront(); });
+// The Test sound button: always starts from a new engine
+function testSound() {
+  freshAudio();
+  hapticTick();
+  playFinishChime();
+  showToast('Nothing? Turn Silent mode off and the volume up, then try again.', { duration: 5000 });
+}
 
 // Visual backup for the finish chime — a lime flash you can't miss
 function flashScreen() {
@@ -4391,7 +4415,7 @@ function clock(sec) { return `${Math.floor(sec / 60)}:${String(sec % 60).padStar
 function renderRestChoice() {
   const el = document.getElementById('restChoice');
   el.style.display = isPlanWorkout() ? '' : 'none';
-  el.innerHTML = `<div class="rc-lbl">Rest after each set</div><div class="ci-btns">${REST_CHOICES.map(r => `<button class="ci-btn ${restSeconds() === r ? 'on' : ''}" aria-pressed="${restSeconds() === r}" data-rest-pick="${r}">${r ? clock(r) : 'Off'}</button>`).join('')}</div>`;
+  el.innerHTML = `<div class="rc-lbl">Rest after each set</div><div class="ci-btns">${REST_CHOICES.map(r => `<button class="ci-btn ${restSeconds() === r ? 'on' : ''}" aria-pressed="${restSeconds() === r}" data-rest-pick="${r}">${r ? clock(r) : 'Off'}</button>`).join('')}</div><button class="text-btn" onclick="testSound()">Test sound</button>`;
   el.querySelectorAll('[data-rest-pick]').forEach(b => b.onclick = () => { state.restSec = Number(b.dataset.restPick); hapticTick(); saveState(); renderRestChoice(); });
 }
 let restCloseTimer = null;
@@ -4415,7 +4439,8 @@ function startTimer(seconds) {
   timerState.running = true;
   // Anchored to the clock, because counting stops while the screen is locked
   timerState.endAt = Date.now() + seconds * 1000;
-  getAudioCtx(); // unlock sound on this tap
+  getAudioCtx();
+  wakeSound(); // unlock sound on this tap
   clearInterval(timerState.interval);
   timerState.interval = setInterval(tickTimer, 250);
   keepScreenOn();
