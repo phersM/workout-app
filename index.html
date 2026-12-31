@@ -3245,7 +3245,7 @@ function cleanBackup(b) {
   out.myMeals = cleanList(b.myMeals).slice(0, 200).map(m => ({ name: cleanText(m.name), meal: MEALS.includes(m.meal) ? m.meal : 'Lunch', items: cleanList(m.items).slice(0, 40).map(cleanFood) }));
   if (Array.isArray(b.hiddenMeals)) out.hiddenMeals = b.hiddenMeals.map(x => cleanText(x));
   if (b.targets && typeof b.targets === 'object') out.targets = Object.fromEntries(['protein', 'cal'].filter(k => cleanNum(b.targets[k], 20000)).map(k => [k, cleanNum(b.targets[k], 20000)]));
-  ['useKJ', 'hidePics', 'weekSwap'].forEach(k => { if (typeof b[k] === 'boolean') out[k] = b[k]; });
+  ['useKJ', 'hidePics', 'weekFlip'].forEach(k => { if (typeof b[k] === 'boolean') out[k] = b[k]; });
   if (Array.isArray(b.supps)) out.supps = cleanSupps(b.supps);
   if (isDay(b.whereOn)) out.whereOn = b.whereOn;
   if (REST_CHOICES.includes(b.restSec)) out.restSec = b.restSec;
@@ -5405,7 +5405,7 @@ function bindDatePicker() {
 }
 
 // ===== COACHING =====
-const PLAN = { start: '2026-12-29', days: 90 };
+const PLAN = { start: '2026-12-31', days: 90, logFrom: '2026-12-29' }; // logs from the two days before still count
 const PLAN_KEYS = ['upperA', 'lowerA', 'upperB', 'lowerB', 'full'];
 // Planned days by fortnight week. Index 0 = Monday.
 const WEEKS = {
@@ -5459,12 +5459,18 @@ function targets() { return { ...DEFAULT_TARGETS, ...(state.targets || {}) }; }
 function weekIndex(date = new Date()) { // whole weeks since a fixed Monday
   return Math.floor(Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12) - new Date(2026, 11, 28, 12)) / 86400000) / 7);
 }
-// Gym fortnight from Monday 4 January 2027: a 3-day week, then a 4-day pay week.
-// The opening week (28 December) is a 3-day week too.
-const GYM_FROM = '2027-01-04';
+// Gym fortnight, Monday to Sunday: a 4-day pay week, then a 3-day week, from
+// the pay week of 28 December 2026.
 function weekType(index = weekIndex()) {
-  const pay = index > 0 && index % 2 === 0;
-  return pay !== !!state.weekSwap ? 'four' : 'three';
+  return (index % 2 === 0) !== !!state.weekFlip ? 'four' : 'three';
+}
+// Gym days for a week. In the opening week only the days from the plan's start
+// are left, so the sessions fill those in order.
+function weekDays(index = weekIndex()) {
+  const days = WEEKS[weekType(index)].days, [y, m, d] = PLAN.start.split('-').map(Number), start = new Date(y, m - 1, d);
+  if (index !== weekIndex(start)) return days;
+  const from = (start.getDay() + 6) % 7, keys = Object.values(days);
+  return Object.fromEntries(Object.keys(days).map(Number).sort((p, q) => p - q).filter(n => n >= from).map((n, i) => [n, keys[i]]));
 }
 // What to do at home on the days without a gym session. Gentle on purpose, so
 // muscles still recover between lifting days. Index 0 = Monday.
@@ -5477,9 +5483,9 @@ const HOME_SHORT = { conditioning: 'Walk', splits: 'Flex' };
 // on Gym or Home wins for the rest of that day, and a session under way is left alone.
 function autoWhere() {
   const today = localDateStr();
-  if (today < GYM_FROM || state.whereOn === today) return;
+  if (today < PLAN.start || state.whereOn === today) return;
   if (Object.values(state.exercises || {}).some(e => e.sets.some(x => x.done))) return;
-  const want = WEEKS[weekType()].days[(new Date().getDay() + 6) % 7] ? 'gym' : 'home';
+  const want = weekDays()[(new Date().getDay() + 6) % 7] ? 'gym' : 'home';
   if (state.where !== want) { state.where = want; saveState(); applyWhere(); markWhere(); }
 }
 function markWhere() {
@@ -5495,14 +5501,14 @@ function setWhere(where) {
   markWhere();
 }
 function switchWeek() {
-  state.weekSwap = !state.weekSwap;
+  state.weekFlip = !state.weekFlip;
   saveState();
   renderPlan();
   showToast(`This is now a ${WEEKS[weekType()].label}`);
 }
 function thisWeek() {
   const today = (new Date().getDay() + 6) % 7;
-  const days = WEEKS[weekType()].days;
+  const days = weekDays();
   const mine = (state.history || []).filter(s => { const a = daysAgo(sessionDate(s)); return a >= 0 && a <= today; });
   const items = Object.keys(days).map(Number).sort((a, b) => a - b).map(d => ({
     day: d, key: days[d], done: mine.some(s => s.category === WORKOUTS[days[d]].name)
@@ -5776,13 +5782,13 @@ function nextSession() {
     const late = w.next.day < w.today || (w.trainedToday && w.next.day <= w.today);
     return { key: w.next.key, when: late ? `${word((w.today + ahead) % 7, ahead)}, to catch up` : word(w.next.day, ahead) };
   }
-  const days = WEEKS[weekType(weekIndex() + 1)].days, d = Math.min(...Object.keys(days).map(Number));
+  const days = weekDays(weekIndex() + 1), d = Math.min(...Object.keys(days).map(Number));
   return { key: days[d], when: d + 7 - w.today === 1 ? 'tomorrow' : `next ${names[d]}` };
 }
 // Card targets for a session. Uses the option already picked on each card.
 function targetsFor(key, light = isLight()) {
   const it = thisWeek().items.find(i => i.key === key && !i.done);
-  const where = it && it.day === thisWeek().today ? state.where : dateAgo(0) >= GYM_FROM ? 'gym' : state.where;
+  const where = it && it.day === thisWeek().today ? state.where : dateAgo(0) >= PLAN.start ? 'gym' : state.where;
   return WORKOUTS[key].exercises.filter(ex => ex.muscle).map(ex => {
     const cur = state.exercises[ex.id], variant = ex.alternates[cur && (where === state.where || !isUntouched(cur)) ? cur.altIdx : defaultAlt(ex, where)];
     const t = nextStep(ex, variant, { light, any: true });
@@ -5987,7 +5993,7 @@ function habitsHtml() {
 }
 
 function bodyRows() {
-  const days = Object.keys(state.checkins || {}).filter(d => daysAgo(d) >= 0 && d >= PLAN.start && num(getCheckin(d).weight)).sort();
+  const days = Object.keys(state.checkins || {}).filter(d => daysAgo(d) >= 0 && d >= PLAN.logFrom && num(getCheckin(d).weight)).sort();
   const mean = list => avg(list.map(d => num(getCheckin(d).weight)));
   const rows = [];
   // Weekly averages, because one weigh-in can swing with food and water
@@ -6052,11 +6058,12 @@ function renderPlan() {
     <div class="plan-bar"><div style="width:${Math.min(100, Math.max(0, day / PLAN.days * 100))}%"></div></div>
     <div class="week-strip">${names.map((n, i) => {
       const it = w.items.find(x => x.day === i);
+      if (!it && day - w.today + i < 1) return `<div class="ws-day"><span>${n}</span><b>·</b></div>`;
       if (!it) { const done = i <= w.today && homeDone(i); return `<div class="ws-day${i === w.today ? ' today' : ''}${done ? ' done' : ''}"><span>${n}</span><b>${done ? '✓' : HOME_SHORT[homeDays[i]]}</b></div>`; }
       return `<div class="ws-day${i === w.today ? ' today' : ''}${it ? ' plan' : ''}${it && it.done ? ' done' : ''}"><span>${n}</span><b>${it ? (it.done ? '✓' : WORKOUTS[it.key].short) : '·'}</b></div>`;
     }).join('')}</div>
     ${(m => day >= 1 && day <= PLAN.days && !markDone(m.at) && day <= m.at.day + 7 ? `<button class="up-next" onclick="switchTab('progress');setTimeout(()=>document.getElementById('transBlock').scrollIntoView({block:'center'}),400)"><span>${m.at.label} photos and tape measure</span><span>→</span></button>` : '')(markNow())}
-    ${homeKey && !homeDone(w.today) && !w.trainedToday ? `<button class="up-next" onclick="openWorkout('${homeKey}')"><span>Today at home: <b>${WORKOUTS[homeKey].name}</b></span><span>→</span></button>` : ''}
+    ${homeKey && day >= 1 && !homeDone(w.today) && !w.trainedToday ? `<button class="up-next" onclick="openWorkout('${homeKey}')"><span>Today at home: <b>${WORKOUTS[homeKey].name}</b></span><span>→</span></button>` : ''}
     ${key ? `<button class="up-next" onclick="openWorkout('${key}')"><span>${line}</span><span>→</span></button>` : `<div class="up-next">${line}</div>`}
     <div class="where-row plan-where" role="group" aria-label="Where are you training today?">
       <button class="where-btn" data-where="gym" onclick="setWhere('gym')">🏋️ Gym</button>

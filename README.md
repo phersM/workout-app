@@ -12,7 +12,7 @@ Tracks your training across five workout types, logs every session to your devic
 
 ## The 90-day program
 
-Runs 29 December 2026 to 28 March 2027 on a fortnight: a 3-day gym week (Tue, Wed, Sat), then a 4-day one (Mon, Wed, Thu, Sat), starting 4 January. Other days get an easy home session.
+Runs 31 December 2026 to 30 March 2027 on a Monday-to-Sunday fortnight: a 4-day gym week (Mon, Wed, Thu, Sat), then a 3-day one (Tue, Wed, Sat) from 4 January. Other days get an easy home session.
 
 | Session | Focus |
 |---|---|
