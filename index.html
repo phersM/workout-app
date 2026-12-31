@@ -3879,7 +3879,11 @@ let openSets = {}; // exId -> set index the user tapped open (not persisted)
 let lastTicked = null;
 
 function smallLoad(name) { return /\bDB\b|Curls|Raise|Fly|Extension|Pushdown|Face Pulls|Bottle|Backpack/i.test(name); }
-function stepKg(name, kg) { return smallLoad(name) && kg < 10 ? 1 : 2.5; }
+// His gym's dumbbells go up in 2 kg steps, with no halves
+function isDumbbell(name) { return /\bDB\b|Goblet|^(Cross-body )?Hammer Curls/.test(name); }
+function stepKg(name, kg) { return (smallLoad(name) || isDumbbell(name)) && kg < 10 ? 1 : isDumbbell(name) ? 2 : 2.5; }
+// The dumbbell on the rack at or just below a weight; other weights are left alone
+function rackKg(name, kg) { return !isDumbbell(name) ? kg : kg < 10 ? Math.max(1, Math.floor(kg)) : Math.floor(kg / 2) * 2; }
 // Nearest weight a gym actually has
 function loadable(name, kg) { const s = stepKg(name, kg); return Math.max(s, Math.round(kg / s) * s); }
 
@@ -4013,7 +4017,7 @@ function setAction(b) {
     if (field === 'weight') {
       const name = ex.alternates[exState.altIdx].name, now = num(p.kg) || 0;
       const st = stepKg(name, dir < 0 ? now - 0.01 : now);
-      s.weight = String(Math.max(0, round1(now + dir * st)));
+      s.weight = String(Math.max(0, isDumbbell(name) && now >= 10 ? (dir > 0 ? Math.floor(now / 2) * 2 + 2 : now > 10 ? Math.ceil(now / 2) * 2 - 2 : 9) : round1(now + dir * st)));
     } else s.reps = String(Math.max(0, (parseInt(p.reps) || 0) + dir));
     autoStartSessionTimer();
   } else if (act === 'tick') {
@@ -5817,7 +5821,19 @@ function lastSets(name, wantLight) {
     if (!!s.easy !== wantLight) continue;
     const found = s.exercises.find(e => e.name === name);
     const usable = found && found.sets.filter(x => !x.hold && num(x.reps));
-    if (usable && usable.length) return usable;
+    if (usable && usable.length) return onRack(name, usable);
+  }
+  return null;
+}
+function onRack(name, sets) { return sets.map(x => !x.bw && num(x.weight) ? { ...x, weight: String(rackKg(name, num(x.weight))) } : x); }
+// The opening two weeks use his usual weights, so those sessions are a fair guide
+// even though they are marked light. Null if a full session is more recent.
+function openingSets(name) {
+  for (const s of (state.history || [])) {
+    const found = s.exercises.find(e => e.name === name), usable = found && found.sets.filter(x => !x.hold && num(x.reps));
+    if (!usable || !usable.length) continue;
+    const day = daysAgo(PLAN.start) - daysAgo(sessionDate(s)) + 1;
+    return s.easy && day >= 1 && day <= 14 && topWeight(usable) ? onRack(name, usable) : null;
   }
   return null;
 }
@@ -5843,9 +5859,13 @@ function nextStep(ex, variant, { light: lightDay = isLight(), any = false } = {}
   const range = String(variant.reps).match(/\d+/g);
   if (!range) return null;
   const lo = Number(range[0]), hi = Number(range[1] || range[0]);
-  const full = lastSets(name, false), light = lastSets(name, true);
-  const assisted = /assisted/i.test(name);
+  const assisted = /assisted/i.test(name), opening = assisted ? null : openingSets(name);
+  const full = opening || lastSets(name, false), light = lastSets(name, true);
   const setWord = planned === 1 ? '1 set' : `${planned} sets`;
+  if (opening && (!lightDay || lightLoad() === 1) && opening.every(s => num(s.reps) >= hi) && !isRundown()) {
+    const was = topWeight(opening), kg = round1(was + stepKg(name, was));
+    return { move: 'up', text: `${kg} kg for ${setWord}. Up from ${was} kg, because every set reached ${hi} reps.`, kg, reps: [lo] };
+  }
 
   if (lightDay) {
     const load = lightLoad(), why = load === 1 ? 'Usual weight, fewer sets this week.' : isEasyWeek() ? 'Lighter on purpose after your break.' : 'Lighter on purpose this week.';
