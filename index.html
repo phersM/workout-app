@@ -2152,7 +2152,7 @@
       <div class="section-title">Food, last 7 days</div>
       <div class="ci-card" id="foodWeek"></div>
       <details class="fd-src"><summary>Where the numbers come from</summary>
-        <p>Serve sizes are rough, so weigh food for better numbers. Food data: <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">AFCD Release 3</a>, © Food Standards Australia New Zealand, adapted, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noopener">CC BY 3.0 AU</a>. GYG items: Guzman y Gomez's own guide, 26 November 2026. Packaged foods: the brand's own label or menu. Foods roasted in oil are worked out as 5 g of oil per 100 g, and mash as 10% milk and 5% butter.</p></details>
+        <p>Serve sizes are rough, so weigh food for better numbers. Food data: <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">AFCD Release 3</a>, © Food Standards Australia New Zealand, adapted, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noopener">CC BY 3.0 AU</a>. GYG items: Guzman y Gomez's own guide, 26 November 2026. EARL Canteen bowls: its own menu, 31 December 2026, with double chicken estimated. Packaged foods: the brand's own label or menu. Foods roasted in oil are worked out as 5 g of oil per 100 g, and mash as 10% milk and 5% butter.</p></details>
     </div>
   </div>
 
@@ -2420,7 +2420,8 @@ const UPPER_A = [
     ['DB Shoulder Press', 'Seated, back supported. Press up without arching.', 3, '6-8'],
     ['Machine Shoulder Press', 'Handles at ear height. Press smoothly.', 3, '6-8'],
     ['Landmine Press', 'Half-kneeling. Press up and forward. Ribs down.', 3, '6-8'],
-    ['Pike Push-ups', 'Home option. Hips high, head travels forward. Hands on a bench if needed.', 3, '6-8', true]
+    ['Pike Push-ups', 'Home option. Hips high, head travels forward. Hands on a bench if needed.', 3, '6-8', true],
+    ['Standing Barbell Press', 'Bar at your collarbones, glutes tight. Press overhead without leaning back.', 3, '6-8']
   ]),
   curls('ua_curl', 3),
   slot('ua_tri', 'Triceps', R.tri, 'Triceps', [
@@ -3384,8 +3385,21 @@ function isUntouched(exState) {
 // The no-gym version is always the fourth option. Extra gym options go after it,
 // so an exercise he has already picked never changes under him.
 const HOME_ALT = 3;
+// The gym version he last did in this workout since the plan began, or undefined
+function lastUsedAlt(ex) {
+  if (ex.muscle === undefined) return undefined;
+  const day = Object.values(WORKOUTS).find(w => w.exercises.includes(ex));
+  for (const s of (day && state.history) || []) {
+    if (s.category !== day.name || sessionDate(s) < PLAN.start) continue;
+    for (const e of [...s.exercises].reverse()) {
+      const i = ex.alternates.findIndex(a => a.name === e.name);
+      if (i >= 0 && i !== HOME_ALT) return i;
+    }
+  }
+  return undefined;
+}
 function defaultAlt(ex, where = state.where) {
-  return where === 'home' ? (ex.muscle !== undefined ? HOME_ALT : ex.home ?? ex.start ?? 0) : (ex.start || 0);
+  return where === 'home' ? (ex.muscle !== undefined ? HOME_ALT : ex.home ?? ex.start ?? 0) : lastUsedAlt(ex) ?? ex.start ?? 0;
 }
 function ensureExerciseState(exId) {
   const ex = findExerciseDef(exId);
@@ -3702,6 +3716,7 @@ const POSES = {
   diamond: two({ t: 76, n: -8, f: 78, w: '', a: [60, 92.6], view: [-3, 45, 100, 53] }, { h: [42, 74], k: [6, 88.4], K: [5, 88.4] }, { h: [43.4, 82.4], t: 83, k: [5, 88.4], K: [4, 88.4] }),
   pike: two({ f: 70, k: [28, 86], K: [26.6, 86], a: [70, 92], w: '' }, { h: [46, 52], t: 128, n: 18 }, { h: [50, 59], t: 131, n: -6 }),
   ohp: two({ h: [44, 70], t: -4, k: [64, 91], K: [61, 91], g: 'M44 80V94M34 94H56', pad: 'M34 46L36 76H50', w: 'db' }, { a: [51, 40] }, { a: [45, 18] }),
+  barpress: two(stand({ w: 'bar' }), { a: [56, 30] }, { a: [52, 3] }),
   ohpmach: two({ h: [44, 70], t: -4, k: [64, 91], K: [61, 91], g: 'M44 80V94M34 94H56M22 94V14', pad: 'M34 46L36 76H50', w: 'grip' }, { a: [51, 40], over: 'M51 40H64V24L22 20' }, { a: [48, 19], over: 'M48 19H62V10L22 14' }),
   landmine: two({ h: [40, 66], t: 8, k: [22, 91], K: [60, 91], f: 60, F: 0, w: 'grip' }, { a: [54, 44], A: [47, 62], over: 'M54 44L94 93' }, { a: [66, 28], A: [47, 62], over: 'M66 28L94 93' }),
   pulldown: two({ h: [48, 72], t: -8, k: [66, 91], K: [63, 91], g: 'M48 82V94M38 94H58M82 95V4H50', pad: 'M40 79H56', over: 'M62 66H72V94', c: [50, 4], w: 'grip' }, { a: [49, 21] }, { a: [52, 47.6], t: -14 }),
@@ -3774,7 +3789,7 @@ const POSES = {
 const POSE_OF = {};
 Object.entries({
   bench: 'Barbell Bench Press|Smith Machine Press', dbbench: 'DB Bench Press', incline: 'Incline DB Press', inclinebar: 'Incline Smith Press', machpress: 'Machine Chest Press', pecfly: 'Pec Deck Fly', cablefly: 'Cable Fly', bbrow: 'Bent-over Barbell Row', widerow: 'Wide-grip Cable Row', pull45: '45° Cable Pulldown', pull45one: 'Single-arm Cable Pulldown', straightarm: 'Straight-arm Pulldown', bagrow: 'Backpack Rows', cablerear: 'Cable Rear Delt Fly',
-  pushup: 'Push-ups', diamond: 'Diamond Push-ups', pike: 'Pike Push-ups', ohp: 'DB Shoulder Press', ohpmach: 'Machine Shoulder Press', landmine: 'Landmine Press',
+  pushup: 'Push-ups', diamond: 'Diamond Push-ups', pike: 'Pike Push-ups', ohp: 'DB Shoulder Press', ohpmach: 'Machine Shoulder Press', barpress: 'Standing Barbell Press', landmine: 'Landmine Press',
   pulldown: 'Lat Pulldown|Neutral-grip Pulldown', pullup: 'Pull-ups', apullup: 'Assisted Pull-ups', row: 'Seated Row', csrow: 'Chest-supported Row', dbrow: 'Single-arm DB Row',
   bodyrow: 'TRX Aussie Rows', door: 'Doorframe Rows', prone: 'Prone W Pulls', proneY: 'Prone Y Raises', lateral: 'DB Lateral Raise|Water Bottle Lateral Raise', cablelat: 'Cable Lateral Raise', machlat: 'Machine Lateral Raise',
   facepull: 'Face Pulls', pecdeck: 'Reverse Pec Deck', rearfly: 'DB Rear Delt Fly', curl: 'Standing DB Curls', bagcurl: 'Backpack Curls|Backpack Hammer Curls', cablecurl: 'Cable Curls|Rope Hammer Curls',
@@ -3801,7 +3816,7 @@ const WORKS = {};
 Object.entries({
   'chest|shoulders triceps': 'bench dbbench incline inclinebar machpress pushup',
   'chest|shoulders': 'pecfly cablefly',
-  'shoulders|triceps': 'pike ohp ohpmach',
+  'shoulders|triceps': 'pike ohp ohpmach barpress',
   'shoulders|chest triceps': 'landmine',
   'shoulders|': 'lateral cablelat machlat',
   'back|biceps shoulders': 'pulldown pullup apullup row csrow dbrow bodyrow door bbrow widerow pull45 pull45one bagrow',
@@ -5871,6 +5886,8 @@ function fitWeight(name, sets, lo) {
   if (!top) return top;
   const best = Math.max(...sets.filter(s => !s.bw && num(s.weight) === top).map(s => num(s.reps)));
   if (best >= lo) return top;
+  const managed = sets.filter(s => !s.bw && num(s.weight) && num(s.weight) < top && num(s.reps) >= lo).map(s => num(s.weight));
+  if (managed.length) return Math.max(...managed);
   const step = stepKg(name, top - 0.01);
   return top <= step ? top : Math.max(step, Math.min(round1(top - step), loadable(name, top * (30 + best) / (30 + lo))));
 }
@@ -6835,12 +6852,28 @@ FOODS.push(...[
 // My Muscle Chef lists Calories and protein per meal (menu page, December 2026).
 FOODS.push(...[['Peri Peri Chicken', 470, 50], ['Lemon Pepper Chicken', 486, 53], ['Naked Beef Fajitas', 349, 50]]
   .map(([n, cal, p]) => ({ name: `My Muscle Chef ${n}`, alt: 'mmc', kj: cal * KJ_PER_CAL, p, unit: 'serve', g: 0, each: true })));
+// EARL Canteen wholebowls, from its own nutrition panel. EARL gives no numbers for
+// double chicken, so that one adds an estimated 19.6 g protein and 120 Cal.
+FOODS.push(...[['EARL lime and coconut chicken bowl', 1912, 26.4], ['EARL lime and coconut chicken bowl, double chicken', 2427, 46], ['EARL chicken and hummus bowl', 2070, 40.7]]
+  .map(([name, kj, p]) => ({ name, kj, p, unit: 'bowl', g: 0, each: true })));
 FOODS.push({ name: 'Tassal smoked salmon', kj: 879, p: 24, unit: '', g: 50 });
 FOODS.push({ name: 'Brookfarm gluten free muesli', kj: 1800, p: 9.8, unit: '', g: 50 });
 FOODS.push({ name: 'Mainland Light cheese and crackers', kj: 1550, p: 23.9, unit: 'pack', g: 50 }, { name: 'Mainland Tasty cheese and crackers', kj: 1720, p: 19.5, unit: 'pack', g: 50 });
 // Some weighed foods were first stored per 100 ml. Entries already logged with
 // those figures are put right once, by matching the exact old number.
 const OLD_FIGURES = {"Greek or natural yoghurt":[318.0,5.3],"High protein yoghurt, low fat":[236.0,10.0],"Flavoured yoghurt, low fat":[355.0,4.8],"Soy yoghurt, berry":[433.0,3.8],"Olive oil":[3399.0,0.0],"Canola oil":[3404.0,0.0],"Mayonnaise":[2625.0,0.8],"Sour cream, light":[886.0,3.7],"Salad dressing, French or Italian":[976.0,0.1],"Tomato sauce":[454.0,1.4],"Barbecue sauce":[819.0,0.9],"Soy sauce":[219.0,7.2],"Tomato pasta sauce":[248.0,1.8],"Creamy pasta sauce":[384.0,1.4],"Honey":[1662.0,0.4],"Vanilla ice cream":[443.0,2.0]};
+// Two corrections to logged lifts, from what he told his coach on 31 December 2026:
+// presses of 20 kg or more before then were a standing barbell press, and that
+// day's 20.5 kg bench was the app's own step, not a dumbbell on the rack.
+function fixLoggedLifts() {
+  (state.history || []).forEach(s => {
+    const day = sessionDate(s);
+    s.exercises.forEach(e => {
+      if (e.name === 'DB Shoulder Press' && day < '2026-12-31' && e.sets.some(x => num(x.weight) >= 20)) e.name = 'Standing Barbell Press';
+      if (e.name === 'DB Bench Press' && day === '2026-12-31') e.sets.forEach(x => { if (num(x.weight) === 20.5) x.weight = '20'; });
+    });
+  });
+}
 function fixOldFigures() {
   const now = new Map(FOODS.map(f => [f.name, f]));
   let fixed = 0;
@@ -6862,6 +6895,8 @@ const STARTER_MEALS = [
   { name: 'Scrambled eggs, salmon and potato', meals: ['Breakfast'], items: [['Scrambled egg with milk', 180], ['Smoked salmon', 50], ['Potato, boiled', 150], ['Baby spinach', 30]] },
   { name: 'Poached eggs, beans and spinach', meals: ['Breakfast'], items: [['Egg, poached', 150], ['Baked beans', 140], ['Baby spinach', 30]] },
   { name: 'Chicken and rice box', meals: ['Lunch'], items: [['Chicken breast, grilled', 150], ['White rice, cooked', 200], ['Broccoli', 100], ['Carrot, cooked', 80], ['Olive oil', 9]] },
+  { name: 'EARL lime and coconut chicken, double', meals: ['Lunch'], items: [['EARL lime and coconut chicken bowl, double chicken', 1]] },
+  { name: 'EARL chicken and hummus bowl', meals: ['Lunch'], items: [['EARL chicken and hummus bowl', 1]] },
   { name: 'Peri Peri Chicken, My Muscle Chef', meals: ['Lunch'], items: [['My Muscle Chef Peri Peri Chicken', 1]] },
   { name: 'Lemon Pepper Chicken, My Muscle Chef', meals: ['Lunch'], items: [['My Muscle Chef Lemon Pepper Chicken', 1]] },
   { name: 'Naked Beef Fajitas, My Muscle Chef', meals: ['Lunch'], items: [['My Muscle Chef Naked Beef Fajitas', 1]] },
@@ -7405,6 +7440,7 @@ function refreshAll() {
   validateExerciseState();
   saveState();
   fixOldFigures();
+  fixLoggedLifts();
   renderHomeState();
   renderQuickStart();
   renderWorkout();
@@ -7511,6 +7547,7 @@ bindTabSwipe();
 
 loadState();
 fixOldFigures();
+fixLoggedLifts();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if (state.activeWorkout && WORKOUTS[state.activeWorkout]) {
   activeWorkout = state.activeWorkout;
