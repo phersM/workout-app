@@ -5598,6 +5598,17 @@ function lastSets(name, wantLight) {
 }
 function topWeight(sets) { return Math.max(...sets.map(s => s.bw ? 0 : (num(s.weight) || 0))); }
 
+// Weight that suits the bottom of today's rep range, going by the best set at the
+// heaviest weight last time. It only ever comes down, by at least one step.
+function fitWeight(name, sets, lo) {
+  const top = topWeight(sets);
+  if (!top) return top;
+  const best = Math.max(...sets.filter(s => !s.bw && num(s.weight) === top).map(s => num(s.reps)));
+  if (best >= lo) return top;
+  const step = stepKg(name, top - 0.01);
+  return top <= step ? top : Math.max(step, Math.min(round1(top - step), loadable(name, top * (30 + best) / (30 + lo))));
+}
+
 // { text, kg, reps } for today, or null. kg and reps start off the set controls.
 function nextStep(ex, variant, { light: lightDay = isLight(), any = false } = {}) {
   if (!(any || isPlanWorkout()) || !ex.muscle) return null;
@@ -5617,21 +5628,24 @@ function nextStep(ex, variant, { light: lightDay = isLight(), any = false } = {}
       const top = topWeight(full);
       if (assisted) return { move: 'light', text: `${setWord} with ${load === 1 ? 'your usual assistance' : 'more assistance than usual'}.`, kg: top ? (load === 1 ? top : loadable(name, top * 1.2)) : null, reps: [lo] };
       if (!top) return { move: 'light', text: `${setWord}, a rep or two fewer than last time.`, reps: [Math.max(1, Math.min(...full.map(s => num(s.reps))) - 1)] };
-      const kg = load === 1 ? top : Math.min(top, loadable(name, top * load));
+      const fit = fitWeight(name, full, lo), kg = load === 1 ? fit : Math.min(fit, loadable(name, top * load));
+      if (load === 1 && kg < top) return { move: 'light', text: `${kg} kg for ${setWord}. Down from ${top} kg so you can reach ${lo} reps.`, kg, reps: [lo] };
       return { move: 'light', text: `${kg} kg for ${setWord}. ${why}`, kg, reps: [lo] };
     }
-    const lightKg = light && topWeight(light);
-    if (lightKg) return { move: 'light', text: `Repeat ${lightKg} kg for ${setWord}. ${why}`, kg: lightKg, reps: [lo] };
+    const lightKg = light && (assisted ? topWeight(light) : fitWeight(name, light, lo));
+    if (lightKg) return { move: 'light', text: `Use ${lightKg} kg for ${setWord}. ${why}`, kg: lightKg, reps: [lo] };
     return { move: 'light', text: `Start light. ${setWord}, 3 to 4 reps left.`, reps: [lo] };
   }
   if (!full) {
-    const lightKg = light && topWeight(light);
+    const lightKg = light && (assisted ? topWeight(light) : fitWeight(name, light, lo));
     if (lightKg) return { move: 'new', text: `Start from ${lightKg} kg and finish with 2 reps left.`, kg: lightKg, reps: [lo] };
     return { move: 'new', text: 'First time: start light and leave 3 reps in the tank.', reps: [lo] };
   }
   const reps = full.map(s => num(s.reps));
   const weights = full.map(s => s.bw ? 0 : (num(s.weight) || 0));
   const top = Math.max(...weights);
+  const fit = assisted ? top : fitWeight(name, full, lo);
+  if (fit < top) return { move: 'down', text: `Go down from ${top} to ${fit} kg so you reach ${lo} reps.`, kg: fit, reps: [lo] };
   if (new Set(weights).size > 1) return { move: 'hold', text: `Use ${top} kg on every set before going heavier.`, kg: top, reps: [lo] };
   // Biceps sets can be trimmed by the weekly limit, so judge those on the sets done
   const enough = full.length >= (ex.muscle === 'Biceps' ? Math.min(planned, variant.sets) : variant.sets);
@@ -5646,7 +5660,6 @@ function nextStep(ex, variant, { light: lightDay = isLight(), any = false } = {}
   }
   const kg = top || null, stay = top ? `Stay at ${top} kg${assisted ? ' of assistance' : ''}. ` : '';
   if (!enough) return { move: 'hold', text: `${stay}Complete all ${variant.sets} sets first.`, kg, reps };
-  if (reps.every(r => r < lo) && top && !assisted) return { move: 'down', text: `Drop a little below ${top} kg so you reach ${lo} reps.`, kg: Math.max(1, round1(top - stepKg(name, top - 0.01))), reps: [lo] };
   return { move: 'rep', text: `${stay}Add 1 rep to one set, building to ${hi}.`, kg, reps };
 }
 function nextStepHtml(ex, variant) {
