@@ -776,6 +776,41 @@
   .text-btn { background: none; border: 0; min-height: 44px; padding: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer; }
   .fd-totals { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 13px; color: var(--text-dim); padding: 10px 0 4px; }
   .fd-num { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 34px; line-height: 1; color: var(--accent); }
+  /* Push-ups on home days: the Rope & Rung dial */
+  .pu-back { min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+  .pu-title { font-size: 26px; font-weight: 600; line-height: 1.2; margin: 4px 0; }
+  .pu-sub { font-size: 16px; line-height: 1.45; color: var(--text-dim); }
+  .pu-sets { display: flex; gap: 8px; margin: 16px 0 0; }
+  .pu-sets span { flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-strong); border-radius: 10px; font-size: 17px; font-weight: 600; color: var(--text-faint); }
+  .pu-sets .done { background: var(--accent); border-color: var(--accent); color: #0a0a0a; }
+  .pu-sets .now { border: 2px solid var(--accent); color: var(--text); }
+  .pu-dial { position: relative; width: min(262px, 66vw); aspect-ratio: 1; margin: 28px auto 0; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .pu-dial:focus-visible { outline: 3px solid var(--accent); outline-offset: 12px; }
+  .pu-ring, .pu-prog { position: absolute; inset: 0; border-radius: 50%; }
+  .pu-ring::after { content: ''; position: absolute; inset: 24px; border-radius: 50%; background: var(--bg-card); }
+  .pu-ticks { position: absolute; inset: 5px; border-radius: 50%; pointer-events: none; background: repeating-conic-gradient(rgba(10,10,10,.55) 0 .8deg, transparent .8deg 18deg); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px)); }
+  .pu-prog { inset: 30px; -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
+  .pu-arm { position: absolute; inset: 0; pointer-events: none; }
+  .pu-dial:not(.drag) .pu-arm { transition: transform .25s ease-out; }
+  .pu-knob { position: absolute; top: -15px; left: 50%; margin-left: -27px; width: 54px; height: 54px; border-radius: 50%; background: #f5f5f5; border: 5px solid var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+  .pu-mid { position: absolute; inset: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+  .pu-mid b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 100px; line-height: .9; color: var(--accent); }
+  .pu-mid span { font-size: 16px; color: var(--text-dim); }
+  .pu-row { display: flex; gap: 10px; margin: 26px 0 0; }
+  .pu-row button { min-height: 68px; border-radius: 14px; font: inherit; cursor: pointer; }
+  .pu-step { flex: 0 0 68px; border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text); font-size: 28px !important; }
+  .pu-bank { flex: 1; border: 0; background: var(--accent); color: #0a0a0a; font-size: 20px !important; font-weight: 700 !important; }
+  .pu-undo { display: block; margin: 8px auto 0; min-height: 48px; }
+  .pu-done { margin: 24px 0 4px; padding: 20px 16px; border: 2px solid var(--accent); border-radius: 16px; }
+  .pu-done b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 76px; line-height: 1; color: var(--accent); }
+  .pu-done p { font-size: 16px; line-height: 1.45; margin-top: 8px; }
+  .pu-more img { display: block; width: 100%; height: auto; border-radius: 12px; margin: 4px 0 12px; }
+  .pu-more ol { padding: 0; }
+  .pu-more li { font-size: 16px; line-height: 1.45; margin: 0 0 10px 20px; }
+  .pu-more p { font-size: 16px; line-height: 1.45; margin-bottom: 12px; color: var(--text-dim); }
+  .pu-more button { width: 100%; min-height: 56px; margin-bottom: 14px; border: 1px solid var(--accent); border-radius: 12px; background: none; color: var(--text); font: inherit; font-size: 17px; cursor: pointer; }
+  .up-next.done-line { cursor: pointer; color: var(--text-dim); }
+  @media (prefers-reduced-motion: reduce) { .pu-dial:not(.drag) .pu-arm { transition: none; } }
   .fd-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; margin-top: 7px; }
   .fd-bar > div { height: 100%; background: var(--accent); }
   .fd-item { display: flex; align-items: center; border-bottom: 1px solid var(--border); }
@@ -2195,6 +2230,7 @@
   </div>
 
   <!-- PROGRESS -->
+  <div class="page" id="page-push"><div id="pushContainer"></div></div>
   <div class="page" id="page-progress">
     <div class="progress-header">
       <div class="progress-title">Progress</div>
@@ -2301,12 +2337,12 @@
 // ===== EXERCISE DATA =====
 // ===== 90-DAY PROGRAM =====
 // Upper / lower split so each muscle is trained about twice a week.
-// slot(id, block, rail, muscle, options): the first option is the default. Each
-// option is [name, cue, sets, reps, bodyweight?, kind?]. The LAST option is
-// always the no-gym version, picked automatically when Where is set to Home.
-function slot(id, block, rail, muscle, options) {
+// slot(id, block, rail, muscle, options): the first option is the default unless
+// start says otherwise. Each option is [name, cue, sets, reps, bodyweight?, kind?].
+// The FOURTH option is always the no-gym version, picked automatically when Where is set to Home.
+function slot(id, block, rail, muscle, options, start = 0) { // start = the option it opens on
   return {
-    id, block, blockRail: rail, rail, muscle, name: options[0][0],
+    id, block, blockRail: rail, rail, muscle, name: options[start][0], ...(start ? { start } : {}),
     alternates: options.map(([name, cue, sets, reps, bw, kind]) => ({ name, cue, sets, reps, bwDefault: !!bw, ...(kind ? { kind } : {}) }))
   };
 }
@@ -2335,8 +2371,9 @@ const row = (id, sets) => slot(id, 'Back', R.pull, 'Back', [
   ['Chest-supported Row', 'Chest on the pad. Pull elbows back. Pause.', sets, '8-12'],
   ['Single-arm DB Row', 'Knee on bench. Pull DB to hip. Squeeze.', sets, '8-12'],
   ['Doorframe Rows', 'Home option. Check the frame is solid. Lean back, pull chest forward.', sets, '10-15', true],
-  ['Bent-over Barbell Row', 'Hinge with a flat back. Pull the bar to your belly. Lower it slowly, no jerking.', sets, '8-12']
-]);
+  ['Bent-over Barbell Row', 'Hinge with a flat back. Pull the bar to your belly. Lower it slowly, no jerking.', sets, '8-12'],
+  ['Wide-grip Cable Row', 'Wide bar, elbows out. Pull to your lower chest. Squeeze the shoulder blades, then stretch forward slowly.', sets, '8-12']
+], 5);
 const incline = (id, sets) => slot(id, 'Chest', R.push, 'Chest', [
   ['Incline DB Press', 'Bench at 30°. Lower to upper chest. Press up and slightly in.', sets, '8-12'],
   ['Machine Chest Press', 'Handles at mid-chest. Press smoothly. Controlled return.', sets, '8-12'],
@@ -2365,6 +2402,18 @@ const UPPER_A = [
     ['Neutral-grip Pulldown', 'Palms facing. Pull to upper chest. Shoulders down.', 3, '8-12'],
     ['Assisted Pull-ups', 'Machine assist. Full range. Smooth on the way down.', 3, '8-12'],
     ['Prone W Pulls', 'Home option. Lie face down. Pull elbows to ribs, squeeze shoulder blades.', 3, '10-15', true]
+  ], 1),
+  slot('ua_lat', 'Back', R.pull, 'Back', [
+    ['45° Cable Pulldown', 'Kneel facing a high pulley, leaning back slightly. Drive your elbows down to your back pockets.', 2, '10-12'],
+    ['Straight-arm Pulldown', 'Lean forward a little, arms nearly straight. Sweep the bar down to your thighs.', 2, '10-15'],
+    ['Single-arm Cable Pulldown', 'Kneel facing a high pulley. Drive one elbow down to your hip.', 2, '10-12/arm'],
+    ['Backpack Rows', 'Home option. Load a backpack. One hand on a chair, pull the bag to your hip.', 2, '10-15/arm']
+  ]),
+  slot('ua_rear', 'Shoulders', R.pull, 'Shoulders', [
+    ['Cable Rear Delt Fly', 'Cables crossed at shoulder height, soft elbows. Sweep the hands wide. Go light, so your back does not take over.', 2, '15-20'],
+    ['Reverse Pec Deck', 'Chest on the pad. Open the arms wide.', 2, '15-20'],
+    ['DB Rear Delt Fly', 'Hinge forward, soft elbows. Raise out to the sides.', 2, '15-20'],
+    ['Prone Y Raises', 'Home option. Lie face down. Thumbs up, raise into a Y.', 2, '15-20', true]
   ]),
   slot('ua_ohp', 'Shoulders', R.push, 'Shoulders', [
     ['DB Shoulder Press', 'Seated, back supported. Press up without arching.', 3, '6-8'],
@@ -2436,7 +2485,8 @@ const UPPER_B = [
     ['Face Pulls', 'Rope at face height. Pull to forehead, elbows high. Pause.', 2, '15-20'],
     ['Reverse Pec Deck', 'Chest on the pad. Open the arms wide.', 2, '15-20'],
     ['DB Rear Delt Fly', 'Hinge forward, soft elbows. Raise out to the sides.', 2, '15-20'],
-    ['Prone Y Raises', 'Home option. Lie face down. Thumbs up, raise into a Y.', 2, '15-20', true]
+    ['Prone Y Raises', 'Home option. Lie face down. Thumbs up, raise into a Y.', 2, '15-20', true],
+    ['Cable Rear Delt Fly', 'Cables crossed at shoulder height, soft elbows. Sweep the hands wide. Go light, so your back does not take over.', 2, '15-20']
   ]),
   hammers('ub_hammer', 2),
   slot('ub_tri', 'Triceps', R.tri, 'Triceps', [
@@ -3246,9 +3296,13 @@ function cleanBackup(b) {
   if (Array.isArray(b.hiddenMeals)) out.hiddenMeals = b.hiddenMeals.map(x => cleanText(x));
   if (b.targets && typeof b.targets === 'object') out.targets = Object.fromEntries(['protein', 'cal'].filter(k => cleanNum(b.targets[k], 20000)).map(k => [k, cleanNum(b.targets[k], 20000)]));
   ['useKJ', 'hidePics', 'weekFlip'].forEach(k => { if (typeof b[k] === 'boolean') out[k] = b[k]; });
+  const push = days(b.push, v => ({ aim: Math.round(cleanNum(v.aim, 60)) || 10, n: v.n === 3 ? 3 : 5, sets: (Array.isArray(v.sets) ? v.sets : []).slice(0, 10).map(x => Math.round(cleanNum(x, 60))).filter(x => x > 0), ...(v.circuit === true ? { circuit: true } : {}) }));
+  Object.keys(push).forEach(d => { if (!push[d].sets.length && !push[d].circuit) delete push[d]; });
+  if (Object.keys(push).length) out.push = push;
   if (Array.isArray(b.supps)) out.supps = cleanSupps(b.supps);
   if (isDay(b.whereOn)) out.whereOn = b.whereOn;
   if (REST_CHOICES.includes(b.restSec)) out.restSec = b.restSec;
+  if (b.backPlan === true) out.backPlan = true;
   out.where = b.where === 'home' ? 'home' : 'gym';
   if (WARMUPS.includes(b.warmupType)) out.warmupType = b.warmupType;
   if (isDay(b.lastBackup)) out.lastBackup = b.lastBackup;
@@ -3282,14 +3336,19 @@ function validateExerciseState() {
     const exState = state.exercises[exId];
     if (typeof exState.altIdx !== 'number' || exState.altIdx < 0 || exState.altIdx >= def.alternates.length) {
       // Reset to default alternate
-      const variant = def.alternates[0];
+      const variant = def.alternates[def.start || 0];
       const isHold = isHoldVariant(variant);
-      exState.altIdx = 0;
+      exState.altIdx = def.start || 0;
       exState.sets = Array.from({ length: variant.sets }, () => ({
         reps: '', weight: '', bw: variant.bwDefault, done: false, hold: isHold
       }));
     }
   });
+  // His back plan from 31 December: move cards he hasn't started to the new picks, once
+  if (!state.backPlan) {
+    ['ua_row', 'ua_pulldown', 'fb_row'].forEach(id => { const cur = state.exercises[id], def = findExerciseDef(id); if (cur && cur.altIdx !== HOME_ALT && isUntouched(cur)) { cur.altIdx = def.start; cur.sets = cur.sets.map(x => ({ ...x, bw: false, hold: false })); } });
+    state.backPlan = true;
+  }
 }
 
 // ===== INIT EXERCISE STATE =====
@@ -3615,6 +3674,7 @@ const mirror = ([x, y]) => [100 - x, y];
 const gymBall = x => `<circle cx="${x}" cy="84" r="11" fill="#3f79a8" stroke="#2a5578" stroke-width="1"/><path d="M${x - 10.4} 81Q${x} 75 ${x + 10.4} 81M${x - 10.4} 87Q${x} 93 ${x + 10.4} 87" fill="none" stroke="#2a5578" stroke-width=".8"/><path d="M${x - 7} 78Q${x - 4} 75 ${x} 74.6" fill="none" stroke="#a9cfee" stroke-width="1.4" stroke-linecap="round"/>`;
 const mat = '<rect x="3" y="24" width="94" height="52" rx="6" fill="#2f4a5e" stroke="#4d7391" stroke-width="1"/><path d="M8 24V76M92 24V76" stroke="#4d7391" stroke-width=".8"/>';
 const FLYTOWERS = rubberFoot(7) + rubberFoot(93) + tube('M7 92V8M93 92V8', 4) + pivot(7, 12) + pivot(93, 12);
+const REARTOWERS = rubberFoot(7) + rubberFoot(93) + tube('M7 92V8M93 92V8', 4) + pivot(7, 27) + pivot(93, 27);
 const POSES = {
   bench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'bar', art: tube('M26 92V40', 3) + tube('M24 40H29', 2.4) }, { a: [34, 34] }, { a: [43, 51.6] }),
   dbbench: two({ h: [58, 59], t: -90, k: [76, 91], K: [72, 91], g: FLAT, pad: 'M18 66H64', w: 'db' }, { a: [34, 34] }, { a: [42, 52.4] }),
@@ -3628,6 +3688,15 @@ const POSES = {
     { a: [83, 33], A: [17, 33], b: 1, B: -1, art: FLYTOWERS, top: '<path d="M93 12L83 33M7 12L17 33" stroke="#d6dbe1" stroke-width=".9"/>' },
     { al: 0.86, a: [53.6, 55], A: [46.4, 55], b: 1, B: -1, art: FLYTOWERS, top: '<path d="M93 12L55 54M7 12L45 54" stroke="#d6dbe1" stroke-width=".9"/>' }),
   bbrow: two({ w: 'bar', h: [35, 56], t: 58, n: -10, k: [50, 91], K: [47, 91], view: [2, 22, 96, 76] }, { a: [60, 73] }, { a: [51.6, 61], b: 1 }),
+  widerow: two(behind({ h: [50, 64], th: 0.35, k: [59, 90], K: [41, 90], w: 'grip', mid: cushion('M41 72H59', 5) + tube('M50 76V92', 4) }),
+    { al: 0.55, a: [68, 30], A: [32, 30], b: 1, B: -1, armsUnder: 1, art: rubberFoot(50) + tube('M50 92V12', 5) + tube('M26 30H74', 2) },
+    { a: [71, 45], A: [29, 45], al: 0.8, b: -1, B: 1, armsUnder: 1, art: rubberFoot(50) + tube('M50 92V12', 5) + tube('M24 45H76', 2) }),
+  pull45: two({ h: [38, 72], k: [20, 88], K: [18, 88], j: 1, f: 62, g: 'M94 95V6H88', c: [88, 8], w: 'grip' }, { t: -4, a: [55, 29] }, { t: -14, a: [45, 57] }),
+  pull45one: two({ h: [38, 72], k: [20, 88], K: [18, 88], j: 1, f: 62, g: 'M94 95V6H88', c: [88, 8], w: 'grip', near: 1, A: [48, 70] }, { t: -4, a: [55, 29] }, { t: -14, a: [45, 57] }),
+  straightarm: two(stand({ h: [42, 53], t: 20, n: -8, k: [46, 91], K: [42, 91], g: 'M94 95V6H88', c: [88, 8], w: 'grip' }), { a: [73, 21] }, { a: [57, 53] }),
+  cablerear: two(behind({ w: 'grip' }),
+    { al: 0.62, a: [57, 27], A: [43, 27], b: -1, B: 1, armsUnder: 1, art: REARTOWERS + '<path d="M7 27L57 27M93 27L43 27" stroke="#d6dbe1" stroke-width=".9"/>' },
+    { a: [86, 30], A: [14, 30], b: 1, B: -1, art: REARTOWERS + '<path d="M7 27L86 30M93 27L14 30" stroke="#d6dbe1" stroke-width=".9"/>' }),
   pushup: two({ t: 76, n: -8, f: 78, w: '', a: [68, 92.6], view: [-3, 45, 100, 53] }, { h: [42, 74], k: [6, 88.4], K: [5, 88.4] }, { h: [43.4, 82.4], t: 83, k: [5, 88.4], K: [4, 88.4] }),
   diamond: two({ t: 76, n: -8, f: 78, w: '', a: [60, 92.6], view: [-3, 45, 100, 53] }, { h: [42, 74], k: [6, 88.4], K: [5, 88.4] }, { h: [43.4, 82.4], t: 83, k: [5, 88.4], K: [4, 88.4] }),
   pike: two({ f: 70, k: [28, 86], K: [26.6, 86], a: [70, 92], w: '' }, { h: [46, 52], t: 128, n: 18 }, { h: [50, 59], t: 131, n: -6 }),
@@ -3640,6 +3709,7 @@ const POSES = {
   row: two({ h: [34, 73], k: [66, 78], K: [65, 77], f: -70, g: 'M34 83V94M20 94H92V60', pad: 'M24 82H44', c: [92, 64], w: 'grip', over: 'M72 66V90' }, { t: 14, a: [65, 58] }, { t: -4, a: [44, 62] }),
   csrow: two({ h: [40, 72], t: 42, k: [22, 91], K: [20, 91], g: 'M56 74L52 94M40 94H66', pad: 'M48 75L66 55', w: 'db' }, { a: [60, 80] }, { a: [48, 62] }),
   dbrow: two({ h: [36, 54], t: 78, n: -14, k: [30, 91], K: [24, 69], F: 80, J: 1, A: [62, 70], g: 'M26 76V94M64 76V94', pad: 'M18 75H72', w: 'db', near: 1 }, { a: [60, 75] }, { a: [46, 54] }),
+  bagrow: two({ h: [36, 54], t: 78, n: -14, k: [30, 91], K: [24, 69], F: 80, J: 1, A: [62, 70], g: 'M26 76V94M64 76V94', pad: 'M18 75H72', w: 'bag', near: 1 }, { a: [60, 75] }, { a: [46, 54] }),
   bodyrow: two({ g: 'M84 95V4', f: -30, w: '' }, { h: [44, 62], t: -32, a: [56, 34], k: [76, 90], K: [75, 90], over: 'M56 34L84 26' }, { h: [54, 57], t: -20, a: [58, 41], k: [76, 90], K: [75, 90], over: 'M58 41L84 26' }),
   prone: two({ front: 1, rear: 1, above: 1, h: [50, 52], k: [56, 91], K: [44, 91], w: '', view: [0, 18, 100, 64], turn: 'translate(-3 7) scale(.86) rotate(90 50 50)' }, { a: [68, 3], A: [32, 3], b: 1, B: -1, art: `<g transform="rotate(-90 50 50) scale(1.163) translate(3 -7)">${mat}</g>` }, { a: [70, 21], A: [30, 21], b: -1, B: 1, art: `<g transform="rotate(-90 50 50) scale(1.163) translate(3 -7)">${mat}</g>` }),
   proneY: [{ front: 1, rear: 1, above: 1, h: [50, 52], k: [56, 91], K: [44, 91], w: '', view: [0, 18, 100, 64], turn: 'translate(-3 7) scale(.86) rotate(90 50 50)', a: [73, 6], A: [27, 6], b: 1, B: -1, art: `<g transform="rotate(-90 50 50) scale(1.163) translate(3 -7)">${mat}</g>` }, { h: [42, 87], t: 85, n: -12, k: [4, 90], K: [4, 90], f: 170, w: '', view: [-4, 32, 104, 66.5], a: [93, 74] }],
@@ -3702,7 +3772,7 @@ const POSES = {
 // which picture each exercise uses
 const POSE_OF = {};
 Object.entries({
-  bench: 'Barbell Bench Press|Smith Machine Press', dbbench: 'DB Bench Press', incline: 'Incline DB Press', inclinebar: 'Incline Smith Press', machpress: 'Machine Chest Press', pecfly: 'Pec Deck Fly', cablefly: 'Cable Fly', bbrow: 'Bent-over Barbell Row',
+  bench: 'Barbell Bench Press|Smith Machine Press', dbbench: 'DB Bench Press', incline: 'Incline DB Press', inclinebar: 'Incline Smith Press', machpress: 'Machine Chest Press', pecfly: 'Pec Deck Fly', cablefly: 'Cable Fly', bbrow: 'Bent-over Barbell Row', widerow: 'Wide-grip Cable Row', pull45: '45° Cable Pulldown', pull45one: 'Single-arm Cable Pulldown', straightarm: 'Straight-arm Pulldown', bagrow: 'Backpack Rows', cablerear: 'Cable Rear Delt Fly',
   pushup: 'Push-ups', diamond: 'Diamond Push-ups', pike: 'Pike Push-ups', ohp: 'DB Shoulder Press', ohpmach: 'Machine Shoulder Press', landmine: 'Landmine Press',
   pulldown: 'Lat Pulldown|Neutral-grip Pulldown', pullup: 'Pull-ups', apullup: 'Assisted Pull-ups', row: 'Seated Row', csrow: 'Chest-supported Row', dbrow: 'Single-arm DB Row',
   bodyrow: 'TRX Aussie Rows', door: 'Doorframe Rows', prone: 'Prone W Pulls', proneY: 'Prone Y Raises', lateral: 'DB Lateral Raise|Water Bottle Lateral Raise', cablelat: 'Cable Lateral Raise', machlat: 'Machine Lateral Raise',
@@ -3733,8 +3803,10 @@ Object.entries({
   'shoulders|triceps': 'pike ohp ohpmach',
   'shoulders|chest triceps': 'landmine',
   'shoulders|': 'lateral cablelat machlat',
-  'back|biceps shoulders': 'pulldown pullup apullup row csrow dbrow bodyrow door bbrow',
+  'back|biceps shoulders': 'pulldown pullup apullup row csrow dbrow bodyrow door bbrow widerow pull45 pull45one bagrow',
+  'back|': 'straightarm',
   'shoulders back|': 'prone proneY facepull pecdeck rearfly',
+  'shoulders|back': 'cablerear',
   'triceps|chest shoulders ': 'diamond',
   'biceps|forearms': 'curl bagcurl cablecurl hammer inclinecurl',
   'triceps|': 'pushdown overhead cableoh',
@@ -4414,6 +4486,7 @@ function cancelTimer() {
 function updateNextSet() {
   const el = document.getElementById('timerNext');
   if (!el) return;
+  if (currentTab === 'push') { const p = pushPlan(), l = pushLog(); el.innerHTML = `<b>Push-ups</b><br>Set ${(l ? l.sets.length : 0) + 1}: ${p.aim} reps`; return; }
   const list = getActiveExercises(), at = Math.max(0, list.findIndex(x => x.id === lastTicked));
   for (const ex of [...list.slice(at), ...list.slice(0, at)]) {
     const st = state.exercises[ex.id];
@@ -4602,7 +4675,7 @@ function bindTabSwipe() {
     if (e.touches.length !== 1) { tracking = false; return; }
     const target = e.target;
     // A wet thumb sliding while you train must not change the page
-    if (currentTab === 'workout' || document.getElementById('sheet').classList.contains('open')) { tracking = false; return; }
+    if (currentTab === 'workout' || currentTab === 'push' || document.getElementById('sheet').classList.contains('open')) { tracking = false; return; }
     if (target.closest('input, textarea, select, .pb-overlay.visible')) {
       tracking = false;
       return;
@@ -5539,6 +5612,151 @@ function lightLoad() { return isEasyWeek() ? (usualStart() ? 1 : 0.75) : phase()
 function isLight() { return isEasyWeek() || !!phase().light; }
 function isPlanWorkout(key = activeWorkout) { return PLAN_KEYS.includes(key); }
 
+// ----- Push-ups on home days -----
+// The dial and form guide come from Rope & Rung. The targets don't: these are
+// small sets that stop short of failure, twice a week, and never on the day
+// before an upper-body or full-body session. Index 0 = Monday.
+const PUSH_DAYS = { four: [1, 4], three: [3, 6] };
+const PUSH = { first: 10, top: 20, low: 6, sets: 5, lightSets: 3, rest: 120, max: 60, perTurn: 20 };
+let pushDial = null; // reps on the dial, null = this set's aim
+
+function pushDue() { return planDay() >= 1 && planDay() <= PLAN.days && PUSH_DAYS[weekType()].includes((new Date().getDay() + 6) % 7); }
+function pushLog(date = dateAgo(0)) { return (state.push && state.push[date]) || null; }
+function pushTotal(log) { return log ? log.sets.reduce((a, b) => a + b, 0) : 0; }
+function pushPlan() {
+  const now = pushLog();
+  if (now && now.sets.length) return { aim: now.aim, n: now.n };
+  const last = Object.keys(state.push || {}).filter(d => d < dateAgo(0) && state.push[d].sets.length).sort().pop();
+  const n = isLight() ? PUSH.lightSets : PUSH.sets, p = last && state.push[last];
+  if (!p) return { aim: PUSH.first, n };
+  if (p.n === PUSH.sets && p.sets.length >= p.n && p.sets.every(r => r >= p.aim)) return { aim: n === PUSH.sets ? Math.min(PUSH.top, p.aim + 1) : p.aim, n };
+  return { aim: Math.min(...p.sets) < p.aim - 2 ? Math.max(PUSH.low, p.aim - 1) : p.aim, n };
+}
+// The same number of reps with nothing that loads the shoulders
+function pushCircuit(total) {
+  return ['Squats', 'Lunges', 'Sit-ups', 'Step-ups'].map((name, i) => [name, Math.floor(total / 4) + (i < total % 4 ? 1 : 0)]);
+}
+function pushLine() {
+  if (!pushDue()) return '';
+  const log = pushLog(), p = pushPlan(), left = log ? p.n - log.sets.length : p.n;
+  const done = log && (log.circuit || left <= 0);
+  const text = !log ? `Push-ups: <b>${p.n} sets of ${p.aim}</b>` : log.circuit ? '✓ Shoulder-friendly circuit done' : done ? `✓ Push-ups: ${pushTotal(log)} done` : `Push-ups: <b>${left} ${left === 1 ? 'set' : 'sets'} to go</b>`;
+  return `<button class="up-next${done ? ' done-line' : ''}" onclick="openPush()"><span>${text}</span><span>→</span></button>`;
+}
+function openPush() {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'home'));
+  document.querySelector('.tab-nav').style.setProperty('--tab-idx', 0);
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-push').classList.add('active');
+  document.getElementById('headerTitle').textContent = 'Push-ups';
+  currentTab = 'push';
+  pushDial = null;
+  renderPush();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+function savePush(log) {
+  state.push = state.push || {};
+  if (log && (log.sets.length || log.circuit)) state.push[dateAgo(0)] = log; else delete state.push[dateAgo(0)];
+  pushDial = null;
+  saveState();
+  renderPush();
+}
+function bankPush() {
+  const p = pushPlan(), log = pushLog() || { aim: p.aim, n: p.n, sets: [] }, reps = pushDial === null ? p.aim : pushDial;
+  if (reps < 1 || log.sets.length >= log.n) return;
+  hapticTick();
+  log.sets.push(reps);
+  delete log.circuit;
+  savePush(log);
+  if (log.sets.length < log.n) startTimer(PUSH.rest); else { cancelTimer(); playFinishChime(); }
+}
+function undoPush() {
+  const log = pushLog();
+  if (!log) return;
+  cancelTimer();
+  if (log.circuit) delete log.circuit; else log.sets.pop();
+  savePush(log);
+}
+function circuitDone() {
+  const p = pushPlan();
+  cancelTimer();
+  hapticTick();
+  savePush({ ...(pushLog() || { aim: p.aim, n: p.n, sets: [] }), circuit: true });
+}
+function turnPush(reps) {
+  pushDial = Math.max(0, Math.min(PUSH.max, reps));
+  drawPush();
+}
+function drawPush() {
+  const dial = document.getElementById('puDial');
+  if (!dial) return;
+  const p = pushPlan(), log = pushLog(), reps = pushDial === null ? p.aim : pushDial, deg = reps % PUSH.perTurn / PUSH.perTurn * 360;
+  dial.querySelector('.pu-ring').style.background = reps >= PUSH.perTurn ? 'var(--accent)' : `conic-gradient(var(--accent) 0deg ${deg}deg, #34322d ${deg}deg 360deg)`;
+  dial.querySelector('.pu-prog').style.background = `conic-gradient(#f5f5f5 0deg ${Math.min(1, pushTotal(log) / (p.aim * p.n)) * 360}deg, transparent 0deg)`;
+  dial.querySelector('.pu-arm').style.transform = `rotate(${deg}deg)`;
+  dial.querySelector('b').textContent = reps;
+  dial.setAttribute('aria-valuenow', reps);
+  dial.setAttribute('aria-valuetext', `${reps} push-ups`);
+  const bank = document.getElementById('puBank');
+  bank.textContent = `Done: ${reps} ${reps === 1 ? 'rep' : 'reps'}`;
+  bank.disabled = reps < 1;
+}
+function renderPush() {
+  const p = pushPlan(), log = pushLog(), sets = log ? log.sets : [], total = pushTotal(log), over = log && (log.circuit || sets.length >= p.n);
+  const last = sets[sets.length - 1], drop = !over && sets.length && last < p.aim * 0.6;
+  const banked = Object.values(state.push || {}).reduce((a, l) => a + pushTotal(l), 0);
+  const hit = sets.length >= p.n && sets.every(r => r >= p.aim);
+  document.getElementById('pushContainer').innerHTML = `
+    <button class="pu-back" onclick="switchTab('home')">‹ Home</button>
+    <div class="pu-title">${p.n} sets of ${p.aim}</div>
+    <div class="pu-sub">Stop each set with 2 or 3 good reps left. Rest 2 minutes between sets.</div>
+    ${over && !sets.length ? '' : `<div class="pu-sets" aria-label="Sets">${Array.from({ length: p.n }, (_, i) => `<span class="${i < sets.length ? 'done' : i === sets.length && !over ? 'now' : ''}">${i < sets.length ? sets[i] : p.aim}</span>`).join('')}</div>`}
+    ${over ? `<div class="pu-done">${log.circuit && !sets.length ? '<b>Done</b><p>Circuit finished. Push-ups pick up where you left off next time.</p>' : `<b>${total}</b><p>${log.circuit ? 'push-ups, then the circuit.' : 'push-ups done.'} ${log.circuit ? '' : hit ? (p.n === PUSH.sets && p.aim < PUSH.top ? `Every set hit, so next time it's ${p.aim + 1} a set.` : 'Every set hit.') : `Next time, stay around ${p.aim} and keep the sets clean.`}${banked > total ? ` That's ${fmt(banked)} since you started.` : ''}</p><p>Still climbing with your crew? Add ${total} in Rope &amp; Rung too.</p>`}</div>`
+    : `<div class="pu-dial" id="puDial" role="slider" tabindex="0" aria-label="Push-ups in this set" aria-valuemin="0" aria-valuemax="${PUSH.max}">
+        <div class="pu-ring"></div><div class="pu-ticks"></div><div class="pu-prog"></div><div class="pu-arm"><div class="pu-knob"></div></div>
+        <div class="pu-mid"><b></b><span>set ${sets.length + 1} of ${p.n}</span></div>
+      </div>
+      <div class="pu-row"><button class="pu-step" onclick="turnPush((pushDial === null ? pushPlan().aim : pushDial) - 1)" aria-label="One less">−</button><button class="pu-bank" id="puBank" onclick="bankPush()"></button><button class="pu-step" onclick="turnPush((pushDial === null ? pushPlan().aim : pushDial) + 1)" aria-label="One more">+</button></div>
+      ${drop ? '<div class="pu-sub" style="margin-top:14px">That set dropped a lot. It\'s fine to call it there today.</div>' : ''}`}
+    ${log ? '<button class="text-btn pu-undo" onclick="undoPush()">Undo the last one</button>' : ''}
+    <details class="tr-more pu-more"><summary>How to do them</summary>
+      <img src="images/pushup-form.jpg" width="960" height="768" loading="lazy" alt="Four chalk drawings: arms straight at the top, hands and shoulders from the front, lowering, and the bottom of a push-up">
+      <ol><li>Hands under your shoulders. Try to twist your palms outward into the floor without moving them.</li><li>One straight line from heels to head. If it breaks, the set is over.</li><li>Lower until your chest is a fist off the floor, elbows about 45° from your sides.</li><li>Press until your arms are straight.</li></ol>
+    </details>
+    ${over ? '' : `<details class="tr-more pu-more"><summary>Sore shoulders or chest? Do this instead</summary>
+      <p>The same ${p.aim * p.n} reps with no pressing. Steady pace, no rush.</p>
+      <ol>${pushCircuit(p.aim * p.n).map(([n, r]) => `<li>${r} ${n.toLowerCase()}</li>`).join('')}</ol>
+      <button onclick="circuitDone()">Circuit done</button>
+      <p>Sharp pain in a joint means stop, not swap.</p>
+    </details>`}`;
+  drawPush();
+  bindPushDial();
+}
+function bindPushDial() {
+  const dial = document.getElementById('puDial');
+  if (!dial) return;
+  let from = null, turn = 0;
+  const angle = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI; };
+  const each = 360 / PUSH.perTurn;
+  dial.addEventListener('pointerdown', e => { from = angle(e); turn = (pushDial === null ? pushPlan().aim : pushDial) * each; dial.classList.add('drag'); dial.setPointerCapture(e.pointerId); });
+  dial.addEventListener('pointermove', e => {
+    if (from === null) return;
+    const a = angle(e);
+    let d = a - from;
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    from = a;
+    turn = Math.max(0, Math.min(PUSH.max * each, turn + d));
+    const reps = Math.round(turn / each);
+    if (reps !== pushDial) { if (navigator.vibrate) navigator.vibrate(reps % 5 ? 3 : 9); turnPush(reps); }
+  });
+  ['pointerup', 'pointercancel'].forEach(t => dial.addEventListener(t, () => { from = null; dial.classList.remove('drag'); }));
+  dial.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); // Safari can scroll the page mid-turn
+  dial.addEventListener('keydown', e => {
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (step) { e.preventDefault(); turnPush((pushDial === null ? pushPlan().aim : pushDial) + step); }
+  });
+}
+
 // ----- Sets per muscle -----
 const MUSCLE_OF = { ...OLD_MUSCLES };
 PLAN_KEYS.forEach(k => WORKOUTS[k].exercises.forEach(ex => { if (ex.muscle) ex.alternates.forEach(a => { MUSCLE_OF[a.name] = ex.muscle; }); }));
@@ -5549,6 +5767,7 @@ function setsByMuscle(days = 7) {
     if (a < 0 || a >= days) return;
     s.exercises.forEach(e => { const m = MUSCLE_OF[e.name]; if (m) out[m] = (out[m] || 0) + e.sets.length; });
   });
+  Object.entries(state.push || {}).forEach(([d, l]) => { const a = daysAgo(d); if (a >= 0 && a < days && l.sets.length) out.Chest = (out.Chest || 0) + l.sets.length; });
   return out;
 }
 function bicepsLeft() { return Math.max(0, BICEPS_WEEKLY_LIMIT - (setsByMuscle(7).Biceps || 0)); }
@@ -6064,6 +6283,7 @@ function renderPlan() {
     }).join('')}</div>
     ${(m => day >= 1 && day <= PLAN.days && !markDone(m.at) && day <= m.at.day + 7 ? `<button class="up-next" onclick="switchTab('progress');setTimeout(()=>document.getElementById('transBlock').scrollIntoView({block:'center'}),400)"><span>${m.at.label} photos and tape measure</span><span>→</span></button>` : '')(markNow())}
     ${homeKey && day >= 1 && !homeDone(w.today) && !w.trainedToday ? `<button class="up-next" onclick="openWorkout('${homeKey}')"><span>Today at home: <b>${WORKOUTS[homeKey].name}</b></span><span>→</span></button>` : ''}
+    ${pushLine()}
     ${key ? `<button class="up-next" onclick="openWorkout('${key}')"><span>${line}</span><span>→</span></button>` : `<div class="up-next">${line}</div>`}
     <div class="where-row plan-where" role="group" aria-label="Where are you training today?">
       <button class="where-btn" data-where="gym" onclick="setWhere('gym')">🏋️ Gym</button>
@@ -7072,6 +7292,7 @@ function reportText() {
     if (c.sweets !== undefined) bits.push(`sweets ${c.sweets ? 'yes' : 'no'}`);
     if (c.bed !== undefined) bits.push(`bed by 10.30 ${c.bed ? 'yes' : 'no'}`);
     if (c.supps && c.supps.length) bits.push(`supplements ${c.supps.map(x => `${x.n}${x.d ? ` (${x.d})` : ''}`).join(', ')}`);
+    if (pushLog(d)) bits.push(pushLog(d).circuit ? 'shoulder-friendly circuit' : `push-ups ${pushLog(d).sets.join(', ')}`);
     if (!bits.length && !f.count && !c.note) { if (n <= 7) out.push(`${dateLabel(d)}: nothing logged`); continue; }
     out.push(`${dateLabel(d)}: ${bits.join('; ') || 'no check-in'}`);
     if (f.count) { out.push(`  Food ${fmt(f.p)} g protein, ${fmt(f.c)} Cal${f.missing ? `, ${f.missing} without numbers` : ''}`); foodLines(d).forEach(l => out.push(`    ${l}`)); }
