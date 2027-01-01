@@ -856,6 +856,7 @@
   .sv-add { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
   .sv-add small { display: block; margin-top: 2px; font-size: 14px; color: var(--text-dim); }
   .sv-add i { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-elevated); color: var(--accent); font-style: normal; font-size: 22px; line-height: 36px; text-align: center; }
+  .fd-hit small em + em { margin-left: 10px; }
   .sv-add em { flex: none; color: var(--accent); font-style: normal; font-size: 16px; }
   .sv-add:active i { background: var(--accent); color: #000; }
   .fd-item.fresh { animation: fdFresh 1.1s ease-out; }
@@ -6840,6 +6841,78 @@ Black tea, no milk|1|0.1|cup|250`.split('\n').map(l => {
   const [name, kj, p, unit, g] = l.split('|');
   return { name, kj: Number(kj), p: Number(p), unit, g: Number(g) };
 });
+// Drinks. Plain ones are from the same database (F000051 spirits, F009117 green tea,
+// F009794 coconut water and so on) or, for named brands, from the label. Each line:
+// name | kJ | protein | unit | grams per unit | other words to find it by
+const DRINKS = `Espresso|40|0.1|shot|30|short black
+Instant coffee, black|7|0.1|cup|250|decaf
+Green tea, no milk|4|0.2|cup|250|
+Herbal tea, no milk|4|0|cup|250|peppermint chamomile ginger rooibos fruit lemon
+Sparkling water|0|0|glass|250|carbonated soda mineral fizzy
+Mineral water, citrus flavoured|65|0|bottle|375|sparkling carbonated
+Iced tea, bottled|75|0.1|bottle|500|ice lipton lemon peach
+Iced tea, bottled, no sugar|10|0.1|bottle|500|ice lipton lemon peach diet
+Kombucha|27|0|bottle|330|
+Coconut water|54|0.2|cup|250|
+Apple juice|127|0.2|cup|250|
+Apple and blackcurrant juice|171|0.2|cup|250|
+Orange and mango juice|152|0.6|cup|250|
+Vegetable juice|74|0.9|cup|250|v8 tomato
+Cranberry juice drink|204|0|cup|250|
+Cordial|149|0|glass|250|
+Cordial, diet|12|0|glass|250|no sugar
+Lemonade, diet or no sugar|1|0|can|375|sprite soft drink
+Ginger beer or dry ginger ale|164|0|can|375|soft drink
+Tonic water|146|0|can|250|soft drink
+Tonic water, diet|1|0|can|250|soft drink
+Gatorade|103|0|bottle|600|sports drink electrolyte powerade
+Milk, skim|152|3.7|cup|250|
+Coconut milk drink|109|0.2|cup|250|
+Rice milk|268|0.3|cup|250|
+Milo with full cream milk|400|4.2|cup|250|
+Up and Go|330|3.2|carton|250|breakfast drink
+Dairy Farmers Classic Iced Coffee|292|3.2|bottle|600|carton flavoured milk
+Dare Iced Coffee, Double Espresso|352|3.4|bottle|500|carton flavoured milk
+Dare Iced Coffee, Double Espresso, no added sugar|271|3.4|bottle|500|carton flavoured milk
+Beer, mid strength|129|0.3|bottle|375|
+Beer, low carb|127|0.3|bottle|375|
+Beer, strong, 5% or more|176|0.4|bottle|375|ipa craft
+Beer, alcohol free|89|0.4|bottle|330|zero heineken
+Rosé|289|0.2|glass|150|rose wine
+Port|624|0.2|glass|60|wine fortified
+Spirit, straight or with soda water|856|0|nip|28.5|gin vodka whisky rum tequila brandy`.split('\n').map(l => {
+  const [name, kj, p, unit, g, alt] = l.split('|');
+  return { name, kj: Number(kj), p: Number(p), unit, g: Number(g), alt };
+});
+// Café drinks are worked out from what goes in the cup: [food name, grams]. About
+// 280 g of milk in a 12 oz hot drink, 200 g in an iced one, where ice takes the room.
+const mixDrink = (name, parts, water, unit, alt) => {
+  const of = k => parts.reduce((t, [n, g]) => t + FOODS.concat(DRINKS).find(f => f.name === n)[k] * g / 100, 0);
+  const g = water + parts.reduce((t, [, x]) => t + x, 0);
+  return { name, kj: of('kj') * 100 / g, p: of('p') * 100 / g, unit, g, alt };
+};
+const CAFE = [['full cream', 'Milk, full cream'], ['light milk', 'Milk, light'], ['soy', 'Soy milk'], ['oat', 'Oat milk'], ['almond', 'Almond milk, unsweetened']].flatMap(([m, milk]) => [
+  m !== 'full cream' && mixDrink(`Flat white, latte or cappuccino, ${m}`, [[milk, 200], ['Espresso', 50]], 0, 'cup', ''),
+  mixDrink(`Iced coffee or latte, ${m}`, [[milk, 200], ['Espresso', 60]], 0, 'cup', ''),
+  mixDrink(`Iced mocha, ${m}`, [[milk, 200], ['Drinking chocolate powder', 20], ['Espresso', 30]], 0, 'cup', 'chocolate coffee'),
+  mixDrink(`Mocha, ${m}`, [[milk, 280], ['Drinking chocolate powder', 20]], 0, 'cup', 'chocolate coffee'),
+  mixDrink(`Hot chocolate, ${m}`, [[milk, 280], ['Drinking chocolate powder', 20]], 0, 'cup', 'cocoa'),
+  mixDrink(`Chai latte, ${m}`, [[milk, 280], ['Sugar', 10]], 0, 'cup', 'iced spiced tea'),
+  mixDrink(`Matcha latte, ${m}, unsweetened`, [[milk, 280]], 0, 'cup', 'iced green tea'),
+  mixDrink(`Tea with ${m === 'light milk' ? m : `${m} milk`}`, [[milk, 30]], 220, 'cup', 'black english breakfast earl grey'),
+  mixDrink(`Instant coffee with ${m === 'light milk' ? m : `${m} milk`}`, [[milk, 30]], 220, 'cup', 'white'),
+  mixDrink(`Protein shake with ${m === 'light milk' ? m : `${m} milk`}`, [['Whey protein powder', 30], [milk, 250]], 0, 'shake', 'whey'),
+  mixDrink(`Banana smoothie, ${m}`, [[milk, 250], ['Banana', 100], ['Honey', 7]], 0, 'glass', '')
+].filter(Boolean));
+CAFE.push(mixDrink('Protein shake with water', [['Whey protein powder', 30]], 250, 'shake', 'whey'),
+  mixDrink('Iced coffee with ice cream', [['Milk, full cream', 200], ['Vanilla ice cream', 50], ['Espresso', 60]], 0, 'glass', ''),
+  mixDrink('Gin and tonic', [['Spirit, straight or with soda water', 28.5], ['Tonic water', 180]], 0, 'glass', 'vodka'),
+  mixDrink('Gin and diet tonic', [['Spirit, straight or with soda water', 28.5], ['Tonic water, diet', 180]], 0, 'glass', 'vodka'),
+  mixDrink('Spirit with cola', [['Spirit, straight or with soda water', 28.5], ['Cola', 180]], 0, 'glass', 'rum bourbon whisky'),
+  mixDrink('Spirit with diet cola', [['Spirit, straight or with soda water', 28.5], ['Diet cola', 180]], 0, 'glass', 'rum bourbon whisky'));
+FOODS.push(...DRINKS, ...CAFE);
+[['Long black', 'iced americano cold brew filter batch decaf'], ['Black tea, no milk', 'english breakfast earl grey decaf'], ['Flat white, latte or cappuccino', 'decaf piccolo full cream milk'], ['Diet cola', 'coke zero pepsi max no sugar'], ['Cola', 'coke pepsi'], ['Energy drink', 'red bull v'], ['Sparkling wine', 'champagne prosecco'], ['Lemonade or fruit soft drink', 'sprite fanta solo']].forEach(([n, alt]) => { FOODS.find(f => f.name === n).alt = alt; });
+FOODS.push({ name: 'Wasabi mix, peas and broad beans', alt: 'healthy living nuts snack', kj: 1630, p: 10.8, unit: '', g: 50 });
 // Starting points to adjust, not measured recipes
 // Guzman y Gomez, per serve as sold: its Australian nutrition guide dated 26 November 2026.
 // Regular bowls: name, grams, kJ, protein. A spicy bowl adds 70 kJ and 0.3 g protein.
@@ -6920,11 +6993,13 @@ const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Drink'];
 const SWEETS = ['Milk chocolate', 'Lollies, jelly type', 'Nougat and caramel chocolate bar', 'Dark chocolate', 'Cream-filled chocolate biscuit', 'Choc chip biscuit', 'Lollies, hard type', 'Chocolate-coated peanuts', 'Candy-coated chocolates', 'Chocolate cake, iced'];
 const IDEAS = {
   Snack: ['Banana', 'Apple', 'Almonds', 'Greek or natural yoghurt', 'Nut bar, added protein', 'Muesli bar', 'Potato chips, plain', 'Milk chocolate', 'Lollies, jelly type', 'Vanilla ice cream'],
-  Drink: ['Flat white, latte or cappuccino', 'Long black', 'Soy milk', 'Orange juice', 'Cola', 'Diet cola', 'Beer, full strength', 'Red wine', 'White wine']
+  Drink: ['Mocha, soy', 'Flat white, latte or cappuccino', 'Long black', 'Iced coffee or latte, soy', 'Iced mocha, soy', 'Tea with full cream milk', 'Herbal tea, no milk', 'Sparkling water', 'Orange juice', 'Diet cola', 'Beer, full strength', 'Red wine', 'White wine']
 };
 // Drinks that count toward the day's fluids. Milks count only when logged as a drink, not on cereal. Alcohol does not count.
-const FLUIDS = ['Flat white, latte or cappuccino', 'Long black', 'Orange juice', 'Cola', 'Diet cola'];
-const MILKS = ['Soy milk', 'Soy milk, light', 'Milk, full cream', 'Milk, light', 'Lactose free milk, light', 'Lactose free milk, full cream', 'Almond milk, sweetened', 'Almond milk, unsweetened', 'Oat milk'];
+const ALCOHOL = /^(Beer|Rosé|Port|Spirit|Gin)(?=[ ,]|$)/;
+const FLUIDS = ['Flat white, latte or cappuccino', 'Long black', 'Orange juice', 'Cola', 'Diet cola', 'Black tea, no milk', 'Energy drink', 'Lemonade or fruit soft drink', 'Chocolate milk, reduced fat',
+  ...[...DRINKS, ...CAFE].map(f => f.name).filter(n => !(ALCOHOL.test(n) && n !== 'Beer, alcohol free') && !/^(Milk, skim|Rice milk|Coconut milk drink)$/.test(n))];
+const MILKS = ['Soy milk', 'Soy milk, light', 'Milk, full cream', 'Milk, light', 'Lactose free milk, light', 'Lactose free milk, full cream', 'Almond milk, sweetened', 'Almond milk, unsweetened', 'Oat milk', 'Milk, skim', 'Rice milk', 'Coconut milk drink'];
 const FLUID_GOAL_ML = 2600; // general guide for men, all fluids (NHMRC)
 let foodUI = { meal: null, query: '', open: null, creating: false, naming: false };
 
@@ -6962,8 +7037,14 @@ function searchWords(q) {
 }
 function searchFoods(q) {
   const words = searchWords(q), all = [...(state.myFoods || []), ...FOODS];
+  const used = new Set(Object.values(state.food || {}).flat().map(f => f.text));
+  // Words that match from their start beat 'tea' inside 'steak'; then foods logged before
+  const rank = f => {
+    const n = f.name.toLowerCase(), has = t => { const parts = t.toLowerCase().split(/[^a-z0-9é]+/); return words.every(w => parts.some(x => x.startsWith(w))); };
+    return (has(n) ? 8 : has(`${n} ${f.alt || ''}`) ? 4 : 0) + (used.has(f.name) ? 2 : 0) + (n.startsWith(words[0]) ? 1 : 0);
+  };
   return all.filter(f => words.every(w => `${f.name} ${f.alt || ''}`.toLowerCase().includes(w)))
-    .sort((a, b) => (b.name.toLowerCase().startsWith(words[0]) - a.name.toLowerCase().startsWith(words[0])) || a.name.length - b.name.length).slice(0, 8);
+    .map(f => ({ f, r: rank(f) })).sort((a, b) => b.r - a.r || a.f.name.length - b.f.name.length).slice(0, 10).map(x => x.f);
 }
 // Items eaten before, this meal's first, with the amount used last time
 function recentFoods(meal, today) {
