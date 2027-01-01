@@ -856,6 +856,7 @@
   .sv-add { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 8px 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
   .sv-add small { display: block; margin-top: 2px; font-size: 14px; color: var(--text-dim); }
   .sv-add i { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-elevated); color: var(--accent); font-style: normal; font-size: 22px; line-height: 36px; text-align: center; }
+  .sv-add em { flex: none; color: var(--accent); font-style: normal; font-size: 16px; }
   .sv-add:active i { background: var(--accent); color: #000; }
   .fd-item.fresh { animation: fdFresh 1.1s ease-out; }
   @keyframes fdFresh { from { background: rgba(212,255,58,0.22); } to { background: transparent; } }
@@ -6955,10 +6956,12 @@ function amountText(f) {
   return `${f.q} ${plural(f.unit, f.q)}${f.ug ? `, ${Math.round(f.q * f.ug)} g` : ''}`;
 }
 function stepFor(f) { return f.unit !== 'g' ? (['cup', 'tablespoon', 'half', 'serve', 'scoop'].includes(f.unit) ? 0.5 : 1) : f.q > 60 ? 25 : f.q > 20 ? 10 : 5; }
+// Endings are trimmed so 'roasted potato' and 'potatoes' both find 'Roast potatoes'
+function searchWords(q) {
+  return q.toLowerCase().split(/\s+/).filter(Boolean).map(w => w.length > 4 ? w.replace(/(ed|es|[^s]s)$/, e => e.length === 2 && e[1] === 's' && e !== 'es' ? e[0] : '') : w.length === 4 ? w.replace(/([^s])s$/, '$1') : w);
+}
 function searchFoods(q) {
-  // Endings are trimmed so 'roasted potato' and 'potatoes' both find 'Roast potatoes'
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean).map(w => w.length > 4 ? w.replace(/(ed|es|[^s]s)$/, e => e.length === 2 && e[1] === 's' && e !== 'es' ? e[0] : '') : w.length === 4 ? w.replace(/([^s])s$/, '$1') : w);
-  const all = [...(state.myFoods || []), ...FOODS];
+  const words = searchWords(q), all = [...(state.myFoods || []), ...FOODS];
   return all.filter(f => words.every(w => `${f.name} ${f.alt || ''}`.toLowerCase().includes(w)))
     .sort((a, b) => (b.name.toLowerCase().startsWith(words[0]) - a.name.toLowerCase().startsWith(words[0])) || a.name.length - b.name.length).slice(0, 8);
 }
@@ -6975,9 +6978,17 @@ function recentFoods(meal, today) {
 function savedMeals(meal) {
   const main = ['Breakfast', 'Lunch', 'Dinner'].includes(meal);
   const mine = (state.myMeals || []).filter(m => main || m.meal === meal);
-  const starters = STARTER_MEALS.filter(m => m.meals.includes(meal) && !(state.myMeals || []).some(x => x.name === m.name) && !(state.hiddenMeals || []).includes(m.name))
-    .map(m => ({ name: m.name, starter: true, items: m.items.map(([n, g]) => entryFrom(FOODS.find(f => f.name === n), '', g)) }));
-  return [...mine, ...starters];
+  return [...mine, ...starterMeals().filter(m => m.meals.includes(meal) && !(state.hiddenMeals || []).includes(m.name))];
+}
+function starterMeals() {
+  return STARTER_MEALS.filter(m => !(state.myMeals || []).some(x => x.name === m.name))
+    .map(m => ({ name: m.name, meals: m.meals, starter: true, items: m.items.map(([n, g]) => entryFrom(FOODS.find(f => f.name === n), '', g)) }));
+}
+function removedMeals(meal) { return starterMeals().filter(m => m.meals.includes(meal) && (state.hiddenMeals || []).includes(m.name)); }
+// Search finds whole meals too, even ones taken off the list. Single-food meals already show as the food.
+function searchMeals(q) {
+  const words = searchWords(q);
+  return q.length < 3 ? [] : [...(state.myMeals || []), ...starterMeals()].filter(m => m.items.length > 1 && words.every(w => m.name.toLowerCase().includes(w))).slice(0, 3);
 }
 function lastTimeFor(meal, date) {
   const d = Object.keys(state.food || {}).sort().reverse().find(x => x < date && state.food[x].some(f => f.meal === meal));
@@ -7090,7 +7101,7 @@ function renderFood() {
   const ideas = (IDEAS[meal] || []).filter(n => !recent.some(f => f.text === n) && !items.some(f => f.text === n));
   const redraw = next => { foodUI = { meal, query: '', open: null, creating: false, naming: false, ...next }; renderFood(); };
   if (foodUI.review) { renderReview(el, date, list, meal, redraw); return; }
-  const saved = savedMeals(meal), showAll = foodUI.all || foodUI.editing || saved.length <= 8;
+  const removed = removedMeals(meal), saved = savedMeals(meal), showAll = foodUI.all || foodUI.editing || saved.length <= 8;
   const fresh = foodUI.fresh || [];
   foodUI.fresh = null;
   const openMeal = () => `<div class="ml-body">
@@ -7113,6 +7124,9 @@ function renderFood() {
     ${saved.length ? `<div class="sv-list"><div class="sv-head"><span>Your meals</span><button class="text-btn" data-fd-edit>${foodUI.editing ? 'Done' : 'Edit list'}</button></div>
       ${(showAll ? saved : saved.slice(0, 6)).map((m, i) => `<div class="sv-row"><button class="sv-add" data-fd-saved="${i}"><span>${escapeHtml(m.name)}<small>${sum(m.items)}</small></span>${foodUI.editing ? '' : '<i aria-hidden="true">+</i>'}</button>${foodUI.editing ? `<button class="supp-x" data-fd-forget="${i}" aria-label="Remove ${escapeHtml(m.name)} from your meals">×</button>` : ''}</div>`).join('')}
       ${showAll ? '' : `<button class="text-btn" data-fd-all>Show all ${saved.length}</button>`}</div>` : ''}
+    ${removed.length ? (foodUI.removed
+      ? `<div class="sv-list"><div class="sv-head"><span>Removed meals</span></div>${removed.map((m, i) => `<div class="sv-row"><button class="sv-add" data-fd-back="${i}"><span>${escapeHtml(m.name)}<small>${sum(m.items)}</small></span><em>Put back</em></button></div>`).join('')}</div>`
+      : `<button class="text-btn" data-fd-removed>Removed meals (${removed.length})</button>`) : ''}
     ${recent.length ? `<div class="ci-row"><span class="ci-lbl">Recent foods</span><div class="fd-usual">${recent.map((f, i) => `<button class="fd-chip" data-fd-recent="${i}">+ ${escapeHtml(f.text)}</button>`).join('')}</div></div>` : ''}
     ${ideas.length ? `<div class="ci-row"><span class="ci-lbl">Common ${meal === 'Drink' ? 'drinks' : 'snacks'}</span><div class="fd-usual">${ideas.map(n => `<button class="fd-chip" data-fd-idea="${escapeHtml(n)}">+ ${escapeHtml(n)}</button>`).join('')}</div></div>` : ''}
     ${items.length > 1 ? (foodUI.naming
@@ -7190,6 +7204,13 @@ function renderFood() {
     saveState(); renderFood();
     showToast(`${m.name} removed`, { actionLabel: 'Undo', duration: 5000, onAction: () => { state.myMeals = mine; state.hiddenMeals = hidden; saveState(); renderFood(); } });
   });
+  all('[data-fd-removed]', () => { foodUI.removed = true; renderFood(); });
+  all('[data-fd-back]', b => {
+    const m = removed[Number(b.dataset.fdBack)];
+    state.hiddenMeals = (state.hiddenMeals || []).filter(n => n !== m.name);
+    saveState(); renderFood();
+    showToast(`${m.name} is back in your meals`);
+  });
   all('[data-fd-naming]', () => { foodUI.naming = true; renderFood(); document.getElementById('fd-name').focus(); });
   all('[data-fd-savemeal]', () => {
     const name = document.getElementById('fd-name').value.trim();
@@ -7201,24 +7222,25 @@ function renderFood() {
   });
   const box = document.getElementById('fd-q');
   box.oninput = () => { foodUI.query = box.value; foodUI.creating = false; renderFoodResults(); };
-  box.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const first = document.querySelector('[data-fd-pick]'); if (first) first.click(); } };
+  box.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const first = document.querySelector('[data-fd-pick], [data-fd-pickmeal]'); if (first) first.click(); } };
 
   // Only the results redraw while typing, so the keyboard stays up
   function renderFoodResults() {
     const out = document.getElementById('fd-results'), q = foodUI.query.trim();
     document.getElementById('fd-quick').hidden = !!q;
     if (!q) { out.innerHTML = ''; return; }
-    const found = searchFoods(q);
+    const found = searchFoods(q), meals = searchMeals(q);
     out.innerHTML = found.map((f, i) => {
       const e = entryFrom(f, meal);
       return `<button class="fd-hit" data-fd-pick="${i}"><span>${escapeHtml(f.name)}${f.custom ? ' (mine)' : ''}</span><small><em>${escapeHtml(amountText(e))}</em> <em>${hasNumbers(e) ? `${e.p} g protein, ${e.c} Cal` : 'no numbers yet'}</em></small></button>`;
-    }).join('') + (foodUI.creating ? `
+    }).join('') + meals.map((m, i) => `<button class="fd-hit" data-fd-pickmeal="${i}"><span>${escapeHtml(m.name)} (meal)</span><small><em>${m.items.length} items</em> <em>${sum(m.items)}</em></small></button>`).join('') + (foodUI.creating ? `
       <div class="fd-new"><span class="ci-lbl">New food: ${escapeHtml(q)}. Numbers for one serve, from the label.</span>
         <div class="ci-two"><input class="ci-input" id="fn-p" inputmode="decimal" placeholder="Protein g" aria-label="Protein in grams per serve"><input class="ci-input" id="fn-e" inputmode="decimal" placeholder="${state.useKJ ? 'kJ' : 'Calories'}" aria-label="${state.useKJ ? 'Kilojoules' : 'Calories'} per serve"></div>
         <div class="fd-form two"><button class="ci-btn" data-fn-unit>${state.useKJ ? 'Use Calories' : 'Use kJ'}</button><button class="fd-add" data-fn-save>Save and add</button></div>
         <div class="ci-foot">Leave the numbers blank if you don't know them.</div></div>`
       : `<button class="fd-hit" data-fd-create><span>Create “${escapeHtml(q)}”</span><small>For a brand or dish not in the list</small></button>`);
     out.querySelectorAll('[data-fd-pick]').forEach(b => b.onclick = () => add([entryFrom(found[Number(b.dataset.fdPick)], meal)]));
+    out.querySelectorAll('[data-fd-pickmeal]').forEach(b => b.onclick = () => { const m = meals[Number(b.dataset.fdPickmeal)]; add(m.items.map(f => ({ ...f, id: foodId(), meal })), m.name); });
     const on = (sel, fn) => { const b = out.querySelector(sel); if (b) b.onclick = fn; };
     on('[data-fd-create]', () => { foodUI.creating = true; renderFoodResults(); document.getElementById('fn-p').focus(); });
     on('[data-fn-unit]', () => {
