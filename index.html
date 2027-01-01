@@ -3949,13 +3949,15 @@ function setsHtml(ex) {
       <input type="text" inputmode="${mode}" enterkeyhint="done" autocomplete="off" data-num="${field}" ${id} value="${escapeHtml(value)}" placeholder="–" aria-label="${label}, set ${i + 1}">
       <button data-act="step" data-field="${field}" data-dir="1" ${id} aria-label="More ${field}">+</button></div></div>`;
     const running = holdTimers[holdKey(ex.id, i)];
+    // A walk is typed in minutes, a plank in seconds
+    const long = /min/.test(variant.reps), secs = parseInt(s.reps) || 0;
     const body = s.hold
-      ? `<button class="hold-big ${running ? 'running' : ''}" data-act="hold" ${id}><span data-hold-time="${holdKey(ex.id, i)}">${running ? holdText(running) : s.reps ? escapeHtml(formatRepsDisplay(s)) : 'Start timer'}</span><small>${running ? 'Tap to stop and save' : s.reps ? 'Tap to time it again' : `Aim for ${escapeHtml(variant.reps)}`}</small></button>`
+      ? `<button class="hold-big ${running ? 'running' : ''}" data-act="hold" ${id}><span data-hold-time="${holdKey(ex.id, i)}">${running ? holdText(running) : s.reps ? escapeHtml(formatRepsDisplay(s)) : 'Start timer'}</span><small>${running ? 'Tap to stop and save' : s.reps ? 'Tap to time it again' : `Aim for ${escapeHtml(variant.reps)}`}</small></button>${running ? '' : `<div class="steppers one">${stepper(long ? 'mins' : 'secs', long ? 'Or type the minutes' : 'Or type the seconds', secs ? String(long ? Math.max(1, Math.round(secs / 60)) : secs) : '', 'numeric')}</div>`}`
       : `<div class="steppers${s.bw ? ' one' : ''}">${s.bw ? '' : stepper('weight', 'Weight, kg', p.kg, 'decimal')}${stepper('reps', 'Reps', p.reps, 'numeric')}</div>`;
     return `<div class="set-open${s.done ? ' editing' : ''}">
       <div class="so-head"><b>Set ${i + 1} of ${exState.sets.length}</b>${s.done ? `<button class="text-btn" data-act="untick" ${id}>Not done</button>` : `<span>${s.hold ? '' : 'Change it if it went differently'}</span>`}</div>
       ${body}
-      <button class="done-btn" data-act="${s.done ? 'close' : 'tick'}" ${id}>${s.done ? 'Save set' : s.hold ? 'Done without timing' : 'Done ✓'}</button></div>`;
+      <button class="done-btn" data-act="${s.done ? 'close' : 'tick'}" ${id}>${s.done ? 'Save set' : running ? 'Stop and save' : s.hold && !s.reps ? 'Done without timing' : 'Done ✓'}</button></div>`;
   }).join('') + (all && open === -1 ? '<div class="all-done">All sets done</div>' : '');
 }
 function exerciseById(exId) {
@@ -4044,9 +4046,14 @@ function setAction(b) {
       const name = ex.alternates[exState.altIdx].name, now = num(p.kg) || 0;
       const st = stepKg(name, dir < 0 ? now - 0.01 : now);
       s.weight = String(Math.max(0, isDumbbell(name) && now >= 10 ? (dir > 0 ? Math.floor(now / 2) * 2 + 2 : now > 10 ? Math.ceil(now / 2) * 2 - 2 : 9) : round1(now + dir * st)));
+    } else if (field === 'mins' || field === 'secs') {
+      const unit = field === 'mins' ? 60 : 1, now = Math.round((parseInt(s.reps) || 0) / unit);
+      const next = now ? now + dir * (unit === 1 ? 5 : 1) : parseInt(ex.alternates[exState.altIdx].reps) || 1;
+      s.reps = next > 0 ? String(next * unit) : '';
     } else s.reps = String(Math.max(0, (parseInt(p.reps) || 0) + dir));
     autoStartSessionTimer();
   } else if (act === 'tick') {
+    if (holdTimers[holdKey(exId, i)]) { tapHold(ex, i); return; }
     const p = plannedFor(ex, exState, i);
     if (!s.bw) s.weight = p.kg;
     if (!s.hold) s.reps = p.reps;
@@ -4086,9 +4093,17 @@ document.getElementById('exerciseContainer').addEventListener('input', e => {
   const t = e.target;
   if (t.classList.contains('ex-notes')) { state.exercises[t.dataset.ex].notes = t.value; saveState(); return; }
   if (!t.dataset.num) return;
-  const clean = t.value.replace(',', '.').replace(t.dataset.num === 'reps' ? /\D/g : /[^\d.]/g, '').slice(0, 6);
+  const clean = t.value.replace(',', '.').replace(t.dataset.num === 'weight' ? /[^\d.]/g : /\D/g, '').slice(0, t.dataset.num === 'mins' ? 3 : 6);
   if (clean !== t.value) t.value = clean;
-  state.exercises[t.dataset.ex].sets[Number(t.dataset.set)][t.dataset.num] = clean;
+  const set = state.exercises[t.dataset.ex].sets[Number(t.dataset.set)], timed = { mins: 60, secs: 1 }[t.dataset.num];
+  if (timed) set.reps = Number(clean) ? String(Number(clean) * timed) : '';
+  else set[t.dataset.num] = clean;
+  // The buttons above and below the box show the typed time straight away
+  const box = timed && t.closest('.set-open');
+  if (box) {
+    box.querySelector('[data-hold-time]').textContent = set.reps ? formatRepsDisplay(set) : 'Start timer';
+    if (!set.done) box.querySelector('.done-btn').textContent = set.reps ? 'Done ✓' : 'Done without timing';
+  }
   if (clean) autoStartSessionTimer();
   saveState();
 });
@@ -4103,25 +4118,46 @@ function toggleCooldown() {
 
 // ----- Timed sets -----
 function holdText(t) { return clock(Math.floor((Date.now() - t.startTime) / 1000)); }
+function startHold(key, startTime) {
+  holdTimers[key] = { startTime, interval: setInterval(() => {
+    const el = document.querySelector(`[data-hold-time="${key}"]`);
+    if (el && holdTimers[key]) el.textContent = holdText(holdTimers[key]);
+  }, 250) };
+}
+// Kept in storage too, because phones close the app during a long walk
+function saveHolds() { state.holds = Object.fromEntries(Object.entries(holdTimers).map(([k, t]) => [k, t.startTime])); }
+function bankHold(key, s) {
+  const t = holdTimers[key];
+  clearInterval(t.interval);
+  delete holdTimers[key];
+  s.reps = String(Math.max(1, Math.floor((Date.now() - t.startTime) / 1000)));
+  saveHolds();
+}
 function tapHold(ex, i) {
-  const key = holdKey(ex.id, i), s = state.exercises[ex.id].sets[i], t = holdTimers[key];
-  if (t) {
-    clearInterval(t.interval);
-    delete holdTimers[key];
-    s.reps = String(Math.max(1, Math.floor((Date.now() - t.startTime) / 1000)));
+  const key = holdKey(ex.id, i), s = state.exercises[ex.id].sets[i];
+  if (holdTimers[key]) {
+    bankHold(key, s);
     finishSet(ex, i);
     showToast(`Saved ${formatRepsDisplay(s)}`);
     return;
   }
-  holdTimers[key] = { startTime: Date.now(), interval: setInterval(() => {
-    const el = document.querySelector(`[data-hold-time="${key}"]`);
-    if (el && holdTimers[key]) el.textContent = holdText(holdTimers[key]);
-  }, 250) };
-  openSets[ex.id] = i;
-  autoStartSessionTimer();
-  keepScreenOn();
-  hapticTick();
-  refreshSets(ex.id);
+  const go = from => {
+    s.done = false;
+    startHold(key, Date.now() - from * 1000);
+    saveHolds();
+    openSets[ex.id] = i;
+    autoStartSessionTimer();
+    keepScreenOn();
+    hapticTick();
+    saveState();
+    refreshSets(ex.id);
+  };
+  // One stray tap must not wipe a saved time
+  if (s.reps) {
+    openSheet('You already have a time', `<div class="sheet-text">${escapeHtml(formatRepsDisplay(s))} is saved for this set.</div><button class="sheet-opt" data-pick="on"><span>Carry on from there</span></button><button class="sheet-opt" data-pick="new"><span>Start again from 0:00</span></button>`, pick => { closeSheet(); go(pick === 'on' ? parseInt(s.reps) || 0 : 0); });
+    return;
+  }
+  go(0);
 }
 
 // ----- Bottom sheet -----
@@ -4211,6 +4247,7 @@ function stopAllHoldTimersForExercise(exId) {
       delete holdTimers[key];
     }
   });
+  saveHolds();
 }
 
 // ===== REST TIMER =====
@@ -4564,6 +4601,13 @@ function restoreTimers() {
     Object.assign(timerState, { running: false, remaining: r.left, total: r.total, interval: setInterval(tickTimer, 250) });
     showRestBar();
   } else state.rest = null;
+  Object.entries(state.holds || {}).forEach(([key, start]) => {
+    const cut = key.lastIndexOf('_'), ex = state.exercises[key.slice(0, cut)], s = ex && ex.sets && ex.sets[Number(key.slice(cut + 1))];
+    if (!s || !s.hold || s.done || !(now >= start && now - start < 4 * 3600000) || holdTimers[key]) return;
+    startHold(key, start);
+    openSets[key.slice(0, cut)] = Number(key.slice(cut + 1));
+  });
+  saveHolds();
   if (t && now - t.savedAt < 3 * 3600000) {
     sessionTimer.elapsed = t.elapsed;
     if (t.startTime) { sessionTimer.startTime = t.startTime; sessionTimer.running = true; sessionTimer.interval = setInterval(updateSessionTimer, 1000); }
@@ -4774,6 +4818,11 @@ function untickedCount() {
   return getActiveExercises().reduce((t, ex) => t + ((state.exercises[ex.id] || { sets: [] }).sets.filter(s => !s.done && s.reps !== '').length), 0);
 }
 function logSession(sure) {
+  // A timer still going when you log is a finished set, not a lost one
+  Object.keys(holdTimers).forEach(key => {
+    const cut = key.lastIndexOf('_'), ex = state.exercises[key.slice(0, cut)], s = ex && ex.sets[Number(key.slice(cut + 1))];
+    if (s) { bankHold(key, s); s.done = true; }
+  });
   const loose = untickedCount();
   if (loose && !sure) {
     openSheet('Before you log', `<div class="sheet-text">${loose === 1 ? 'One set has' : `${loose} sets have`} numbers but no tick. Did you do ${loose === 1 ? 'it' : 'them'}?</div><button class="sheet-opt" data-pick="yes"><span>Yes, count ${loose === 1 ? 'it' : 'them'}</span></button><button class="sheet-opt" data-pick="no"><span>No, leave ${loose === 1 ? 'it' : 'them'} out</span></button>`, pick => {
@@ -4810,7 +4859,7 @@ function logSession(sure) {
       const setsLogged = entry.sets.filter(s => s.done);
       if (setsLogged.length === 0) return;
       totalSets += setsLogged.length;
-      setsLogged.forEach(s => { totalReps += parseInt(s.reps) || 0; });
+      setsLogged.forEach(s => { if (!s.hold) totalReps += parseInt(s.reps) || 0; }); // seconds aren't reps
       completedExercises.push({
         name: variant.name,
         sets: setsLogged.map(s => ({
@@ -4855,7 +4904,9 @@ function logSession(sure) {
     totalReps,
     exercises: completedExercises,
     notes: state.sessionNotes ? { ...state.sessionNotes } : { felt: '', nextTime: '' },
-    durationMs: sessionTimer.elapsed + (sessionTimer.running ? (Date.now() - sessionTimer.startTime) : 0)
+    // Never shorter than the timed sets in it, such as a walk typed in afterwards
+    durationMs: Math.max(sessionTimer.elapsed + (sessionTimer.running ? (Date.now() - sessionTimer.startTime) : 0),
+      1000 * completedExercises.reduce((t, e) => t + e.sets.reduce((u, x) => u + (x.hold ? parseInt(x.reps) || 0 : 0), 0), 0))
   };
 
   // Check if this session contains a PB BEFORE adding to history
@@ -4877,6 +4928,7 @@ function logSession(sure) {
     if (holdTimers[k].interval) clearInterval(holdTimers[k].interval);
   });
   holdTimers = {};
+  saveHolds();
   resetSessionTimer();
   cancelTimer();
   letScreenSleep();
@@ -4932,7 +4984,7 @@ function renderProgress() {
     const isExpanded = expandedSessions.has(s.id);
 
     const warmupStr = s.warmup ? ` · 🔥 ${escapeHtml(s.warmup.type)}${s.warmup.duration ? ` ${escapeHtml(s.warmup.duration)}min` : ''}` : '';
-    const summaryLine = `${s.totalSets} sets · ${s.totalReps} reps${s.energy ? ` · ${energyEmoji(s.energy)} ${escapeHtml(s.energy)}` : ''}${s.durationMs ? ` · ${Math.floor(s.durationMs / 60000)}min` : ''}${warmupStr}`;
+    const summaryLine = `${s.totalSets} ${s.totalSets === 1 ? 'set' : 'sets'}${s.totalReps ? ` · ${s.totalReps} reps` : ''}${s.energy ? ` · ${energyEmoji(s.energy)} ${escapeHtml(s.energy)}` : ''}${s.durationMs ? ` · ${Math.floor(s.durationMs / 60000)}min` : ''}${warmupStr}`;
 
     let detailHtml = '';
     if (isExpanded) {
