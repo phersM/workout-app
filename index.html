@@ -807,6 +807,7 @@
   .es-end { margin-top: 18px; text-align: center; }
   .pe-sets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
   .pe-sets .ci-input { min-height: 52px; padding: 8px 4px; text-align: center; }
+  .add-set { display: block; margin: 4px auto 0; min-height: 48px; }
   .pu-undo, .pu-edit { display: block; margin: 8px auto 0; min-height: 48px; }
   .pu-done { margin: 24px 0 4px; padding: 20px 16px; border: 2px solid var(--accent); border-radius: 16px; }
   .pu-done b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 76px; line-height: 1; color: var(--accent); }
@@ -2461,7 +2462,8 @@ const LOWER_A = [
     ['Romanian Deadlift', 'Hips back, flat back. Bar close to legs. Feel the hamstrings.', 3, '6-8'],
     ['DB Romanian Deadlift', 'DBs close to legs. Hips back, flat back.', 3, '6-8'],
     ['Back Extension', 'Hinge at the hips. Stop in a straight line.', 3, '8-12', true],
-    ['Single-leg RDL', 'Home option. Hold a wall for balance. Hips square.', 3, '8-10/leg', true]
+    ['Single-leg RDL', 'Home option. Hold a wall for balance. Hips square.', 3, '8-10/leg', true],
+    ['Smith Machine Romanian Deadlift', 'Bar against your thighs, soft knees. Push your hips straight back, flat back. Stop when you feel the stretch, then squeeze up.', 3, '6-8']
   ]),
   slot('la_legext', 'Quads', R.legs, 'Quads', [
     ['Leg Extension', 'Pause at the top. Controlled return. Start lighter than you think.', 3, '10-15'],
@@ -3812,7 +3814,7 @@ Object.entries({
   facepull: 'Face Pulls', pecdeck: 'Reverse Pec Deck', rearfly: 'DB Rear Delt Fly', curl: 'Standing DB Curls', bagcurl: 'Backpack Curls|Backpack Hammer Curls', cablecurl: 'Cable Curls|Rope Hammer Curls',
   hammer: 'Hammer Curls|Cross-body Hammer Curls', inclinecurl: 'Incline DB Curls', pushdown: 'Cable Pushdowns', overhead: 'Overhead Tricep Extension', cableoh: 'Cable Overhead Extension', dips: 'Machine Dips',
   squat: 'Barbell Squats|Smith Machine Squats', goblet: 'Goblet Squats', gobletheel: 'Heel-elevated Goblet Squat', bwsquat: 'Bodyweight Squats', hack: 'Hack Squat', wallsit: 'Wall Sit',
-  rdl: 'Romanian Deadlift', dbrdl: 'DB Romanian Deadlift', slrdl: 'Single-leg RDL', backext: 'Back Extension', legext: 'Leg Extension|Single-leg Extension',
+  rdl: 'Romanian Deadlift|Smith Machine Romanian Deadlift', dbrdl: 'DB Romanian Deadlift', slrdl: 'Single-leg RDL', backext: 'Back Extension', legext: 'Leg Extension|Single-leg Extension',
   legcurl: 'Leg Curl', seatcurl: 'Seated Leg Curl', ballcurl: 'Swiss Ball Leg Curl', slidecurl: 'Sliding Leg Curl', calf: 'Calf Raise', seatcalf: 'Seated Calf Raise', slcalf: 'Single-leg Calf Raise', lpcalf: 'Leg Press Calf Raise',
   legpress: 'Leg Press', thrust: 'Hip Thrusts', machthrust: 'Machine Hip Thrust', slbridge: 'Single-leg Glute Bridge', pullthrough: 'Cable Pull-through', split: 'Bulgarian Split Squats', stepup: 'Step-ups', lunge: 'Reverse Lunges',
   kneeraise: 'Hanging Knee Raises', chair: "Captain's Chair Knee Raises", abwheel: 'Ab Wheel', legraise: 'Lying Leg Raises', crunch: 'Cable Crunch', machcrunch: 'Machine Crunch', situp: 'Weighted Sit-ups', deadbug: 'Dead Bugs',
@@ -3962,11 +3964,13 @@ function setsHtml(ex) {
       ? `<button class="hold-big ${running ? 'running' : ''}" data-act="hold" ${id}><span data-hold-time="${holdKey(ex.id, i)}">${running ? holdText(running) : s.reps ? escapeHtml(formatRepsDisplay(s)) : 'Start timer'}</span><small>${running ? 'Tap to stop and save' : s.reps ? 'Tap to time it again' : `Aim for ${escapeHtml(variant.reps)}`}</small></button>${running ? '' : `<div class="steppers one">${stepper(long ? 'mins' : 'secs', long ? 'Or type the minutes' : 'Or type the seconds', secs ? String(long ? Math.max(1, Math.round(secs / 60)) : secs) : '', 'numeric')}</div>`}`
       : `<div class="steppers${s.bw ? ' one' : ''}">${s.bw ? '' : stepper('weight', 'Weight, kg', p.kg, 'decimal')}${stepper('reps', 'Reps', p.reps, 'numeric')}</div>`;
     return `<div class="set-open${s.done ? ' editing' : ''}">
-      <div class="so-head"><b>Set ${i + 1} of ${exState.sets.length}</b>${s.done ? `<button class="text-btn" data-act="untick" ${id}>Not done</button>` : `<span>${s.hold ? '' : 'Change it if it went differently'}</span>`}</div>
+      <div class="so-head"><b>Set ${i + 1} of ${exState.sets.length}</b>${s.done ? `<button class="text-btn" data-act="untick" ${id}>Not done</button>` : `${s.extra && i === exState.sets.length - 1 ? `<button class="text-btn" data-act="drop" ${id}>Remove this set</button>` : `<span>${s.hold ? '' : 'Change it if it went differently'}</span>`}`}</div>
       ${body}
       <button class="done-btn" data-act="${s.done ? 'close' : 'tick'}" ${id}>${s.done ? 'Save set' : running ? 'Stop and save' : s.hold && !s.reps ? 'Done without timing' : 'Done ✓'}</button></div>`;
-  }).join('') + (all && open === -1 ? '<div class="all-done">All sets done</div>' : '');
+  }).join('') + (all && open === -1 ? '<div class="all-done">All sets done</div>' + (canAddSet(ex, exState) ? `<button class="text-btn add-set" data-act="add" data-ex="${ex.id}">Add a set</button>` : '') : '');
 }
+// The weekly biceps limit still holds
+function canAddSet(ex, exState) { return exState.sets.length < 8 && (ex.muscle !== 'Biceps' || exState.sets.length < bicepsLeft()); }
 function exerciseById(exId) {
   const cool = WORKOUT_COOLDOWN[activeWorkout] || COOLDOWN;
   return getActiveExercises().find(x => x.id === exId) || cool.find(x => x.id === exId) || findExerciseDef(exId);
@@ -4043,7 +4047,16 @@ function setAction(b) {
   if (act === 'rest') { hapticTick(); startTimer(Number(b.dataset.rest)); return; }
   if (act === 'change') { openChange(exId); return; }
   const ex = exerciseById(exId), exState = state.exercises[exId], s = exState.sets[i];
-  if (act === 'open') openSets[exId] = i;
+  if (act === 'add') {
+    if (!canAddSet(ex, exState)) return;
+    const last = exState.sets[exState.sets.length - 1];
+    exState.sets.push({ reps: '', weight: '', bw: last.bw, done: false, hold: last.hold, extra: true });
+    openSets[exId] = exState.sets.length - 1;
+  } else if (act === 'drop') {
+    if (holdTimers[holdKey(exId, i)]) { clearInterval(holdTimers[holdKey(exId, i)].interval); delete holdTimers[holdKey(exId, i)]; saveHolds(); }
+    exState.sets.splice(i, 1);
+    openSets[exId] = null;
+  } else if (act === 'open') openSets[exId] = i;
   else if (act === 'close') openSets[exId] = null;
   else if (act === 'untick') { s.done = false; openSets[exId] = i; }
   else if (act === 'hold') { tapHold(ex, i); return; }
