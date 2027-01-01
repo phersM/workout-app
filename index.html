@@ -826,6 +826,14 @@
   .sw-lbl { margin-top: 12px; }
   .fd-step { flex: none; width: 44px; height: 44px; border: 1px solid var(--border-strong); border-radius: 50%; background: var(--bg-elevated); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
   .fd-item { gap: 8px; }
+  .fd-weigh { padding: 10px 0 0; }
+  .fd-weigh .ci-btn { min-height: 48px; font-size: 15px; }
+  .fd-weigh .ci-btn:disabled { opacity: 1; }
+  .fd-ports { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 2px; }
+  .fd-port { min-height: 56px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-elevated); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .fd-port b { display: block; font-size: 16px; font-weight: 600; }
+  .fd-port small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-dim); }
+  .fd-port.on { border-color: var(--accent); background: rgba(212,255,58,0.08); }
   .fd-edit { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .fd-edit .ci-btn { padding: 0 12px; }
   .m0 { background: #f1ffb8; } .m1 { background: #d4ff3a; } .m2 { background: #a3cb22; } .m3 { background: #7a9823; } .m4 { background: #586c22; }
@@ -2154,7 +2162,7 @@
       <div class="section-title">Food, last 7 days</div>
       <div class="ci-card" id="foodWeek"></div>
       <details class="fd-src"><summary>Where the numbers come from</summary>
-        <p>Serve sizes are rough, so weigh food for better numbers. Food data: <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">AFCD Release 3</a>, © Food Standards Australia New Zealand, adapted, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noopener">CC BY 3.0 AU</a>. GYG items: Guzman y Gomez's own guide, 26 November 2026. EARL Canteen bowls: its own menu, 31 December 2026, with double chicken estimated. Packaged foods: the brand's own label or menu. Foods roasted in oil are worked out as 5 g of oil per 100 g, and mash as 10% milk and 5% butter.</p></details>
+        <p>Serve sizes are rough, so weigh food for better numbers. Weigh it raw or cooked, then tap the match. Food data: <a href="https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd" target="_blank" rel="noopener">AFCD Release 3</a>, © Food Standards Australia New Zealand, adapted, <a href="https://creativecommons.org/licenses/by/3.0/au/" target="_blank" rel="noopener">CC BY 3.0 AU</a>. GYG items: Guzman y Gomez's own guide, 26 November 2026. EARL Canteen bowls: its own menu, 31 December 2026, with double chicken estimated. Packaged foods: the brand's own label or menu. Foods roasted in oil are worked out as 5 g of oil per 100 g, and mash as 10% milk and 5% butter.</p></details>
     </div>
   </div>
 
@@ -6913,6 +6921,229 @@ CAFE.push(mixDrink('Protein shake with water', [['Whey protein powder', 30]], 25
 FOODS.push(...DRINKS, ...CAFE);
 [['Long black', 'iced americano cold brew filter batch decaf'], ['Black tea, no milk', 'english breakfast earl grey decaf'], ['Flat white, latte or cappuccino', 'decaf piccolo full cream milk'], ['Diet cola', 'coke zero pepsi max no sugar'], ['Cola', 'coke pepsi'], ['Energy drink', 'red bull v'], ['Sparkling wine', 'champagne prosecco'], ['Lemonade or fruit soft drink', 'sprite fanta solo']].forEach(([n, alt]) => { FOODS.find(f => f.name === n).alt = alt; });
 FOODS.push({ name: 'Wasabi mix, peas and broad beans', alt: 'healthy living nuts snack', kj: 1630, p: 10.8, unit: '', g: 50 });
+// Raw and dry foods, same database and columns as above, plus other search words.
+FOODS.push(...`Chicken breast, raw|412|22.5||200|fillet
+Chicken thigh, raw|436|19.1||200|fillet
+Chicken thigh, skin on, raw|898|16||200|
+Chicken drumstick, no skin, raw|492|18.5||100|
+Chicken wing, with skin, raw|917|16.1||100|
+Chicken mince, raw|404|21.4||200|
+Chicken liver, raw|466|16.9||100|
+Turkey breast, raw|490|21.6||200|
+Beef mince, lean, raw|541|22.9||200|heart smart premium
+Beef mince, regular, raw|710|22.4||200|
+Rump steak, lean, raw|450|20.4||250|beef
+Scotch fillet, lean, raw|508|23.8||250|beef rib eye steak
+Sirloin or porterhouse, lean, raw|480|24.1||250|beef steak
+Eye fillet, lean, raw|570|22.2||200|beef steak tenderloin
+T-bone steak, lean, raw|487|24.4||250|beef
+Blade steak, lean, raw|474|22.2||200|beef oyster
+Minute steak, lean, raw|420|21||150|beef round schnitzel
+Chuck steak, lean, raw|517|23||200|beef casserole stewing slow cook
+Gravy beef or osso buco, lean, raw|394|21.9||200|shin casserole stewing slow cook
+Beef, diced, lean, raw|574|27.9||200|casserole stewing
+Beef stir-fry strips, lean, raw|536|27.2||200|
+Beef topside roast, lean, raw|490|22.3||200|
+Lamb leg, lean, raw|477|21.1||200|roast
+Lamb leg steak, lean, raw|546|21.9||200|
+Lamb backstrap, lean, raw|498|20.8||200|eye of loin
+Lamb cutlet, lean, raw|585|20.9||100|
+Lamb loin chop, lean, raw|671|28.6||150|
+Lamb shoulder, lean, raw|468|18.2||200|roast
+Lamb shank, lean, raw|477|23.9||250|shin
+Lamb, diced, lean, raw|554|21.3||200|casserole
+Lamb mince, raw|602|20.4||200|
+Pork fillet, raw|433|23.1||200|tenderloin
+Pork loin roast, lean, raw|478|23.3||200|
+Pork loin steak, lean, raw|469|24.1||200|medallion butterfly
+Pork loin chop, lean, raw|461|23.2||200|
+Pork shoulder, lean, raw|447|19.6||200|roast pulled
+Pork mince, raw|748|20.9||200|
+Kangaroo steak, raw|426|22.5||200|
+Kangaroo fillet, raw|397|21.4||200|loin
+Salmon, raw|965|20.5||180|fish atlantic fillet
+Ocean trout, raw|1205|17.4||180|fish fillet
+Barramundi, raw|523|19.2||180|white fish fillet
+Snapper, raw|404|20.3||180|white fish fillet
+Flathead, raw|395|21.1||180|white fish fillet
+Whiting, raw|362|19.8||180|white fish fillet
+Bream, raw|521|19.6||180|white fish fillet
+Blue grenadier (hoki), raw|350|18||180|white fish fillet
+Basa, raw|332|15.7||180|white fish fillet
+Flake, raw|434|24.6||180|white fish shark fillet
+Kingfish, raw|858|22.9||150|fish fillet sashimi
+Tuna steak, raw|435|23.4||180|fish sashimi yellowfin
+Prawns, peeled, raw|381|20.7||200|shrimp green seafood
+Squid or calamari, raw|328|16.7||150|seafood
+Squid or calamari, cooked|410|20.9||150|seafood
+Scallops, raw|351|15.6||100|seafood
+Scallops, cooked|439|19.5||100|seafood
+Egg, raw|533|12.6|egg|50|whole
+Egg white|196|11.2|egg white|33|raw
+Egg yolk|1311|15.6|yolk|17|raw
+White rice, dry|1422|7||70|uncooked raw basmati jasmine
+Brown rice, dry|1452|7.6||70|uncooked raw
+Wild rice, dry|1505|14.7||70|uncooked raw
+Pasta, dry|1458|12.7||90|uncooked spaghetti penne
+Wholemeal pasta, dry|1404|12.5||90|uncooked spaghetti penne
+Fresh pasta, uncooked|1122|10.5||120|
+Egg noodles, dry|1522|10.6||80|uncooked
+Soba noodles, dry|1503|11.9||80|uncooked buckwheat
+Quinoa, dry|1550|12.9||60|uncooked
+Couscous, dry|1523|13.8||60|uncooked
+Bulgur, dry|1434|10.3||60|burghul cracked wheat uncooked
+Pearl barley, dry|1424|9.9||60|uncooked
+Buckwheat, dry|1364|12.8||60|uncooked
+Polenta, dry|1421|8.5||50|cornmeal uncooked
+Oat bran|1525|16.7||20|
+Lentils, dry|1349|25.5||60|uncooked raw
+Red lentils, dry|1364|23||60|uncooked raw dahl dal
+Green lentils, dry|1330|25.3||60|uncooked raw brown
+French lentils, dry|1353|28.3||60|uncooked raw puy
+Chickpeas, dry|1373|19.7||60|uncooked raw
+Chickpeas, boiled from dry|499|7.2||100|
+Kidney beans, dry|1250|22.5||60|uncooked raw
+Kidney beans, boiled from dry|382|7.9||100|
+Butter beans, dry|1299|21.4||60|lima uncooked raw
+Butter beans, boiled|355|6.4||100|lima
+White beans, dry|1220|21.9||60|navy haricot cannellini uncooked raw
+White beans, boiled|464|8.2||100|navy haricot cannellini
+Split peas, dry|1427|23||60|uncooked raw dal
+Split peas, boiled|364|6.6||100|dal
+Mung beans, dry|1320|24.5||60|uncooked raw
+Soybeans, dry|1681|31.3||60|uncooked raw
+Potato, peeled, raw|242|2||200|
+Sweet potato, peeled, raw|273|1.4||200|kumara orange
+Purple sweet potato, peeled, raw|485|1.4||200|
+Pumpkin, peeled, raw|144|1.2||150|
+Butternut pumpkin, peeled, raw|189|2.1||150|
+Kent pumpkin, peeled, raw|114|1||150|jap
+Broccoli, raw|134|4||100|
+Broccolini, raw|122|3.2||100|
+Cauliflower, raw|102|1.9||100|
+Carrot, raw|145|0.6||80|
+Green beans, raw|106|1.8||80|
+Peas, fresh, raw|311|6.5||80|
+Snow peas, raw|163|3||60|
+Broad beans, fresh, raw|235|6.9||80|fava
+Corn on the cob, raw|369|3.6||120|sweetcorn
+Capsicum, red, raw|115|1.1||80|pepper
+Capsicum, green, raw|69|0.9||80|pepper
+Capsicum, yellow, raw|117|1.1||80|pepper
+Mushrooms, raw|114|2.2||80|
+Zucchini, raw|69|1||100|courgette
+Eggplant, raw|85|1||100|aubergine
+Onion, raw|136|1.3||60|brown
+Red onion, raw|116|0.8||40|spanish
+Spring onion, raw|127|1.7||20|shallot
+Leek, raw|128|1.6||60|
+Cabbage, raw|101|1.2||80|white slaw
+Red cabbage, raw|128|2.2||80|slaw
+Wombok, raw|44|1.1||80|chinese cabbage napa
+Choy sum, raw|71|1.3||80|asian greens
+Brussels sprouts, raw|184|3.8||80|
+Kale, raw|107|3.3||40|
+Silverbeet, raw|87|2.1||60|chard
+Silverbeet, boiled|103|2.5||80|chard
+English spinach, raw|82|2.4||60|
+Rocket|91|3.3||30|arugula salad raw
+Bean sprouts|94|3.1||50|raw
+Alfalfa sprouts|91|3.2||20|raw
+Radish|62|0.8||40|raw
+Daikon|86|0.7||80|white radish raw
+Garlic, raw|522|6.1|clove|4|
+Ginger, raw|132|0.8||5|
+Red chilli, raw|193|1.4||10|
+Basil, fresh|94|2.6||5|herb
+Parsley, fresh|150|3.9||5|herb
+Coriander, fresh|132|3.1||5|herb cilantro
+Lemon juice|116|0.7|tablespoon|20|fresh
+Lime juice|123|0.8|tablespoon|20|fresh
+Lemon, peeled|111|0.6||60|raw
+Grapefruit|168|0.8||150|raw pink
+Pawpaw|167|0.4||150|papaya raw
+Pomegranate seeds|329|1.9||80|raw
+Lychees|298|0.8||100|raw
+Fig, fresh|195|1.4|fig|50|raw
+Almonds, raw|2386|19.7||30|nuts
+Cashews, raw|2540|17||30|nuts
+Peanuts, raw|2376|24.7||30|nuts
+Hazelnuts|2689|14.8||30|raw nuts
+Brazil nuts|2886|14.4||15|raw
+Pine nuts|2925|13||15|raw
+Chia seeds|1825|23.8|tablespoon|12|
+Hemp seeds|2452|29.8|tablespoon|10|
+Linseed or flaxseed|1883|21.6|tablespoon|10|
+Sesame seeds|2620|22.2|tablespoon|9|
+Tahini|2717|20.4|tablespoon|20|sesame paste`.split('\n').map(l => {
+  const [name, kj, p, unit, g, alt] = l.split('|');
+  return { name, kj: Number(kj), p: Number(p), unit, g: Number(g), alt };
+}));
+// The same food weighed cooked and weighed raw or dry. Meat loses water as it cooks and
+// rice takes it up, so the figures per 100 g differ a lot.
+const RAW_OF = new Map(`Chicken breast, grilled|Chicken breast, raw
+Chicken thigh, baked|Chicken thigh, raw
+Chicken thigh, skin on|Chicken thigh, skin on, raw
+Chicken drumstick|Chicken drumstick, no skin, raw
+Chicken wing, with skin|Chicken wing, with skin, raw
+Chicken mince|Chicken mince, raw
+Turkey breast|Turkey breast, raw
+Beef mince, lean|Beef mince, lean, raw
+Beef mince, regular|Beef mince, regular, raw
+Rump steak, lean|Rump steak, lean, raw
+Scotch fillet, lean|Scotch fillet, lean, raw
+Sirloin or porterhouse, lean|Sirloin or porterhouse, lean, raw
+Beef roast, lean|Beef topside roast, lean, raw
+Roast lamb leg, lean|Lamb leg, lean, raw
+Lamb loin chop, lean|Lamb loin chop, lean, raw
+Lamb mince|Lamb mince, raw
+Pork fillet|Pork fillet, raw
+Roast pork loin, lean|Pork loin roast, lean, raw
+Pork loin chop, lean|Pork loin chop, lean, raw
+Pork mince|Pork mince, raw
+Kangaroo steak|Kangaroo steak, raw
+Salmon, grilled|Salmon, raw
+Snapper, baked|Snapper, raw
+Flathead, baked|Flathead, raw
+Tuna steak|Tuna steak, raw
+Prawns, cooked|Prawns, peeled, raw
+Squid or calamari, cooked|Squid or calamari, raw
+Scallops, cooked|Scallops, raw
+White rice, cooked|White rice, dry
+Brown rice, cooked|Brown rice, dry
+Pasta, cooked|Pasta, dry
+Wholemeal pasta, cooked|Wholemeal pasta, dry
+Egg noodles, cooked|Egg noodles, dry
+Soba noodles, cooked|Soba noodles, dry
+Quinoa, cooked|Quinoa, dry
+Couscous, cooked|Couscous, dry
+Lentils, boiled|Lentils, dry
+Chickpeas, boiled from dry|Chickpeas, dry
+Kidney beans, boiled from dry|Kidney beans, dry
+Butter beans, boiled|Butter beans, dry
+White beans, boiled|White beans, dry
+Split peas, boiled|Split peas, dry
+Soybeans, boiled|Soybeans, dry
+Potato, boiled|Potato, peeled, raw
+Potato, baked, no oil|Potato, peeled, raw
+Sweet potato, baked, no oil|Sweet potato, peeled, raw
+Pumpkin, baked, no oil|Pumpkin, peeled, raw
+Broccoli|Broccoli, raw
+Cauliflower|Cauliflower, raw
+Carrot, cooked|Carrot, raw
+Green beans|Green beans, raw
+Peas|Peas, fresh, raw
+Corn|Corn on the cob, raw
+Capsicum, cooked|Capsicum, red, raw
+Mushrooms, cooked|Mushrooms, raw
+Zucchini, cooked|Zucchini, raw
+Onion, cooked|Onion, raw
+Leek, cooked|Leek, raw
+Cabbage, cooked|Cabbage, raw
+Brussels sprouts, baked|Brussels sprouts, raw
+Kale, cooked|Kale, raw
+Silverbeet, boiled|Silverbeet, raw`.split('\n').map(l => l.split('|')));
+const COOKED_OF = new Map([...RAW_OF].reverse().map(([c, r]) => [r, c]));
 // Starting points to adjust, not measured recipes
 // Guzman y Gomez, per serve as sold: its Australian nutrition guide dated 26 November 2026.
 // Regular bowls: name, grams, kJ, protein. A spicy bowl adds 70 kJ and 0.3 g protein.
@@ -6968,6 +7199,13 @@ const STARTER_MEALS = [
   { name: 'Brookfarm muesli, yoghurt and honey', meals: ['Breakfast'], items: [['Brookfarm gluten free muesli', 85], ['Greek or natural yoghurt', 90], ['Honey', 21]] },
   { name: 'Scrambled eggs, salmon and potato', meals: ['Breakfast'], items: [['Scrambled egg with milk', 180], ['Smoked salmon', 50], ['Potato, boiled', 150], ['Baby spinach', 30]] },
   { name: 'Poached eggs, beans and spinach', meals: ['Breakfast'], items: [['Egg, poached', 150], ['Baked beans', 140], ['Baby spinach', 30]] },
+  { name: 'Oats, milk, blueberries and chia', meals: ['Breakfast'], items: [['Rolled oats, dry', 50], ['Milk, full cream', 250], ['Blueberries', 80], ['Chia seeds', 12]] },
+  { name: 'Scrambled eggs, mushrooms and spinach', meals: ['Breakfast'], items: [['Scrambled egg with milk', 180], ['Mushrooms, raw', 80], ['Baby spinach', 40], ['Avocado', 50]] },
+  { name: 'Chicken stir-fry and rice, raw weights', meals: ['Lunch', 'Dinner'], items: [['Chicken breast, raw', 200], ['White rice, dry', 70], ['Capsicum, red, raw', 80], ['Broccolini, raw', 80], ['Carrot, raw', 60], ['Soy sauce', 11], ['Olive oil', 9]] },
+  { name: 'Salmon, sweet potato and greens, raw weights', meals: ['Lunch', 'Dinner'], items: [['Salmon, raw', 180], ['Sweet potato, peeled, raw', 200], ['Broccolini, raw', 100], ['Olive oil', 9]] },
+  { name: 'Kangaroo, potato and green beans, raw weights', meals: ['Dinner'], items: [['Kangaroo steak, raw', 220], ['Potato, peeled, raw', 250], ['Green beans, raw', 100], ['Olive oil', 9]] },
+  { name: 'Lean beef, tomato and pasta, raw weights', meals: ['Lunch', 'Dinner'], items: [['Beef mince, lean, raw', 200], ['Pasta, dry', 80], ['Tomato', 200], ['Onion, raw', 60], ['Zucchini, raw', 80], ['Garlic, raw', 4], ['Olive oil', 9]] },
+  { name: 'Prawn, avocado and rocket salad, raw weights', meals: ['Lunch', 'Dinner'], items: [['Prawns, peeled, raw', 220], ['Avocado', 75], ['Rocket', 40], ['Cucumber', 80], ['Tomato', 100], ['Lemon juice', 20], ['Olive oil', 9]] },
   { name: 'Chicken and rice box', meals: ['Lunch'], items: [['Chicken breast, grilled', 150], ['White rice, cooked', 200], ['Broccoli', 100], ['Carrot, cooked', 80], ['Olive oil', 9]] },
   { name: 'EARL lime and coconut chicken, double', meals: ['Lunch'], items: [['EARL lime and coconut chicken bowl, double chicken', 1]] },
   { name: 'EARL chicken and hummus bowl', meals: ['Lunch'], items: [['EARL chicken and hummus bowl', 1]] },
@@ -7030,6 +7268,23 @@ function amountText(f) {
   if (f.ug && f.q * 2 % 1) return `${Math.round(f.q * f.ug)} g`; // odd fractions read better as a weight
   return `${f.q} ${plural(f.unit, f.q)}${f.ug ? `, ${Math.round(f.q * f.ug)} g` : ''}`;
 }
+// 'Chicken mince' doesn't say it means cooked weight, so the amount does
+function amountNote(f) {
+  return amountText(f) + (RAW_OF.has(f.text) && !/cooked|grilled|baked|boiled|roast/i.test(f.text) ? ', cooked' : '');
+}
+// Four amounts to tap, around the usual one
+function portionsFor(f) {
+  if (f.unit !== 'g') return !f.ug ? [] : stepFor(f) < 1 ? [0.5, 1, 1.5, 2] : [1, 2, 3, 4];
+  const usual = (findFood(f.text) || {}).g || 100;
+  return usual >= 100 ? [100, 150, 200, 250] : usual >= 40 ? [50, 80, 100, 150] : usual >= 15 ? [15, 30, 45, 60] : [5, 10, 20, 30];
+}
+function weighSwitch(f) {
+  const raw = RAW_OF.get(f.text), cooked = COOKED_OF.get(f.text);
+  if (!raw && !cooked) return '';
+  const word = /dry$/.test(raw || f.text) ? 'dry' : 'raw';
+  const btn = (label, on, to) => `<button class="ci-btn ${on ? 'on' : ''}" aria-pressed="${on}" ${on ? 'disabled' : `data-fd-weigh="${escapeHtml(to)}" data-id="${f.id}"`}>${label}</button>`;
+  return `<div class="ci-row fd-weigh"><span class="ci-lbl">How did you weigh it?</span><div class="ci-btns">${btn(word === 'dry' ? 'Dry' : 'Raw', !raw, raw)}${btn('Cooked', !!raw, cooked)}</div></div>`;
+}
 function stepFor(f) { return f.unit !== 'g' ? (['cup', 'tablespoon', 'half', 'serve', 'scoop'].includes(f.unit) ? 0.5 : 1) : f.q > 60 ? 25 : f.q > 20 ? 10 : 5; }
 // Endings are trimmed so 'roasted potato' and 'potatoes' both find 'Roast potatoes'
 function searchWords(q) {
@@ -7059,7 +7314,11 @@ function recentFoods(meal, today) {
 function savedMeals(meal) {
   const main = ['Breakfast', 'Lunch', 'Dinner'].includes(meal);
   const mine = (state.myMeals || []).filter(m => main || m.meal === meal);
-  return [...mine, ...starterMeals().filter(m => m.meals.includes(meal) && !(state.hiddenMeals || []).includes(m.name))];
+  const list = [...mine, ...starterMeals().filter(m => m.meals.includes(meal) && !(state.hiddenMeals || []).includes(m.name))];
+  // Meals eaten before come first, the latest at the top: days that hold every food in the meal
+  const days = Object.keys(state.food || {}).sort().reverse().map(d => [d, new Set(state.food[d].map(f => f.text))]);
+  const last = m => (days.find(([, had]) => m.items.every(f => had.has(f.text))) || [''])[0];
+  return list.map(m => ({ m, d: last(m) })).sort((a, b) => b.d.localeCompare(a.d)).map(x => x.m);
 }
 function starterMeals() {
   return STARTER_MEALS.filter(m => !(state.myMeals || []).some(x => x.name === m.name))
@@ -7146,7 +7405,7 @@ function renderReview(el, date, list, meal, redraw) {
     ${MEALS.map(m => {
       const fs = list.filter(f => f.meal === m);
       return `<div class="rv-meal"><div class="rv-top"><i class="m${MEALS.indexOf(m)}${fs.length ? '' : ' none'}" aria-hidden="true"></i><b>${m}</b>${fs.length ? `<span>${line(fs)}</span>` : `<button class="text-btn" data-rv-add="${m}">Nothing logged. Add</button>`}</div>
-        ${fs.map(f => `<div class="rv-item"><button class="fd-open" data-rv-open="${f.id}" data-meal="${m}" aria-label="Edit ${escapeHtml(f.text)}"><span>${escapeHtml(f.text)}</span><small><em>${escapeHtml(amountText(f))}</em> <em>${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers yet'}</em></small></button><button class="supp-x" data-rv-del="${f.id}" aria-label="Remove ${escapeHtml(f.text)}">×</button></div>`).join('')}
+        ${fs.map(f => `<div class="rv-item"><button class="fd-open" data-rv-open="${f.id}" data-meal="${m}" aria-label="Edit ${escapeHtml(f.text)}"><span>${escapeHtml(f.text)}</span><small><em>${escapeHtml(amountNote(f))}</em> <em>${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers yet'}</em></small></button><button class="supp-x" data-rv-del="${f.id}" aria-label="Remove ${escapeHtml(f.text)}">×</button></div>`).join('')}
         ${fs.length > 1 ? `<button class="text-btn" data-rv-clear="${m}">Remove all of ${m.toLowerCase()}</button>` : ''}</div>`;
     }).join('')}
     <div class="ci-foot">Tap a food to change the amount or move it. Tap × to remove it.</div>
@@ -7188,14 +7447,16 @@ function renderFood() {
   const openMeal = () => `<div class="ml-body">
     <div class="fd-list">${items.map(f => `
       <div class="fd-item${fresh.includes(f.id) ? ' fresh' : ''}">
-        <button class="fd-open" data-fd-open="${f.id}" aria-expanded="${foodUI.open === f.id}"><span>${escapeHtml(f.text)}</span><small><em>${escapeHtml(amountText(f))}</em> <em>${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers yet'}</em></small></button>
+        <button class="fd-open" data-fd-open="${f.id}" aria-expanded="${foodUI.open === f.id}"><span>${escapeHtml(f.text)}</span><small><em>${escapeHtml(amountNote(f))}</em> <em>${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers yet'}</em></small></button>
         <button class="fd-step" data-fd-step="-1" data-id="${f.id}" aria-label="Less ${escapeHtml(f.text)}">−</button>
         <button class="fd-step" data-fd-step="1" data-id="${f.id}" aria-label="More ${escapeHtml(f.text)}">+</button>
       </div>
-      ${foodUI.open === f.id ? `<div class="fd-edit">
+      ${foodUI.open === f.id ? `${weighSwitch(f)}
+      ${portionsFor(f).length ? `<div class="fd-ports">${portionsFor(f).map(q => { const x = withTotals({ ...f, q }); return `<button class="fd-port${q === f.q ? ' on' : ''}" aria-pressed="${q === f.q}" data-fd-port="${q}" data-id="${f.id}"><b>${escapeHtml(amountText(x).replace(/,.*/, ''))}</b><small>${x.p < 10 ? x.p : Math.round(x.p)} g protein, ${x.c} Cal</small></button>`; }).join('')}</div>` : ''}
+      <div class="fd-edit">
         <label><span class="ci-lbl">${f.ug ? 'Exact grams' : `How many ${escapeHtml(plural(f.unit, 2))}`}</span><input class="ci-input" id="fd-amt" inputmode="decimal" value="${f.ug ? round1(f.q * f.ug) : f.q}"></label>
         <button class="fd-add" data-fd-set="${f.id}">Set</button><button class="ci-btn" data-fd-del="${f.id}">Remove</button></div>
-      <div class="ci-row fd-move"><span class="ci-lbl">Wrong meal? Move it to</span><div class="fd-meals">${MEALS.filter(m => m !== meal).map(m => `<button class="ci-btn" data-fd-move="${m}" data-id="${f.id}">${m}</button>`).join('')}</div></div>` : ''}`).join('')}</div>
+      ${foodUI.justAdded ? '' : `<div class="ci-row fd-move"><span class="ci-lbl">Wrong meal? Move it to</span><div class="fd-meals">${MEALS.filter(m => m !== meal).map(m => `<button class="ci-btn" data-fd-move="${m}" data-id="${f.id}">${m}</button>`).join('')}</div></div>`}` : ''}`).join('')}</div>
     <div class="ci-row">
       <input class="ci-input" id="fd-q" type="search" autocomplete="off" placeholder="Search to add, e.g. egg" aria-label="Search foods to add to ${meal}" value="${escapeHtml(foodUI.query)}">
       <div id="fd-results"></div>
@@ -7226,7 +7487,7 @@ function renderFood() {
   renderWater();
   markButtons('sweets', getCheckin(date).sweets);
 
-  const add = (entries, name = entries[0].text) => {
+  const add = (entries, name = entries[0].text, open = false) => {
     const before = getFood(date);
     setFood(date, [...before, ...entries]);
     showToast(`${name} added to ${meal}`, { actionLabel: 'Undo', duration: 5000, onAction: () => {
@@ -7234,7 +7495,7 @@ function renderFood() {
       setFood(date, getFood(date).filter(f => !ids.includes(f.id)));
       renderFood();
     } });
-    foodUI = { ...foodUI, query: '', open: null, creating: false, fresh: entries.map(e => e.id) };
+    foodUI = { ...foodUI, query: '', open: open && entries[0].ug ? entries[0].id : null, justAdded: open, creating: false, fresh: entries.map(e => e.id) };
     hapticTick();
     renderFood();
   };
@@ -7255,7 +7516,7 @@ function renderFood() {
   });
   all('[data-fd-all]', () => { foodUI.all = true; renderFood(); });
   all('[data-fd-edit]', () => { foodUI.editing = !foodUI.editing; renderFood(); });
-  all('[data-fd-open]', b => { const id = Number(b.dataset.fdOpen); foodUI.open = foodUI.open === id ? null : id; renderFood(); });
+  all('[data-fd-open]', b => { const id = Number(b.dataset.fdOpen); foodUI.open = foodUI.open === id ? null : id; foodUI.justAdded = false; renderFood(); });
   all('[data-fd-step]', b => {
     const id = Number(b.dataset.id), f = getFood(date).find(x => x.id === id), dirn = Number(b.dataset.fdStep);
     const next = round1(f.q + dirn * stepFor(dirn < 0 && f.unit === 'g' ? { ...f, q: f.q - 1 } : f));
@@ -7267,6 +7528,12 @@ function renderFood() {
     foodUI.open = null;
     change(Number(b.dataset.fdSet), x => ({ ...x, q: x.ug ? Math.round(n / x.ug * 100) / 100 : n }));
   });
+  all('[data-fd-port]', b => { foodUI.open = null; change(Number(b.dataset.id), x => ({ ...x, q: Number(b.dataset.fdPort) })); });
+  // Same grams, other set of figures
+  all('[data-fd-weigh]', b => {
+    const o = findFood(b.dataset.fdWeigh);
+    change(Number(b.dataset.id), x => ({ ...x, text: o.name, q: Math.round(x.q * x.ug), unit: 'g', ug: 1, kj1: o.kj / 100, p1: o.p / 100 }));
+  });
   all('[data-fd-review]', () => { redraw({ review: true }); window.scrollTo({ top: 0, behavior: 'instant' }); });
   all('[data-fd-del]', b => remove(Number(b.dataset.fdDel)));
   all('[data-fd-move]', b => {
@@ -7277,7 +7544,7 @@ function renderFood() {
   });
   all('[data-fd-last]', () => add(last.items.map(f => ({ ...f, id: foodId() })), `Same ${meal.toLowerCase()}`));
   all('[data-fd-recent]', b => add([{ ...recent[Number(b.dataset.fdRecent)], id: foodId(), meal }]));
-  all('[data-fd-idea]', b => add([entryFrom(findFood(b.dataset.fdIdea), meal)]));
+  all('[data-fd-idea]', b => add([entryFrom(findFood(b.dataset.fdIdea), meal)], undefined, true));
   all('[data-fd-saved]', b => { const m = savedMeals(meal)[Number(b.dataset.fdSaved)]; add(m.items.map(f => ({ ...f, id: foodId(), meal })), m.name); });
   all('[data-fd-forget]', b => {
     const m = savedMeals(meal)[Number(b.dataset.fdForget)], mine = state.myMeals || [], hidden = state.hiddenMeals || [];
@@ -7313,14 +7580,14 @@ function renderFood() {
     const found = searchFoods(q), meals = searchMeals(q);
     out.innerHTML = found.map((f, i) => {
       const e = entryFrom(f, meal);
-      return `<button class="fd-hit" data-fd-pick="${i}"><span>${escapeHtml(f.name)}${f.custom ? ' (mine)' : ''}</span><small><em>${escapeHtml(amountText(e))}</em> <em>${hasNumbers(e) ? `${e.p} g protein, ${e.c} Cal` : 'no numbers yet'}</em></small></button>`;
+      return `<button class="fd-hit" data-fd-pick="${i}"><span>${escapeHtml(f.name)}${f.custom ? ' (mine)' : ''}</span><small><em>${escapeHtml(amountNote(e))}</em> <em>${hasNumbers(e) ? `${e.p} g protein, ${e.c} Cal` : 'no numbers yet'}</em></small></button>`;
     }).join('') + meals.map((m, i) => `<button class="fd-hit" data-fd-pickmeal="${i}"><span>${escapeHtml(m.name)} (meal)</span><small><em>${m.items.length} items</em> <em>${sum(m.items)}</em></small></button>`).join('') + (foodUI.creating ? `
       <div class="fd-new"><span class="ci-lbl">New food: ${escapeHtml(q)}. Numbers for one serve, from the label.</span>
         <div class="ci-two"><input class="ci-input" id="fn-p" inputmode="decimal" placeholder="Protein g" aria-label="Protein in grams per serve"><input class="ci-input" id="fn-e" inputmode="decimal" placeholder="${state.useKJ ? 'kJ' : 'Calories'}" aria-label="${state.useKJ ? 'Kilojoules' : 'Calories'} per serve"></div>
         <div class="fd-form two"><button class="ci-btn" data-fn-unit>${state.useKJ ? 'Use Calories' : 'Use kJ'}</button><button class="fd-add" data-fn-save>Save and add</button></div>
         <div class="ci-foot">Leave the numbers blank if you don't know them.</div></div>`
       : `<button class="fd-hit" data-fd-create><span>Create “${escapeHtml(q)}”</span><small>For a brand or dish not in the list</small></button>`);
-    out.querySelectorAll('[data-fd-pick]').forEach(b => b.onclick = () => add([entryFrom(found[Number(b.dataset.fdPick)], meal)]));
+    out.querySelectorAll('[data-fd-pick]').forEach(b => b.onclick = () => add([entryFrom(found[Number(b.dataset.fdPick)], meal)], undefined, true));
     out.querySelectorAll('[data-fd-pickmeal]').forEach(b => b.onclick = () => { const m = meals[Number(b.dataset.fdPickmeal)]; add(m.items.map(f => ({ ...f, id: foodId(), meal })), m.name); });
     const on = (sel, fn) => { const b = out.querySelector(sel); if (b) b.onclick = fn; };
     on('[data-fd-create]', () => { foodUI.creating = true; renderFoodResults(); document.getElementById('fn-p').focus(); });
@@ -7340,7 +7607,7 @@ function renderFood() {
   }
 }
 function foodLines(date) {
-  return MEALS.flatMap(m => getFood(date).filter(f => f.meal === m).map(f => `${m}: ${f.text}, ${amountText(f)} (${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers'})`));
+  return MEALS.flatMap(m => getFood(date).filter(f => f.meal === m).map(f => `${m}: ${f.text}, ${amountNote(f)} (${hasNumbers(f) ? `${f.p} g protein, ${f.c} Cal` : 'no numbers'})`));
 }
 
 // App left open overnight: move the check-in on to the new day
