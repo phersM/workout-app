@@ -800,7 +800,14 @@
   .pu-row button { min-height: 68px; border-radius: 14px; font: inherit; cursor: pointer; }
   .pu-step { flex: 0 0 68px; border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text); font-size: 28px !important; }
   .pu-bank { flex: 1; border: 0; background: var(--accent); color: #0a0a0a; font-size: 20px !important; font-weight: 700 !important; }
-  .pu-undo { display: block; margin: 8px auto 0; min-height: 48px; }
+  .es-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .es-row > span { flex: none; width: 14px; color: var(--text-dim); font-size: 15px; }
+  .es-row em { flex: none; font-style: normal; font-size: 14px; color: var(--text-dim); }
+  .es-row .ci-input { flex: 1; min-width: 0; min-height: 48px; text-align: center; }
+  .es-end { margin-top: 18px; text-align: center; }
+  .pe-sets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .pe-sets .ci-input { min-height: 52px; padding: 8px 4px; text-align: center; }
+  .pu-undo, .pu-edit { display: block; margin: 8px auto 0; min-height: 48px; }
   .pu-done { margin: 24px 0 4px; padding: 20px 16px; border: 2px solid var(--accent); border-radius: 16px; }
   .pu-done b { display: block; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 76px; line-height: 1; color: var(--accent); }
   .pu-done p { font-size: 16px; line-height: 1.45; margin-top: 8px; }
@@ -4984,7 +4991,7 @@ function renderProgress() {
     const isExpanded = expandedSessions.has(s.id);
 
     const warmupStr = s.warmup ? ` · 🔥 ${escapeHtml(s.warmup.type)}${s.warmup.duration ? ` ${escapeHtml(s.warmup.duration)}min` : ''}` : '';
-    const summaryLine = `${s.totalSets} ${s.totalSets === 1 ? 'set' : 'sets'}${s.totalReps ? ` · ${s.totalReps} reps` : ''}${s.energy ? ` · ${energyEmoji(s.energy)} ${escapeHtml(s.energy)}` : ''}${s.durationMs ? ` · ${Math.floor(s.durationMs / 60000)}min` : ''}${warmupStr}`;
+    const summaryLine = `${s.totalSets} ${s.totalSets === 1 ? 'set' : 'sets'}${repsIn(s) ? ` · ${repsIn(s)} reps` : ''}${s.energy ? ` · ${energyEmoji(s.energy)} ${escapeHtml(s.energy)}` : ''}${s.durationMs ? ` · ${Math.floor(s.durationMs / 60000)}min` : ''}${warmupStr}`;
 
     let detailHtml = '';
     if (isExpanded) {
@@ -5014,7 +5021,8 @@ function renderProgress() {
       const nextVal = (s.notes && s.notes.nextTime) ? escapeHtml(s.notes.nextTime) : '';
 
       detailHtml = `
-        <div class="session-exercises">${exDetails}</div>
+        <div class="session-exercises">${editingSession === s.id ? sessionEditor(s) : exDetails}</div>
+        ${editingSession === s.id ? '' : `<button class="copy-week" onclick="startSessionEdit(${s.id})">Change weights, reps or time</button>`}
         <div class="session-notes-edit">
           <div class="session-notes-edit-lbl">✎ Tap to edit</div>
           <div class="session-notes-row">
@@ -5074,6 +5082,82 @@ function toggleSessionCard(sessionId) {
   renderHeatmap();
 }
 
+// Correct a workout after it was logged. Changes save as you make them; the list
+// only redraws on Done, so the keyboard stays up between boxes.
+let editingSession = null, editBefore = null;
+const loggedSession = id => state.history.find(s => s.id === id);
+function variantNamed(name) {
+  for (const w of Object.values(WORKOUTS)) for (const ex of w.exercises) { const v = ex.alternates.find(a => a.name === name); if (v) return v; }
+  return null;
+}
+function inMinutes(e, x) { const v = variantNamed(e.name); return (parseInt(x.reps) || 0) >= 120 || !!(v && /min/.test(v.reps)); }
+function sessionEditor(s) {
+  const box = (i, j, field, value, label, hint) => `<input class="ci-input" type="text" inputmode="${field === 'weight' ? 'decimal' : 'numeric'}" autocomplete="off" value="${escapeHtml(value)}" placeholder="${hint}" aria-label="${escapeHtml(s.exercises[i].name)}, set ${j + 1}, ${label}" onchange="editLoggedSet(${s.id}, ${i}, ${j}, '${field}', this)">`;
+  const workout = Object.values(WORKOUTS).find(w => w.name === s.category);
+  const extra = workout ? [...new Set(workout.exercises.flatMap(ex => ex.alternates.map(a => a.name)))].filter(n => !s.exercises.some(e => e.name === n)).sort() : [];
+  const pick = (on, label, js) => `<button class="ci-btn ${on ? 'on' : ''}" aria-pressed="${on}" onclick="${js}">${label}</button>`;
+  return s.exercises.map((e, i) => `<div class="session-ex">
+      <select class="ex-rename" aria-label="Exercise name, change if wrong" onchange="renameLoggedExercise(${s.id}, ${i}, this.value)">${renameOptions(e.name).map(n => `<option${n === e.name ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select>
+      ${e.sets.map((x, j) => `<div class="es-row"><span>${j + 1}</span>${x.hold
+        ? (inMinutes(e, x) ? box(i, j, 'mins', x.reps ? String(Math.max(1, Math.round(x.reps / 60))) : '', 'minutes', '') + '<em>min</em>' : box(i, j, 'secs', x.reps, 'seconds', '') + '<em>sec</em>')
+        : box(i, j, 'weight', x.bw ? '' : x.weight, 'weight in kg', x.bw ? 'Body' : 'kg') + '<em>kg ×</em>' + box(i, j, 'reps', x.reps, 'reps', 'reps')}<button class="supp-x" onclick="cutLoggedSet(${s.id}, ${i}, ${j})" aria-label="Remove set ${j + 1} of ${escapeHtml(e.name)}">×</button></div>`).join('')}
+      <button class="text-btn" onclick="addLoggedSet(${s.id}, ${i})">Add a set</button>
+    </div>`).join('') + `
+    ${extra.length ? `<div class="ci-row"><span class="ci-lbl">Missed an exercise?</span><select class="ci-input" aria-label="Add an exercise" onchange="addLoggedExercise(${s.id}, this.value)"><option value="">Choose one to add</option>${extra.map(n => `<option>${escapeHtml(n)}</option>`).join('')}</select></div>` : ''}
+    <div class="ci-row"><span class="ci-lbl">How long, in minutes</span><input class="ci-input" type="text" inputmode="numeric" value="${s.durationMs >= 60000 ? Math.floor(s.durationMs / 60000) : ''}" aria-label="Workout length in minutes" onchange="editLogged(${s.id}, s => { s.durationMs = Math.min(600, parseInt(this.value) || 0) * 60000; })"></div>
+    <div class="ci-row"><span class="ci-lbl">Energy</span><div class="ci-btns">${['average', 'strong', 'cooked'].map(k => pick(s.energy === k, k[0].toUpperCase() + k.slice(1), `editLogged(${s.id}, s => { s.energy = '${k}'; }, true)`)).join('')}</div></div>
+    <div class="ci-row"><span class="ci-lbl">Where</span><div class="ci-btns">${['Gym', 'Home'].map(k => pick(s.location === k, k, `editLogged(${s.id}, s => { s.location = '${k}'; }, true)`)).join('')}</div></div>
+    <div class="es-end"><button class="done-btn" onclick="endSessionEdit(${s.id})">Done</button><button class="text-btn" onclick="cancelSessionEdit(${s.id})">Put it back how it was</button></div>`;
+}
+function startSessionEdit(id) { editingSession = id; editBefore = JSON.stringify(loggedSession(id)); renderProgress(); }
+function restoreLogged(id, was) {
+  const i = state.history.findIndex(s => s.id === id);
+  if (i >= 0) state.history[i] = JSON.parse(was);
+  state.history.sort((a, b) => new Date(b.date) - new Date(a.date));
+  saveState(); renderProgress(); renderHeatmap();
+}
+function cancelSessionEdit(id) { const was = editBefore; editingSession = editBefore = null; restoreLogged(id, was); }
+function endSessionEdit(id) {
+  const s = loggedSession(id), was = editBefore;
+  // A row just added and left empty goes. An old set with no time stays: it was done
+  const kept = s.exercises.map(e => ({ ...e, sets: e.sets.filter(x => !(x.fresh && x.reps === '' && x.weight === '')).map(({ fresh, ...x }) => x) })).filter(e => e.sets.length);
+  if (!kept.length) { showToast('Nothing left to keep. Use Delete to remove the session'); return; }
+  s.exercises = kept;
+  editingSession = editBefore = null;
+  recountSession(s);
+  saveState(); renderProgress(); renderHeatmap();
+  if (JSON.stringify(s) !== was) showToast('Workout updated', { actionLabel: 'Undo', duration: 6000, onAction: () => restoreLogged(id, was) });
+}
+// Older logs counted stretch seconds as reps, so this is worked out from the sets
+function repsIn(s) { return s.exercises.flatMap(e => e.sets).reduce((t, x) => t + (x.hold ? 0 : parseInt(x.reps) || 0), 0); }
+function recountSession(s) {
+  const sets = s.exercises.flatMap(e => e.sets);
+  s.totalSets = sets.length;
+  s.totalReps = repsIn(s);
+  s.durationMs = Math.max(s.durationMs || 0, 1000 * sets.reduce((t, x) => t + (x.hold ? parseInt(x.reps) || 0 : 0), 0));
+  // A best only counts against the sessions before it
+  const all = state.history;
+  state.history = all.filter(x => x.id !== s.id && new Date(x.date) < new Date(s.date));
+  s.hasPB = checkForNewPB(s);
+  state.history = all;
+}
+function editLogged(id, fn, redraw = false) { const s = loggedSession(id); if (!s) return; fn(s); recountSession(s); saveState(); if (redraw) renderProgress(); }
+function editLoggedSet(id, i, j, field, input) {
+  const clean = field === 'weight' ? cleanDigits(input.value) : input.value.replace(/\D/g, '').slice(0, 4);
+  input.value = clean;
+  editLogged(id, s => {
+    const x = s.exercises[i].sets[j];
+    if (field === 'weight') { x.weight = clean; if (clean) x.bw = false; }
+    else x.reps = clean && Number(clean) ? String(Number(clean) * (field === 'mins' ? 60 : 1)) : '';
+  });
+}
+function addLoggedSet(id, i) { editLogged(id, s => { const sets = s.exercises[i].sets; sets.push({ ...sets[sets.length - 1] }); }, true); }
+function cutLoggedSet(id, i, j) { editLogged(id, s => { s.exercises[i].sets.splice(j, 1); if (!s.exercises[i].sets.length) s.exercises.splice(i, 1); }, true); }
+function addLoggedExercise(id, name) {
+  const v = variantNamed(name);
+  if (v) editLogged(id, s => { s.exercises.push({ name, notes: '', sets: [{ reps: '', weight: '', bw: v.bwDefault === true, done: true, hold: isHoldVariant(v), fresh: true }] }); }, true);
+}
+
 // Soft-delete: removes immediately (no blocking confirm) but keeps the session
 // in memory for a few seconds so a mis-tap can be undone from the toast.
 let lastDeletedSession = null;
@@ -5083,6 +5167,7 @@ function deleteSession(sessionId) {
   if (index === -1) return;
   lastDeletedSession = { session: state.history[index], index };
   state.history.splice(index, 1);
+  if (editingSession === sessionId) editingSession = editBefore = null;
   expandedSessions.delete(sessionId);
   saveState();
   renderProgress();
@@ -5394,7 +5479,7 @@ function renderQuickStart() {
       <div class="quick-start-info">
         <div class="quick-start-lbl">Quick Start</div>
         <div class="quick-start-name">${last.category}</div>
-        <div class="quick-start-sub">Last: ${dateStr} · ${last.totalSets} sets · ${last.totalReps} reps</div>
+        <div class="quick-start-sub">Last: ${dateStr} · ${last.totalSets} ${last.totalSets === 1 ? 'set' : 'sets'}${repsIn(last) ? ` · ${repsIn(last)} reps` : ''}</div>
       </div>
       <div class="quick-start-arrow">→</div>
     </div>
@@ -5783,6 +5868,27 @@ function undoPush() {
   if (log.circuit) delete log.circuit; else log.sets.pop();
   savePush(log);
 }
+// Fix a set, or add a day you forgot
+function openPushEdit(day = dateAgo(0)) {
+  const log = pushLog(day);
+  openSheet('Change push-ups', `<label class="ci-row"><span class="ci-lbl">Day</span><input class="ci-input" type="date" id="pe-day" value="${day}" max="${dateAgo(0)}"></label>
+    <div class="ci-row"><span class="ci-lbl">Push-ups in each set</span><div class="pe-sets">${Array.from({ length: PUSH.sets }, (_, i) => `<input class="ci-input" inputmode="numeric" maxlength="2" id="pe-${i}" aria-label="Set ${i + 1}" value="${log && log.sets[i] ? log.sets[i] : ''}">`).join('')}</div><div class="ci-foot">Leave the ones you didn't do empty.</div></div>
+    <button class="done-btn" data-pick="save">Save</button>${log ? '<button class="text-btn pu-undo" data-pick="del">Remove this day</button>' : ''}`, pick => {
+    const before = JSON.stringify(state.push || {}), on = document.getElementById('pe-day').value;
+    if (!isDay(on) || on > dateAgo(0)) { showToast('Pick today or an earlier day'); return; }
+    const sets = pick === 'del' ? [] : Array.from({ length: PUSH.sets }, (_, i) => Math.min(PUSH.max, parseInt(document.getElementById(`pe-${i}`).value.replace(/\D/g, '')) || 0)).filter(Boolean);
+    if (pick === 'save' && !sets.length && !(pushLog(on) || {}).circuit) { showToast('Type at least one set'); return; }
+    const old = pushLog(on), plan = pushPlan(), n = old ? old.n : plan.n;
+    state.push = state.push || {};
+    if (pick === 'del') delete state.push[on];
+    else state.push[on] = { ...(old || { aim: plan.aim }), n: sets.length > n ? PUSH.sets : n, sets };
+    closeSheet();
+    pushDial = null;
+    saveState(); renderPush();
+    showToast(pick === 'del' ? 'Push-ups removed' : 'Push-ups saved', { actionLabel: 'Undo', duration: 6000, onAction: () => { state.push = JSON.parse(before); saveState(); if (currentTab === 'push') renderPush(); } });
+  });
+  document.getElementById('pe-day').onchange = e => { if (isDay(e.target.value)) { closeSheet(); openPushEdit(e.target.value > dateAgo(0) ? dateAgo(0) : e.target.value); } };
+}
 function circuitDone() {
   const p = pushPlan();
   cancelTimer();
@@ -5825,6 +5931,7 @@ function renderPush() {
       <div class="pu-row"><button class="pu-step" onclick="turnPush((pushDial === null ? pushPlan().aim : pushDial) - 1)" aria-label="One less">−</button><button class="pu-bank" id="puBank" onclick="bankPush()"></button><button class="pu-step" onclick="turnPush((pushDial === null ? pushPlan().aim : pushDial) + 1)" aria-label="One more">+</button></div>
       ${drop ? '<div class="pu-sub" style="margin-top:14px">That set dropped a lot. It\'s fine to call it there today.</div>' : ''}`}
     ${log ? '<button class="text-btn pu-undo" onclick="undoPush()">Undo the last one</button>' : ''}
+    <button class="text-btn pu-edit" onclick="openPushEdit()">Change a set or add a missed day</button>
     <details class="tr-more pu-more"><summary>How to do them</summary>
       <img src="images/pushup-form.jpg" width="960" height="768" loading="lazy" alt="Four chalk drawings: arms straight at the top, hands and shoulders from the front, lowering, and the bottom of a push-up">
       <ol><li>Hands under your shoulders. Try to twist your palms outward into the floor without moving them.</li><li>One straight line from heels to head. If it breaks, the set is over.</li><li>Lower until your chest is a fist off the floor, elbows about 45° from your sides.</li><li>Press until your arms are straight.</li></ol>
@@ -7430,12 +7537,44 @@ function renderWater() {
       <button class="ci-btn" data-water="600">+ Bottle<br>600 ml</button>
       <button class="fd-step" data-water="-250" aria-label="Take off 250 ml of water" ${water ? '' : 'disabled'}>−</button>
     </div>
+    <button class="text-btn" data-water-exact>Type the exact amount</button>
     <div class="ci-foot">Coffee, milk, juice and soft drink count too. It's a guide: drink to thirst, and more when it's hot or you train.</div>`;
+  box.querySelector('[data-water-exact]').onclick = () => openSheet('Water so far', `<label><span class="ci-lbl">Plain water ${dayWord()}, in ml</span><input class="ci-input" id="wt-ml" inputmode="numeric" value="${water || ''}"></label><div class="ci-foot">Other drinks are counted from your food log.</div><button class="done-btn" data-pick="save">Save</button>`, () => {
+    setCheckin(date, 'water', Math.min(15000, parseInt(document.getElementById('wt-ml').value.replace(/\D/g, '')) || 0) || null);
+    closeSheet();
+    renderWater();
+  });
   box.querySelectorAll('[data-water]').forEach(b => b.onclick = () => {
     const next = Math.max(0, (num(getCheckin(date).water) || 0) + Number(b.dataset.water));
     setCheckin(date, 'water', next || null);
     hapticTick();
     renderWater();
+  });
+}
+// A food you created: fixing it fixes every place it was logged
+function openOwnFood(name) {
+  const food = (state.myFoods || []).find(f => f.name === name);
+  if (!food) return;
+  const unit = state.useKJ ? 'kJ' : 'Calories', e = food.kj === null ? '' : Math.round(state.useKJ ? food.kj : food.kj / KJ_PER_CAL);
+  openSheet('Change this food', `<label><span class="ci-lbl">Name</span><input class="ci-input" id="of-n" maxlength="80" value="${escapeHtml(name)}"></label>
+    <div class="ci-two ci-row"><label><span class="ci-lbl">Protein, g a serve</span><input class="ci-input" id="of-p" inputmode="decimal" value="${food.p === null ? '' : food.p}"></label><label><span class="ci-lbl">${unit} a serve</span><input class="ci-input" id="of-e" inputmode="decimal" value="${e}"></label></div>
+    <div class="ci-foot">This also corrects it on every day you've logged it.</div>
+    <button class="done-btn" data-pick="save">Save</button><button class="text-btn pu-undo" data-pick="del">Take it off my food list</button>`, pick => {
+    const before = JSON.stringify([state.myFoods, state.food, state.myMeals || []]);
+    const read = id => { const v = document.getElementById(id).value.trim(); return v === '' ? null : num(v) || 0; };
+    if (pick === 'del') state.myFoods = state.myFoods.filter(f => f !== food);
+    else {
+      const next = document.getElementById('of-n').value.trim() || name, kj = read('of-e');
+      if (next !== name && findFood(next)) { showToast('You already have a food with that name'); return; }
+      const now = { ...food, name: next, p: read('of-p'), kj: kj === null ? null : String(kj) === String(e) ? food.kj : state.useKJ ? kj : kj * KJ_PER_CAL };
+      const fix = list => list.map(f => f.text === name && !f.ug ? withTotals({ ...f, text: now.name, kj1: now.kj, p1: now.p }) : f);
+      state.myFoods = state.myFoods.map(f => f === food ? now : f);
+      state.food = Object.fromEntries(Object.entries(state.food || {}).map(([d, l]) => [d, fix(l)]));
+      state.myMeals = (state.myMeals || []).map(m => ({ ...m, items: fix(m.items) }));
+    }
+    closeSheet();
+    saveState(); renderFood();
+    showToast(pick === 'del' ? `${name} taken off your list` : 'Food updated', { actionLabel: 'Undo', duration: 6000, onAction: () => { [state.myFoods, state.food, state.myMeals] = JSON.parse(before); saveState(); renderFood(); } });
   });
 }
 // The protein bar is made of the day's meals, in the same shades as the dots beside them
@@ -7508,6 +7647,7 @@ function renderFood() {
       <div class="fd-edit">
         <label><span class="ci-lbl">${f.ug ? 'Exact grams' : `How many ${escapeHtml(plural(f.unit, 2))}`}</span><input class="ci-input" id="fd-amt" inputmode="decimal" value="${f.ug ? round1(f.q * f.ug) : f.q}"></label>
         <button class="fd-add" data-fd-set="${f.id}">Set</button><button class="ci-btn" data-fd-del="${f.id}">Remove</button></div>
+      ${(state.myFoods || []).some(x => x.name === f.text) ? `<button class="text-btn" data-fd-own="${escapeHtml(f.text)}">Change this food's name or numbers</button>` : ''}
       ${foodUI.justAdded ? '' : `<div class="ci-row fd-move"><span class="ci-lbl">Wrong meal? Move it to</span><div class="fd-meals">${MEALS.filter(m => m !== meal).map(m => `<button class="ci-btn" data-fd-move="${m}" data-id="${f.id}">${m}</button>`).join('')}</div></div>`}` : ''}`).join('')}</div>
     <div class="ci-row">
       <input class="ci-input" id="fd-q" type="search" autocomplete="off" placeholder="Search to add, e.g. egg" aria-label="Search foods to add to ${meal}" value="${escapeHtml(foodUI.query)}">
@@ -7586,6 +7726,7 @@ function renderFood() {
     const o = findFood(b.dataset.fdWeigh);
     change(Number(b.dataset.id), x => ({ ...x, text: o.name, q: Math.round(x.q * x.ug), unit: 'g', ug: 1, kj1: o.kj / 100, p1: o.p / 100 }));
   });
+  all('[data-fd-own]', b => openOwnFood(b.dataset.fdOwn));
   all('[data-fd-review]', () => { redraw({ review: true }); window.scrollTo({ top: 0, behavior: 'instant' }); });
   all('[data-fd-del]', b => remove(Number(b.dataset.fdDel)));
   all('[data-fd-move]', b => {
