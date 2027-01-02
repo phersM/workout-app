@@ -6771,7 +6771,7 @@ Beef sausage|1031|16.4|sausage|70
 Pork sausage|1083|16.5|sausage|70
 Salmon, grilled|1078|22.9||150
 Smoked salmon|787|24.3||50
-Tuna, canned in brine|540|26.1||95
+Tuna, canned in brine|540|26.1||70
 Prawns, cooked|507|27.1||100
 Egg, boiled|569|12.4|egg|50
 Egg, fried (no oil)|606|14.3|egg|50
@@ -7333,6 +7333,12 @@ FOODS.push(...[['Peri Peri Chicken', 470, 50], ['Lemon Pepper Chicken', 486, 53]
 // double chicken, so that one adds an estimated 19.6 g protein and 120 Cal.
 FOODS.push(...[['EARL lime and coconut chicken bowl', 1912, 26.4], ['EARL lime and coconut chicken bowl, double chicken', 2427, 46], ['EARL chicken and hummus bowl', 2070, 40.7]]
   .map(([name, kj, p]) => ({ name, kj, p, unit: 'bowl', g: 0, each: true })));
+// From the labels on his own packets, January 2027. Cherry tomatoes are from the food database.
+FOODS.push({ name: 'BSc High Protein Loaded Cookie, white choc caramel', alt: 'body science cookieman biscuit', kj: 1860, p: 21, unit: 'cookie', g: 100 },
+  { name: 'Tuna, 95 g tin, drained', alt: 'canned springwater can of', kj: 460, p: 25.6, unit: 'tin', g: 70 },
+  { name: 'Damora rice cakes, sour cream and chives', alt: 'aldi flavoured', kj: 1690, p: 9.2, unit: 'serve', g: 24 },
+  { name: 'Cherry tomatoes', alt: 'tomato grape', kj: 92, p: 0.9, unit: '', g: 100 });
+FOODS.forEach(f => { if (f.name === 'Cucumber') f.alt = 'qukes baby lebanese'; });
 FOODS.push({ name: 'Tassal smoked salmon', kj: 879, p: 24, unit: '', g: 50 });
 FOODS.push({ name: 'Brookfarm gluten free muesli', kj: 1800, p: 9.8, unit: '', g: 50 });
 FOODS.push({ name: 'Mainland Light cheese and crackers', kj: 1550, p: 23.9, unit: 'pack', g: 50 }, { name: 'Mainland Tasty cheese and crackers', kj: 1720, p: 19.5, unit: 'pack', g: 50 });
@@ -7379,6 +7385,7 @@ const STARTER_MEALS = [
   { name: 'Lean beef, tomato and pasta, raw weights', meals: ['Lunch', 'Dinner'], items: [['Beef mince, lean, raw', 200], ['Pasta, dry', 80], ['Tomato', 200], ['Onion, raw', 60], ['Zucchini, raw', 80], ['Garlic, raw', 4], ['Olive oil', 9]] },
   { name: 'Prawn, avocado and rocket salad, raw weights', meals: ['Lunch', 'Dinner'], items: [['Prawns, peeled, raw', 220], ['Avocado', 75], ['Rocket', 40], ['Cucumber', 80], ['Tomato', 100], ['Lemon juice', 20], ['Olive oil', 9]] },
   { name: 'Chicken and rice box', meals: ['Lunch'], items: [['Chicken breast, grilled', 150], ['White rice, cooked', 200], ['Broccoli', 100], ['Carrot, cooked', 80], ['Olive oil', 9]] },
+  { name: 'Tuna, rice cakes and Qukes', meals: ['Lunch', 'Snack'], items: [['Tuna, 95 g tin, drained', 70], ['Damora rice cakes, sour cream and chives', 24], ['Cucumber', 100]] },
   { name: 'EARL lime and coconut chicken, double', meals: ['Lunch'], items: [['EARL lime and coconut chicken bowl, double chicken', 1]] },
   { name: 'EARL chicken and hummus bowl', meals: ['Lunch'], items: [['EARL chicken and hummus bowl', 1]] },
   { name: 'Peri Peri Chicken, My Muscle Chef', meals: ['Lunch'], items: [['My Muscle Chef Peri Peri Chicken', 1]] },
@@ -7400,7 +7407,7 @@ const STARTER_MEALS = [
   { name: 'Pub steak, chips and salad', meals: ['Lunch', 'Dinner'], items: [['Rump steak, with fat', 250], ['Takeaway hot chips', 200], ['Lettuce', 40], ['Tomato', 50], ['Salad dressing, French or Italian', 20]] }
 ];
 const MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Drink'];
-const SWEETS = ['Milk chocolate', 'Lollies, jelly type', 'Nougat and caramel chocolate bar', 'Dark chocolate', 'Cream-filled chocolate biscuit', 'Choc chip biscuit', 'Lollies, hard type', 'Chocolate-coated peanuts', 'Candy-coated chocolates', 'Chocolate cake, iced'];
+const SWEETS = ['Milk chocolate', 'Lollies, jelly type', 'Nougat and caramel chocolate bar', 'Dark chocolate', 'Cream-filled chocolate biscuit', 'Choc chip biscuit', 'Lollies, hard type', 'Chocolate-coated peanuts', 'Candy-coated chocolates', 'Chocolate cake, iced', 'BSc High Protein Loaded Cookie, white choc caramel'];
 const IDEAS = {
   Snack: ['Banana', 'Apple', 'Almonds', 'Greek or natural yoghurt', 'Nut bar, added protein', 'Muesli bar', 'Potato chips, plain', 'Milk chocolate', 'Lollies, jelly type', 'Vanilla ice cream'],
   Drink: ['Mocha, soy', 'Flat white, latte or cappuccino', 'Long black', 'Iced coffee or latte, soy', 'Iced mocha, soy', 'Tea with full cream milk', 'Herbal tea, no milk', 'Sparkling water', 'Orange juice', 'Diet cola', 'Beer, full strength', 'Red wine', 'White wine']
@@ -7457,7 +7464,7 @@ function weighSwitch(f) {
   const btn = (label, on, to) => `<button class="ci-btn ${on ? 'on' : ''}" aria-pressed="${on}" ${on ? 'disabled' : `data-fd-weigh="${escapeHtml(to)}" data-id="${f.id}"`}>${label}</button>`;
   return `<div class="ci-row fd-weigh"><span class="ci-lbl">How did you weigh it?</span><div class="ci-btns">${btn(word === 'dry' ? 'Dry' : 'Raw', !raw, raw)}${btn('Cooked', !!raw, cooked)}</div></div>`;
 }
-function stepFor(f) { return f.unit !== 'g' ? (['cup', 'tablespoon', 'half', 'serve', 'scoop'].includes(f.unit) ? 0.5 : 1) : f.q > 60 ? 25 : f.q > 20 ? 10 : 5; }
+function stepFor(f) { return f.unit !== 'g' ? (['cup', 'tablespoon', 'half', 'serve', 'scoop', 'cookie'].includes(f.unit) ? 0.5 : 1) : f.q > 60 ? 25 : f.q > 20 ? 10 : 5; }
 // Endings are trimmed so 'roasted potato' and 'potatoes' both find 'Roast potatoes'
 function searchWords(q) {
   return q.toLowerCase().split(/\s+/).filter(Boolean).map(w => w.length > 4 ? w.replace(/(ed|es|[^s]s)$/, e => e.length === 2 && e[1] === 's' && e !== 'es' ? e[0] : '') : w.length === 4 ? w.replace(/([^s])s$/, '$1') : w);
